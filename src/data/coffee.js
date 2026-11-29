@@ -15,7 +15,7 @@ export const coffee = {
     labour: { pct: { low: 4, mid: 7, high: 11 }, confidence: "medium", basis: "AI inference" },
     freight: { pct: { low: 10, mid: 14, high: 18 }, confidence: "medium", basis: "AI inference" },
     brand: { pct: { low: 20, mid: 24, high: 28 }, confidence: "low", basis: "AI inference" },
-    retail: { pct: { low: 26, mid: 35, high: 34 }, confidence: "medium", basis: "AI inference" },
+    retail: { pct: { low: 26, mid: 35, high: 42 }, confidence: "medium", basis: "AI inference" }, // high was 34, below mid — caught by the Quittance template's range-order check
   },
   route: [
     { stage: "Cherry harvest", kind: "raw_material", country: "Ethiopia", code: "ET", lat: 9.0, lng: 38.5, note: "Coffee cherries picked by hand", value: 20 },
@@ -35,7 +35,7 @@ export const coffee = {
       labour: { pct: { low: 10, mid: 18, high: 25 }, confidence: "medium", basis: "AI inference" },
       freight: { pct: { low: 10, mid: 13, high: 16 }, confidence: "medium", basis: "AI inference" },
       brand: { pct: { low: 12, mid: 15, high: 18 }, confidence: "low", basis: "AI inference" },
-      retail: { pct: { low: 10, mid: 20, high: 18 }, confidence: "low", basis: "AI inference" },
+      retail: { pct: { low: 10, mid: 20, high: 24 }, confidence: "low", basis: "AI inference" }, // high was 18, below mid — same check
     },
   },
 };
