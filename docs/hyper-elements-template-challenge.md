@@ -108,9 +108,10 @@ If the result becomes a generic sustainability receipt or a static picture of th
 
 The go/no-go gates were met. `../field-receipt` holds:
 
-- `jejak.FieldReceipt` (Canvas, 1080×1350 @2×) and `jejak.FieldReceiptPage` (Page, self-contained HTML with embedded fonts), both from one `template()` field schema.
+- Three templates from one `template()` field schema: `jejak.FieldReceipt` (Canvas, 1080×1350 @2×), `jejak.FieldReceiptPage` (self-contained HTML with embedded fonts) and `jejak.FieldReceiptDocument` (A5 print PDF — the finished migration from the app's html2canvas/jsPDF workaround).
 - The honesty gate in `render()`: `receipt/split-sum`, `receipt/range-order`, `receipt/range-collapsed`, `receipt/trade-data-source`, `receipt/sample-as-evidence`, `receipt/banned-claim`, `receipt/price`. A refused fill renders the refusal naming its failed checks; `npm run check` asserts every check fires.
-- Five fixtures (three issued, two refused) with zero render diagnostics, verified by layout checks and pixel sampling, not by eye.
+- Five fixtures (three issued, two refused) × three outputs, all with zero render diagnostics — verified by layout checks and pixel sampling, not by eye.
+- A live "sneak a lie past the gate" demo in `docs/` (bundled to run `render()` in the browser; six sabotage buttons, each verified in a real browser to fire exactly its named check, zero console errors), CI (typecheck + build + check) and an honest-limits section in the README.
 - Amounts, stop counts and the impact line are derived, never fields — the structural guardrails hold without a check.
 
 Not yet done (needs the owner): publish the repo publicly, star `hyper-elements/hyper-elements`, submit through the form.
