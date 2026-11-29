@@ -1,7 +1,7 @@
 # Hyper Elements Template Challenge — opportunity note
 
 > **Status:** built and ready to submit; not yet published or entered.
-> **Built:** 29 Nov 2026, in the sibling repo `../field-receipt` (one commit, all fixtures rendering clean).
+> **Built:** 29 Nov 2026, in the sibling repo `../quittance` — renamed from "Field Receipt" to Quittance (the receipt that discharges a debt); four outputs, all fixtures rendering clean.
 > **Deadline:** November 29, 2026, 23:59 UTC.
 > **Official announcement:** <https://github.com/hyper-elements/hyper-elements/discussions/209>
 > **FAQ:** <https://unlayer.notion.site/Hyper-Elements-Template-Challenge-FAQ-4170ceb4c8e180ddb512d69e3792585d>
@@ -111,7 +111,7 @@ The go/no-go gates were met. `../field-receipt` holds:
 - Three templates from one `template()` field schema: `jejak.FieldReceipt` (Canvas, 1080×1350 @2×), `jejak.FieldReceiptPage` (self-contained HTML with embedded fonts) and `jejak.FieldReceiptDocument` (A5 print PDF — the finished migration from the app's html2canvas/jsPDF workaround).
 - The honesty gate in `render()`: `receipt/split-sum`, `receipt/range-order`, `receipt/range-collapsed`, `receipt/trade-data-source`, `receipt/sample-as-evidence`, `receipt/banned-claim`, `receipt/price`. A refused fill renders the refusal naming its failed checks; `npm run check` asserts every check fires.
 - Five fixtures (three issued, two refused) × three outputs, all with zero render diagnostics — verified by layout checks and pixel sampling, not by eye.
-- A live "sneak a lie past the gate" demo in `docs/` (bundled to run `render()` in the browser; six sabotage buttons, each verified in a real browser to fire exactly its named check, zero console errors), CI (typecheck + build + check) and an honest-limits section in the README.
+- A fourth root (Email, with transactional lint and seven email-client previews), a coffee fixture proving the schema is not apparel-shaped, a live "sneak a lie past the gate" demo in `docs/` (bundled to run `render()` in the browser; six sabotage buttons, each verified in a real browser to fire exactly its named check, zero console errors), CI (typecheck + build + check) and an honest-limits section in the README.
 - Amounts, stop counts and the impact line are derived, never fields — the structural guardrails hold without a check.
 
 Not yet done (needs the owner): publish the repo publicly, star `hyper-elements/hyper-elements`, submit through the form.
