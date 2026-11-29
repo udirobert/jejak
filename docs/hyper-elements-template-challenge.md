@@ -114,4 +114,4 @@ The go/no-go gates were met. `../field-receipt` holds:
 - A fourth root (Email, with transactional lint and seven email-client previews), a coffee fixture proving the schema is not apparel-shaped, a live "sneak a lie past the gate" demo in `docs/` (bundled to run `render()` in the browser; six sabotage buttons, each verified in a real browser to fire exactly its named check, zero console errors), CI (typecheck + build + check) and an honest-limits section in the README.
 - Amounts, stop counts and the impact line are derived, never fields — the structural guardrails hold without a check.
 
-Not yet done (needs the owner): publish the repo publicly, star `hyper-elements/hyper-elements`, submit through the form.
+Submitted 29 Nov 2026: repo public at https://github.com/udirobert/quittance, live demo at https://udirobert.github.io/quittance/, the challenge repo starred, and the entry posted at https://github.com/hyper-elements/hyper-elements/discussions/417 — before the 23:59 UTC deadline. Entries can be updated until the deadline.
