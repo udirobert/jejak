@@ -327,7 +327,7 @@ export default function PublicTrace() {
                   rel="noreferrer"
                   className="mt-1 inline-flex items-center gap-1 font-grotesk text-sm text-journal-ink underline decoration-journal-stamp underline-offset-4 no-tap hover:text-journal-stamp"
                 >
-                  open the anchoring transaction
+                  open the proof record
                   <ExternalLink size={13} />
                 </a>
               </div>

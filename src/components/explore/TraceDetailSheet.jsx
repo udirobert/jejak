@@ -11,18 +11,14 @@ import {
   XCircle,
   Clock,
   Loader2,
-  HeartHandshake,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { useApp } from "@/lib/AppContext";
 import { getProduct, productFromScan } from "@/data";
 import RouteMap from "@/components/journal/RouteMap";
-import causes from "@/data/causes.json";
 import { formatMoney, getRoute } from "@/lib/money";
 import SupplyFlowPipe from "@/components/SupplyFlowPipe";
 import { TAP } from "@/lib/motion";
-import { vibrate, coinClink } from "@/lib/haptics";
-import { celebrate } from "@/lib/celebrate";
+import { vibrate } from "@/lib/haptics";
 import ProductIllustrationIcon from "./ProductIllustrationIcon";
 import OriginFlagChip from "./OriginFlagChip";
 import {
@@ -42,16 +38,10 @@ export default function TraceDetailSheet({
   onTraceProduct,
   reduce,
 }) {
-  const { settleStellarPayout } = useApp();
   const [trustOpen, setTrustOpen] = useState(false);
   const [copiedField, setCopiedField] = useState(null);
   const [verifying, setVerifying] = useState(false);
   const [verifyResult, setVerifyResult] = useState(null);
-
-  // "Give to a cause (optional, default off)" inside the detail sheet
-  const [giveEnabled, setGiveEnabled] = useState(false);
-  const [givingLoading, setGivingLoading] = useState(false);
-  const [giveTx, setGiveTx] = useState(null);
 
   // Reset sheet states whenever a different trace is opened
   useEffect(() => {
@@ -59,9 +49,6 @@ export default function TraceDetailSheet({
     setCopiedField(null);
     setVerifyResult(null);
     setVerifying(false);
-    setGiveEnabled(false);
-    setGivingLoading(false);
-    setGiveTx(null);
   }, [scan?.id, scan?.product_id, scan?.origin, scan?.stellar_tx_hash]);
 
   const prod = useMemo(
@@ -94,34 +81,11 @@ export default function TraceDetailSheet({
   const currency = scan.currency || "GBP";
   const labourPct = Number(scan.labour_pct) || 7.5;
   const labourAmount = +((price * labourPct) / 100).toFixed(2);
-  const matchedCause =
-    causes.find((c) => c.region === scan.origin) || causes[0];
-
   const handleCopy = (text, key) => {
     vibrate(4);
     navigator.clipboard?.writeText(text);
     setCopiedField(key);
     setTimeout(() => setCopiedField(null), 1800);
-  };
-
-  const handleGiveToCause = async () => {
-    if (givingLoading) return;
-    vibrate([0, 10, 20, 10]);
-    coinClink();
-    if (!reduce) celebrate();
-    setGivingLoading(true);
-    try {
-      const prod = productFromScan(scan) || getProduct("hoodie");
-      const res = await settleStellarPayout({
-        amount: 1,
-        productObj: prod,
-        currencyOverride: currency,
-        causeObj: matchedCause,
-      });
-      if (res) setGiveTx(res);
-    } finally {
-      setGivingLoading(false);
-    }
   };
 
   const handleVerify = async () => {
@@ -333,82 +297,6 @@ export default function TraceDetailSheet({
                 labourAmount={labourAmount}
                 makerTip={0}
               />
-
-              {/* Give to a cause (optional, default off) as one short line and a toggle */}
-              <div className="border border-journal-rule bg-journal-paper border border-journal-rule px-3.5 py-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-journal-ink">
-                    <HeartHandshake
-                      size={14}
-                      className="text-journal-labour shrink-0"
-                    />
-                    Give to a cause (optional, default off)
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      vibrate(5);
-                      setGiveEnabled((v) => !v);
-                    }}
-                    aria-pressed={giveEnabled}
-                    className="relative h-6 w-11 shrink-0 rounded-full transition-colors no-tap focus:outline-none focus-visible:outline-journal-stamp"
-                    style={{ background: giveEnabled ? "#2FBF71" : "#D9DBE8" }}
-                  >
-                    <motion.span
-                      className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow"
-                      animate={{ left: giveEnabled ? 22 : 2 }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 500,
-                        damping: 32,
-                      }}
-                    />
-                  </button>
-                </div>
-
-                <AnimatePresence initial={false}>
-                  {giveEnabled && (
-                    <motion.div
-                      initial={reduce ? false : { height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={reduce ? undefined : { height: 0, opacity: 0 }}
-                      className="overflow-hidden pt-2 mt-2 border-t border-jejak-navy/8 space-y-2"
-                    >
-                      <p className="text-[11px] font-semibold text-journal-ink/65">
-                        Demo payment to {matchedCause.name} on the test network — no real money moves.
-                      </p>
-                      <div className="flex items-center justify-between gap-2">
-                        <motion.button
-                          type="button"
-                          whileTap={reduce ? undefined : TAP}
-                          disabled={givingLoading}
-                          onClick={handleGiveToCause}
-                          className=" bg-journal-ink px-3 py-1.5 text-[11px] font-extrabold text-journal-card no-tap disabled:opacity-60"
-                        >
-                          {givingLoading
-                            ? "Sending…"
-                            : `Give ${formatMoney(1, currency)} (test network)`}
-                        </motion.button>
-
-                        {giveTx && (
-                          <a
-                            href={giveTx.explorerUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] font-extrabold text-journal-freight hover:underline"
-                          >
-                            <CheckCircle2
-                              size={12}
-                              className="text-jejak-materials"
-                            />
-                            Ledger #{giveTx.ledger} <ExternalLink size={10} />
-                          </a>
-                        )}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
 
               {/* Collapsed "Anchored on Stellar" row (ONLY when trace has its own anchor) */}
               {anchored && (

@@ -265,8 +265,8 @@ export default function PublicPool() {
               />
             </div>
             <p className="mt-3 font-grotesk text-[14px] leading-relaxed text-journal-ink">
-              You're the only one in the pool so far. The pot opens when somebody else guesses —
-              and it settles against everyone who's in it.
+              You're the only one in the pool so far. The field opens when somebody else guesses —
+              and their guess is compared with everyone who's in it.
             </p>
           </div>
         )}
@@ -315,7 +315,7 @@ export default function PublicPool() {
 
         <div className="mt-8 border-t border-dashed border-journal-rule pt-4">
           <MarginNote tone="ink">
-            a calibration game about the world · the pot is sponsored · the field shows positions, not people
+            a calibration game about the world · the field shows positions, not people
           </MarginNote>
         </div>
       </div>

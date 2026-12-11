@@ -164,7 +164,7 @@ export default function ShareReceipt() {
         onClick={handleChallenge}
         className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 font-grotesk text-sm font-medium text-journal-ink no-tap underline decoration-journal-stamp underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
       >
-        <Users size={14} strokeWidth={1.5} /> {copied ? "Link copied — send it" : "Challenge a friend to beat it"}
+        <Users size={14} strokeWidth={1.5} /> {copied ? "Link copied — send it" : "Challenge a friend to trace one"}
       </button>
     </div>
   );

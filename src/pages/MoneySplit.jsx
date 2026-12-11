@@ -13,7 +13,6 @@ import MarginNote from "@/components/journal/MarginNote";
 import JournalButton from "@/components/journal/JournalButton";
 import ProofDrawer from "@/components/journal/ProofDrawer";
 import StoryCard from "@/components/journal/StoryCard";
-import GiveBackNote from "@/components/journal/GiveBackNote";
 import VoiceLine from "@/components/journal/VoiceLine";
 import WagerPanel from "@/components/journal/WagerPanel";
 import AskBrandSheet from "@/components/journal/AskBrandSheet";
@@ -367,11 +366,6 @@ export default function MoneySplit() {
                     currency={currency}
                   />
                 </div>
-                <GiveBackNote
-                  price={price}
-                  currency={currency}
-                  labourAmount={labour.amount}
-                />
               </motion.div>
             ) : (
               <motion.div

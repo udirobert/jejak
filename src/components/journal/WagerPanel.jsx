@@ -34,6 +34,7 @@ export default function WagerPanel({
   shareUrl = null,
   onTraceYours = null,
   reduce: reduceProp,
+  showPot = false,
 }) {
   const reduceMotion = useReducedMotion();
   const reduce = reduceProp ?? reduceMotion;
@@ -61,7 +62,7 @@ export default function WagerPanel({
   if (youWon) {
     standing = contested
       ? `You were the closest — ${plural(poolSize, "person", "people")} guessed and you were right.`
-      : "You were the only one in the pool, so the pot was yours uncontested.";
+      : "You were the only one in the pool, so yours is the first mark in the field.";
   } else if (settlement) {
     const winnerOff = `The closest was ${settlement.guess_pct}% — ${settlement.error_pct} ${
       settlement.error_pct === 1 ? "point" : "points"
@@ -71,7 +72,7 @@ export default function WagerPanel({
       ? winnerOff
       : `${winnerOff} You were ${yourError} ${yourError === 1 ? "point" : "points"} off.`;
   } else if (waiting) {
-    standing = `You're the only one in the pool. The pot opens when somebody else guesses — and it settles against everyone who's in it.`;
+    standing = `You're the only one in the pool. The field opens when somebody else guesses — and their guess is compared with everyone who's in it.`;
   }
 
   // The one thing that makes this a wager rather than a note to yourself.
@@ -79,10 +80,10 @@ export default function WagerPanel({
   // the recipient lands in the same field, no account needed.
   const askForCompany = async () => {
     const url = shareUrl || (savedScanId ? traceUrl(savedScanId) : poolUrl(poolKey));
-    const text = `I traced a hoodie and guessed what share of the price reached the makers. Beat me — your guess goes in the same pool: ${url}`;
+    const text = `I traced a hoodie and guessed what share of the price reached the makers. Compare your guess — it goes in the same field: ${url}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: "Jejak — beat my guess", text });
+        await navigator.share({ title: "Jejak — compare guesses", text });
       } else {
         await navigator.clipboard.writeText(text);
         setShared(true);
@@ -160,7 +161,7 @@ export default function WagerPanel({
           {waiting && (
             <div className="mt-3">
               <JournalButton onClick={askForCompany}>
-                <Share2 size={13} /> {shared ? "Copied — send it on" : "Get someone to beat me"}
+                <Share2 size={13} /> {shared ? "Copied — send it on" : "Get someone else to guess"}
               </JournalButton>
             </div>
           )}
@@ -168,7 +169,7 @@ export default function WagerPanel({
       )}
 
       {/* the pot */}
-      {settlement && (
+      {showPot && settlement && (
         <div className="mt-4 border-t border-dotted border-journal-rule pt-3">
           {youWon && settlement.claim_balance_id ? (
             <>

@@ -62,8 +62,8 @@ export default function HowWeEstimateDrawer() {
                 privately, used once for recognition, then discarded.
               </p>
               <p>
-                <strong className="text-journal-ink">Soon, this gets better.</strong> From 2027, EU rules will make
-                brands publish product passport data. When a brand publishes, those verified facts replace our
+                <strong className="text-journal-ink">Soon, this gets better.</strong> EU product-passport rules are
+                being phased in this decade. When a brand publishes verified product data, those facts can replace our
                 estimates — the journal is built to hold them.
               </p>
               <p className="italic text-journal-ink-soft">
