@@ -63,9 +63,13 @@ export default function WagerPanel({
       ? `You were the closest — ${plural(poolSize, "person", "people")} guessed and you were right.`
       : "You were the only one in the pool, so the pot was yours uncontested.";
   } else if (settlement) {
-    standing = `The closest was ${settlement.guess_pct}% — you were ${settlement.error_pct} ${
+    const winnerOff = `The closest was ${settlement.guess_pct}% — ${settlement.error_pct} ${
       settlement.error_pct === 1 ? "point" : "points"
-    } off.`;
+    } off the estimate.`;
+    const yourError = poolResult?.your_error_pct;
+    standing = yourError == null
+      ? winnerOff
+      : `${winnerOff} You were ${yourError} ${yourError === 1 ? "point" : "points"} off.`;
   } else if (waiting) {
     standing = `You're the only one in the pool. The pot opens when somebody else guesses — and it settles against everyone who's in it.`;
   }

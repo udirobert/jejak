@@ -1,4 +1,4 @@
-import { createClientFromRequest } from "npm:@base44/sdk@0.8.53";
+import { createClientFromRequest } from "npm:@base44/sdk@0.8.59";
 import { RECEIPT_PROMPT, RECEIPT_SCHEMA } from "../../shared/prompts.ts";
 import { traceItem, haversineKm } from "../../shared/trace.ts";
 

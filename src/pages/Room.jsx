@@ -211,7 +211,7 @@ export default function Room() {
   };
 
   return (
-    <ScreenShell section="Hackathon floor">
+    <ScreenShell section="Live demo">
       <div className="w-full px-5 py-6 lg:px-10 max-w-5xl mx-auto space-y-12">
         {/* Editorial Masthead */}
         <div className="border-b border-journal-rule pb-8">
@@ -222,11 +222,11 @@ export default function Room() {
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-journal-stamp" />
               </span>
               <span className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-stamp font-medium">
-                Live Dispatch · HackMeridian 2026
+                Live trace room · public demo
               </span>
             </div>
             <span className="font-plexmono text-[11px] text-journal-ink-soft uppercase tracking-wider">
-              Stellar Testnet · Protocol 27
+              Base44 realtime · testnet proof
             </span>
           </div>
 
@@ -238,7 +238,7 @@ export default function Room() {
           </h1>
 
           <p className="mt-3 max-w-2xl font-grotesk text-[16px] leading-relaxed text-journal-ink-soft">
-            Every physical thing in this room has a journey. Snap or describe an item,
+            Every physical thing has a journey. Describe an item,
             trace where your money goes, and anchor tamper-evident SHA-256 provenance
             records to the Stellar public ledger.
           </p>
@@ -250,7 +250,7 @@ export default function Room() {
           <div className="border border-journal-rule bg-journal-card p-6 shadow-sm relative overflow-hidden">
             <div className="flex items-center justify-between">
               <span className="font-plexmono text-[10px] uppercase tracking-[0.16em] text-journal-ink-soft">
-                Room Activity · Today
+                Public trace activity
               </span>
               <Layers size={16} className="text-journal-ink-soft" />
             </div>
@@ -266,7 +266,7 @@ export default function Room() {
                 {stats.tracedCount}
               </motion.span>
               <span className="font-grotesk text-sm text-journal-ink-soft">
-                items traced in Lisbon
+                public traces in the feed
               </span>
             </div>
             <p className="mt-2 font-plexmono text-[11px] text-journal-ink-soft">
@@ -311,7 +311,7 @@ export default function Room() {
           <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
             <div>
               <span className="font-plexmono text-[10px] uppercase tracking-[0.16em] text-journal-stamp">
-                Interactive Floor Station
+                Try it now
               </span>
               <h2
                 className="mt-1 font-serif-display text-2xl sm:text-3xl text-journal-ink"
@@ -364,7 +364,7 @@ export default function Room() {
             {/* Quick Prompt Pills */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <span className="font-plexmono text-[10px] uppercase tracking-wider text-journal-ink-soft">
-                Try in room:
+                Try:
               </span>
               {QUICK_PROMPTS.map((p) => (
                 <button
@@ -458,7 +458,7 @@ export default function Room() {
                   </p>
                   <p className="max-w-md mx-auto font-grotesk text-sm text-journal-ink-soft">
                     Create a free account to log this trace in your personal journal,
-                    generate an on-chain SHA-256 fingerprint, and show it on the Lisbon Atlas.
+                    generate a tamper-evident SHA-256 fingerprint, and publish it to the Atlas.
                   </p>
                   <div className="pt-1">
                     <button
@@ -485,7 +485,7 @@ export default function Room() {
                 className="font-serif-display text-2xl text-journal-ink"
                 style={displayFont}
               >
-                Live Room Ticker
+                Live trace ticker
               </h2>
             </div>
             <span className="font-plexmono text-[11px] text-journal-ink-soft">
@@ -609,7 +609,7 @@ export default function Room() {
 
         {/* Footer Note */}
         <div className="border-t border-journal-rule pt-6 text-center font-plexmono text-[11px] text-journal-ink-soft">
-          Jejak Field Journal · Built on Base44 &amp; Stellar Testnet · HackMeridian 2026
+          Jejak Field Journal · Built on Base44 · testnet proof layer
         </div>
       </div>
     </ScreenShell>

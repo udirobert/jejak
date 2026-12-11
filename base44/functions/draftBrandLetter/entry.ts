@@ -1,4 +1,4 @@
-import { createClientFromRequest } from "npm:@base44/sdk@0.8.53";
+import { createClientFromRequest } from "npm:@base44/sdk@0.8.59";
 import { buildBrandLetterPrompt, BRAND_LETTER_SCHEMA } from "../../shared/prompts.ts";
 
 export default async function (req: Request) {

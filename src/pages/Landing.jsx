@@ -142,6 +142,70 @@ function PerforatedDivider({ className = "" }) {
   );
 }
 
+function JournalFilm() {
+  const ref = useRef(null);
+  const videoRef = useRef(null);
+  const inView = useInView(ref, { margin: "-12% 0px -12% 0px" });
+  const reduce = useReducedMotion();
+  const userPaused = useRef(false);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (inView && !reduce && !userPaused.current) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  }, [inView, reduce]);
+
+  const toggle = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      userPaused.current = false;
+      video.play().catch(() => {});
+    } else {
+      userPaused.current = true;
+      video.pause();
+    }
+  };
+
+  return (
+    <section ref={ref} aria-label="A field journal opening" className="border-t border-journal-rule bg-journal-ink/[0.025]">
+      <div className="mx-auto max-w-7xl px-5 py-10 md:px-10 md:py-14">
+        <figure className="relative overflow-hidden border border-journal-rule bg-journal-card shadow-[0_20px_46px_-22px_rgba(30,27,22,0.38)]">
+          <video
+            ref={videoRef}
+            src="/assets/adobe/field-journal-loop.mp4"
+            poster="/assets/adobe/key-art.jpg"
+            className="aspect-video h-auto w-full object-cover"
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label="A hand-drawn field journal opens to a blank specimen page"
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+          />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-journal-ink/45 to-transparent" />
+          <figcaption className="pointer-events-none absolute bottom-3 left-4 font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-paper/95">
+            specimen film · the journal opens
+          </figcaption>
+          <button
+            type="button"
+            onClick={toggle}
+            className="absolute bottom-3 right-3 min-h-[36px] border border-journal-paper/60 bg-journal-ink/45 px-2.5 py-1 font-plexmono text-[9px] uppercase tracking-[0.12em] text-journal-paper backdrop-blur-sm transition-colors no-tap hover:bg-journal-ink/65 focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
+          >
+            {playing ? "Pause film" : "Play film"}
+          </button>
+        </figure>
+      </div>
+    </section>
+  );
+}
+
 function WashiTape({ className = "" }) {
   return (
     <div
@@ -245,15 +309,15 @@ export default function Landing() {
           <a href="#legwork" onClick={(e) => { e.preventDefault(); document.getElementById("legwork")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); }} className="hidden font-grotesk text-sm text-journal-ink underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp sm:inline">
             How it works
           </a>
-          <a href="/atlas" onClick={(e) => { e.preventDefault(); document.getElementById("receipt")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); }} className="hidden font-grotesk text-sm text-journal-ink underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp md:inline">
+          <Link to="/atlas" className="hidden font-grotesk text-sm text-journal-ink underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp md:inline">
             The Atlas
-          </a>
+          </Link>
           <Link
-            to="/room"
+            to="/demo"
             className="inline-flex items-center gap-1.5 font-plexmono text-[11px] uppercase tracking-wider text-journal-stamp border border-journal-stamp/50 px-2.5 py-1 bg-journal-stamp/5 hover:bg-journal-stamp/10 transition"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-journal-stamp animate-pulse" />
-            <span>Floor Live</span>
+            <span>Live demo</span>
           </Link>
           <JournalButton to="/trace">Trace something</JournalButton>
         </nav>
@@ -336,6 +400,8 @@ export default function Landing() {
           </div>
         </motion.div>
       </section>
+
+      <JournalFilm />
 
       {/* ── Follow one hoodie ───────────────────────────────── */}
       <section id="follow" className="border-t border-journal-rule bg-journal-paper-deep/40">
@@ -496,7 +562,7 @@ export default function Landing() {
             <p className="mt-3 font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
               Any entry can be fingerprinted on a public ledger, so no one — including us — can quietly change it later.
             </p>
-            <p className="mt-3 font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft">Built on Stellar</p>
+            <p className="mt-3 font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft">optional public proof layer</p>
             <MarginNote className="mt-4 -rotate-1">
               from 2027, EU law makes brands publish this data — your journal is the other half.
             </MarginNote>

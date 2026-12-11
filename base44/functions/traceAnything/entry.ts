@@ -1,4 +1,4 @@
-import { createClientFromRequest } from "npm:@base44/sdk@0.8.53";
+import { createClientFromRequest } from "npm:@base44/sdk@0.8.59";
 import { traceItem } from "../../shared/trace.ts";
 
 export default async function (req: Request) {

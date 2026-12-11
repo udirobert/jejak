@@ -4,6 +4,7 @@ import { Copy, Mail, Send } from "lucide-react";
 import { toast } from "sonner";
 import JournalButton from "./JournalButton";
 import MarginNote from "./MarginNote";
+import VoiceLine from "./VoiceLine";
 import { delegationState, nudgeDraft, DELEGATION_STAGES } from "@/lib/delegation";
 import { base44 } from "@/api/base44Client";
 
@@ -136,8 +137,9 @@ export default function DelegationCard({ record, onUpdate, onOpen, autoNudge = f
       <p className="mt-2 font-grotesk text-[14px] leading-relaxed text-journal-ink">{state.detail}</p>
 
       {state.canNudge && (
-        <div className="mt-2">
+        <div className="mt-2 flex flex-wrap items-center gap-3">
           <MarginNote tone="stamp">I'll draft the follow-up — you send it</MarginNote>
+          <VoiceLine line="delegation" />
         </div>
       )}
 

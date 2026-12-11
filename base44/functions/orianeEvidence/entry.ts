@@ -28,7 +28,7 @@
 //     It is also the cheap-to-bill endpoint, so it is the one the Base44
 //     dashboard rate limit should watch.
 
-import { createClientFromRequest } from "npm:@base44/sdk@0.8.53";
+import { createClientFromRequest } from "npm:@base44/sdk@0.8.59";
 import {
   BRAND_POSTS_BASIS,
   brandHandleCandidates,

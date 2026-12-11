@@ -33,7 +33,7 @@ import {
   Memo,
   Claimant,
 } from "npm:@stellar/stellar-sdk@12.3.0";
-import { createClientFromRequest } from "npm:@base44/sdk@0.8.53";
+import { createClientFromRequest } from "npm:@base44/sdk@0.8.59";
 import {
   histogram,
   median,
@@ -204,7 +204,7 @@ export default async function (req: Request) {
 
     // ---- resolve: reveal the field, rank the round, settle the pot ----
     if (action === "resolve") {
-      const { product_id, labour_pct } = body;
+      const { product_id, labour_pct, anon_id } = body;
       const supplied = Number(labour_pct);
       if (!product_id || !isFinite(supplied)) {
         return Response.json({ ok: false, reason: "bad_input" }, { status: 400 });
@@ -225,7 +225,13 @@ export default async function (req: Request) {
         .map((g: any) => ({ g, err: Math.abs(Number(g.guess_pct) - actual) }))
         .sort((a, b) => a.err - b.err);
 
-      const mine = caller.id ? field.find((g: any) => g.user_id === caller.id) || null : null;
+      const callerIds: string[] = [];
+      if (caller.authenticated) callerIds.push(caller.id);
+      if (anon_id) callerIds.push(`${ANON_PREFIX}${String(anon_id).slice(0, 64)}`);
+      const mine = callerIds.length
+        ? field.find((g: any) => callerIds.includes(g.user_id)) || null
+        : null;
+      const yourErrorPct = mine ? Math.abs(Number(mine.guess_pct) - actual) : null;
       const myRank = mine && mine.eligible
         ? ranked.findIndex((r: any) => r.g.id === mine.id) + 1
         : null;
@@ -333,6 +339,7 @@ export default async function (req: Request) {
         median_guess_pct: median(pcts),
         actual_labour_pct: actual,
         your_guess_pct: mine ? Number(mine.guess_pct) : null,
+        your_error_pct: yourErrorPct,
         your_rank: myRank,
         guessed_higher: guessedHigher,
         settlement,

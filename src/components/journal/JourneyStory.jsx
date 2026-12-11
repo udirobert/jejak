@@ -7,6 +7,7 @@ import MarginNote from "./MarginNote";
 import JournalButton from "./JournalButton";
 import TradeEvidence from "./TradeEvidence";
 import ConfidenceShift from "./ConfidenceShift";
+import VoiceLine from "./VoiceLine";
 import TourCallout from "./TourCallout";
 import Stamp from "./Stamp";
 import Specimen from "./Specimen";
@@ -377,13 +378,14 @@ export default function JourneyStory({
                 <ConfidenceShift before={shift.before} after={shift.after} reduce={reduce} />
               )}
 
-              {s.isEvidenceStop && !labelEvidence?.readable && (
-                <div className="mt-3">
+              {s.isEvidenceStop && (!labelEvidence?.readable || labelEvidence?.isSampleLabel) && (
+                <div className="mt-3 flex flex-wrap items-center gap-3">
                   <MarginNote tone="ink">
                     {`I'm ${
                       CONFIDENCE_WORD[s.provenanceConfidence] || "fairly sure"
                     } about ${s.country} — that's the category's usual supplier, not your item.`}
                   </MarginNote>
+                  {product.id === "hoodie" && <VoiceLine line="verdict" />}
                 </div>
               )}
 

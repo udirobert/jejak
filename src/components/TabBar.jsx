@@ -10,7 +10,7 @@ import { TAP, SPRING } from "@/lib/motion";
 const TABS = [
   { to: "/trace", label: "Trace", icon: Crosshair },
   { to: "/atlas", label: "Atlas", icon: Compass },
-  { to: "/room", label: "Floor", icon: Radio, live: true },
+  { to: "/demo", label: "Demo", icon: Radio, live: true },
   { to: "/journal", label: "Journal", icon: NotebookPen },
 ];
 

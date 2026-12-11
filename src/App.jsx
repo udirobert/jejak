@@ -69,8 +69,9 @@ const AuthenticatedApp = () => {
           {/* A shared trace — what a link actually points at. */}
           <Route path="/t/:scanId" element={<PublicTrace />} />
     <Route path="/pool/:category" element={<PublicPool />} />
-          <Route path="/room" element={<Room />} />
-          <Route path="/floor" element={<Navigate to="/room" replace />} />
+          <Route path="/demo" element={<Room />} />
+          <Route path="/room" element={<Navigate to="/demo" replace />} />
+          <Route path="/floor" element={<Navigate to="/demo" replace />} />
           <Route path="/impact" element={<Impact />} />
           <Route path="/embedded" element={<Embedded />} />
         </Route>

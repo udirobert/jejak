@@ -37,7 +37,7 @@ npx skills add base44/skills
 
 - `npm run lint` and `npm run build`
 - `deno test base44/shared/` (trace normalisation tests)
-- `deno check base44/functions/*/entry.ts base44/shared/*.ts`. The two Stellar functions fail locally on `npm:@stellar/stellar-sdk` resolution only; that's expected, because Base44 resolves `npm:` specifiers at deploy. Never vendor node_modules into a function dir (deploy uploads every file in it).
+- `DENO_NO_PACKAGE_JSON=1 deno check base44/functions/*/entry.ts base44/shared/*.ts`. The env var lets Deno resolve the functions' exact `npm:` specifiers into its own cache instead of requiring those exact versions in `node_modules`; plain `deno check` can fail locally even when the function is valid. Never vendor node_modules into a function dir (deploy uploads every file in it).
 
 ## Docs
 
@@ -70,4 +70,4 @@ Read before changing behaviour — these are the specs, not suggestions.
 - `npm run lint` and `npm run build`
 - `deno test base44/shared/` (trace normalisation + the wager's field maths)
 - `deno test src/lib/` (delegation lifecycle, observations, corroboration)
-- `deno check base44/functions/*/entry.ts base44/shared/*.ts`. The two Stellar functions fail locally on `npm:@stellar/stellar-sdk` resolution only; that's expected, because Base44 resolves `npm:` specifiers at deploy. Never vendor node_modules into a function dir (deploy uploads every file in it).
+- `DENO_NO_PACKAGE_JSON=1 deno check base44/functions/*/entry.ts base44/shared/*.ts`. The env var lets Deno resolve the functions' exact `npm:` specifiers into its own cache instead of requiring those exact versions in `node_modules`; plain `deno check` can fail locally even when the function is valid. Never vendor node_modules into a function dir (deploy uploads every file in it).

@@ -1,4 +1,4 @@
-import { createClientFromRequest } from "npm:@base44/sdk@0.8.53";
+import { createClientFromRequest } from "npm:@base44/sdk@0.8.59";
 import { buildStoryPrompt, STORY_SCHEMA } from "../../shared/prompts.ts";
 
 // Entity automation: on Scan create, write a short field-journal entry for it.

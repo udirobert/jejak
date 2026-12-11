@@ -14,6 +14,7 @@ import JournalButton from "@/components/journal/JournalButton";
 import ProofDrawer from "@/components/journal/ProofDrawer";
 import StoryCard from "@/components/journal/StoryCard";
 import GiveBackNote from "@/components/journal/GiveBackNote";
+import VoiceLine from "@/components/journal/VoiceLine";
 import WagerPanel from "@/components/journal/WagerPanel";
 import AskBrandSheet from "@/components/journal/AskBrandSheet";
 import { getAnonId } from "@/lib/anonId";
@@ -190,6 +191,7 @@ export default function MoneySplit() {
           action: "resolve",
           product_id: productId,
           labour_pct: labour.pct?.mid ?? 0,
+          anon_id: getAnonId(),
         });
       })
       .then((r) => {
@@ -293,9 +295,12 @@ export default function MoneySplit() {
                   onLineClick={(key) => setDetailCategory(key)}
                   className="w-full max-w-md shadow-[0_16px_36px_-16px_rgba(30,27,22,0.3)]"
                 />
-                <p className="mt-3 font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
-                  tap a line for its basis
-                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <p className="font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
+                    tap a line for its basis
+                  </p>
+                  {product.id === "hoodie" && !compareMode && <VoiceLine line="moneySplit" />}
+                </div>
                 {(anchorState === "anchoring" || anchorState === "failed") && (
                   <div className="mt-1 max-w-md font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
                     {anchorState === "anchoring" && <span>committing your guess to the ledger…</span>}

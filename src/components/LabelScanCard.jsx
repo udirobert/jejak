@@ -155,12 +155,14 @@ export default function LabelScanCard() {
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="font-serif-display text-xl text-journal-ink" style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50, "WONK" 1' }}>
-            {labelEvidence ? "Read from the label" : "Got the label?"}
+            {labelEvidence?.isSampleLabel ? "Sample label read" : labelEvidence ? "Read from the label" : "Got the label?"}
           </p>
           <p className="mt-0.5 font-grotesk text-[13px] text-journal-ink-soft">
-            {labelEvidence
-              ? "This stage is now fact; everything upstream stays estimated."
-              : "Snap the care tag and we'll read where it was really made."}
+            {labelEvidence?.isSampleLabel
+              ? "This shows the mechanic; it doesn't count as evidence."
+              : labelEvidence
+                ? "This stage is now fact; everything upstream stays estimated."
+                : "Snap the care tag and we'll read where it was really made."}
           </p>
         </div>
         {labelEvidence && (
@@ -223,6 +225,11 @@ export default function LabelScanCard() {
               <p className="mt-1 font-plexmono text-[10px] uppercase tracking-[0.08em] text-journal-ink-soft">
                 “{labelEvidence.care_or_brand_text}”
                 {labelEvidence.isSampleLabel ? " · sample label" : ""}
+              </p>
+            )}
+            {labelEvidence.isSampleLabel && (
+              <p className="mt-2 font-plexmono text-[10px] uppercase tracking-[0.08em] text-journal-ink-soft">
+                demo only — your own tag is what raises confidence
               </p>
             )}
           </motion.div>

@@ -7,6 +7,7 @@ import { vibrate, coinClink } from "@/lib/haptics";
 import { celebrate } from "@/lib/celebrate";
 import JournalButton from "./JournalButton";
 import MarginNote from "./MarginNote";
+import VoiceLine from "./VoiceLine";
 
 // Some of it could go back.
 //
@@ -77,8 +78,9 @@ export default function GiveBackNote({ price, currency, labourAmount }) {
               {busy || stellarLoading ? "Sending…" : `Give ${formatMoney(amount, currency, { minDigits: 0, maxDigits: 0 })} (testnet)`}
             </JournalButton>
           </div>
-          <div className="mt-2">
+          <div className="mt-2 flex flex-wrap items-center gap-3">
             <MarginNote tone="ink">a claimable balance, not a donation</MarginNote>
+            <VoiceLine line="giveBack" />
           </div>
         </>
       ) : (

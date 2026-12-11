@@ -16,6 +16,7 @@ import LabelScanCard, { sampleLabelFor } from "@/components/LabelScanCard";
 import ConfidenceShift from "@/components/journal/ConfidenceShift";
 import ProofDrawer from "@/components/journal/ProofDrawer";
 import JourneyStory from "@/components/journal/JourneyStory";
+import VoiceLine from "@/components/journal/VoiceLine";
 import { useTour, setTourStep, endTour } from "@/lib/tour";
 import { vibrate } from "@/lib/haptics";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -217,7 +218,7 @@ export default function Journey() {
       {stop.isEvidenceStop && shift && (
         <ConfidenceShift before={shift.before} after={shift.after} reduce={reduce} />
       )}
-      {stop.isEvidenceStop && !labelEvidence?.readable && (
+      {stop.isEvidenceStop && (!labelEvidence?.readable || labelEvidence?.isSampleLabel) && (
         <div className="mt-2">
           <MarginNote tone="ink">
             {`I'm ${
@@ -407,24 +408,28 @@ export default function Journey() {
             className="-mx-5 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto px-5 pb-2 scrollbar-hide lg:mx-0 lg:block lg:snap-none lg:overflow-visible lg:px-0 lg:pb-0"
           >
             {route.map((stop, i) => (
-              <motion.button
-                key={i}
-                id={`stop-entry-${i}`}
-                type="button"
-                onClick={() => selectStop(i)}
-                animate={{ opacity: reduce || progress * nLegs >= i - 0.001 ? 1 : 0.3 }}
-                transition={{ duration: 0.45, ease: "easeOut" }}
-                className={`flex w-[85%] shrink-0 snap-center flex-col justify-start border-l-2 py-5 pl-4 text-left no-tap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp lg:block lg:w-full lg:snap-none ${
-                  i === activeIdx
-                    ? "border-journal-ink bg-journal-card/60"
-                    : "border-journal-rule hover:border-journal-ink-soft"
-                }`}
-              >
-                <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft">
-                  Stop {String(i + 1).padStart(2, "0")} · {stop.country}
-                </p>
-                <div className="mt-1">{entryBody(stop, i)}</div>
-              </motion.button>
+              <div key={i} className="flex w-[85%] shrink-0 snap-center flex-col lg:block lg:w-full lg:snap-none">
+                <motion.button
+                  id={`stop-entry-${i}`}
+                  type="button"
+                  onClick={() => selectStop(i)}
+                  animate={{ opacity: reduce || progress * nLegs >= i - 0.001 ? 1 : 0.3 }}
+                  transition={{ duration: 0.45, ease: "easeOut" }}
+                  className={`flex w-full flex-col justify-start border-l-2 py-5 pl-4 text-left no-tap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp ${
+                    i === activeIdx
+                      ? "border-journal-ink bg-journal-card/60"
+                      : "border-journal-rule hover:border-journal-ink-soft"
+                  }`}
+                >
+                  <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft">
+                    Stop {String(i + 1).padStart(2, "0")} · {stop.country}
+                  </p>
+                  <div className="mt-1">{entryBody(stop, i)}</div>
+                </motion.button>
+                {stop.isEvidenceStop && (!labelEvidence?.readable || labelEvidence?.isSampleLabel) && product.id === "hoodie" && (
+                  <VoiceLine line="verdict" className="ml-4 mt-1.5" />
+                )}
+              </div>
             ))}
           </div>
 

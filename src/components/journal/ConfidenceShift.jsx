@@ -2,6 +2,7 @@ import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import MarginNote from "./MarginNote";
+import VoiceLine from "./VoiceLine";
 
 const CONFIDENCE_WORD = { high: "sure", medium: "fairly sure", low: "rough guess" };
 const CONFIDENCE_RANK = { low: 0, medium: 1, high: 2 };
@@ -27,6 +28,8 @@ export default function ConfidenceShift({ before, after, reduce: reduceProp }) {
     before.country && after.country && before.country.toLowerCase() !== after.country.toLowerCase();
 
   if (!moved && !countryChanged) return null;
+
+  const showShiftVoice = before.provenanceConfidence === "medium" && after.provenanceConfidence === "high";
 
   return (
     <motion.div
@@ -69,9 +72,12 @@ export default function ConfidenceShift({ before, after, reduce: reduceProp }) {
             : "that pinpoints where it was made"}
         </MarginNote>
       </div>
-      <p className="mt-1.5 font-plexmono text-[10px] uppercase tracking-[0.08em] text-journal-ink-soft">
-        the money split is unchanged — one label doesn't price a factory
-      </p>
+      <div className="mt-1.5 flex flex-wrap items-center gap-3">
+        <p className="font-plexmono text-[10px] uppercase tracking-[0.08em] text-journal-ink-soft">
+          the money split is unchanged — one label doesn't price a factory
+        </p>
+        {showShiftVoice && <VoiceLine line="confidenceShift" />}
+      </div>
     </motion.div>
   );
 }

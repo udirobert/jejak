@@ -1,4 +1,4 @@
-import { createClientFromRequest } from "npm:@base44/sdk@0.8.53";
+import { createClientFromRequest } from "npm:@base44/sdk@0.8.59";
 
 // Scheduled daily: remind users about brand letters they marked "sent" that
 // haven't had a reply and whose reminder is due.
