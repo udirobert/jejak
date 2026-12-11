@@ -251,15 +251,17 @@ export default function MoneySplit() {
         >
           <ChevronLeft size={16} /> The journey
         </button>
-        <button
-          type="button"
-          onClick={() => setProofOpen(true)}
-          className="inline-flex min-h-[44px] rotate-[-3deg] flex-col items-center justify-center border-[1.5px] border-journal-stamp px-3 py-1.5 font-plexmono text-journal-stamp shadow-[inset_0_0_0_1.5px_var(--j-card),inset_0_0_0_3px_var(--j-stamp)] transition-transform hover:-translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
-          aria-label="Open proof record"
-        >
-          <span className="text-[9px] uppercase tracking-[0.08em]">Open</span>
-          <span className="text-[12px] font-medium uppercase tracking-[0.08em]">Proof</span>
-        </button>
+        {revealed && (
+          <button
+            type="button"
+            onClick={() => setProofOpen(true)}
+            className="inline-flex min-h-[44px] rotate-[-3deg] flex-col items-center justify-center border-[1.5px] border-journal-stamp px-3 py-1.5 font-plexmono text-journal-stamp shadow-[inset_0_0_0_1.5px_var(--j-card),inset_0_0_0_3px_var(--j-stamp)] transition-transform hover:-translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
+            aria-label="Open proof record"
+          >
+            <span className="text-[9px] uppercase tracking-[0.08em]">Open</span>
+            <span className="text-[12px] font-medium uppercase tracking-[0.08em]">Proof</span>
+          </button>
+        )}
       </div>
 
       <div className="mt-4 grid gap-10 px-5 pb-12 lg:grid-cols-[1fr_1.15fr] lg:gap-14 lg:px-10">
@@ -420,7 +422,19 @@ export default function MoneySplit() {
 
         {/* Actions / notes */}
         <div className="space-y-8">
+          {!revealed && (
+            <div className="max-w-md border border-dashed border-journal-rule bg-journal-card p-4">
+              <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-stamp">
+                the receipt stays sealed
+              </p>
+              <p className="mt-1.5 font-grotesk text-[13px] leading-relaxed text-journal-ink-soft">
+                I'll keep the split, comparison and proof closed until your guess is committed.
+              </p>
+            </div>
+          )}
+
           {/* Compare segmented control */}
+          {revealed && (
           <div>
             <p className="font-plexmono text-[10px] uppercase tracking-[0.16em] text-journal-ink-soft">Compare</p>
             <div className="mt-2 inline-flex border border-journal-rule bg-journal-card p-0.5" role="group" aria-label="Compare split scenario">
@@ -463,6 +477,7 @@ export default function MoneySplit() {
               </p>
             )}
           </div>
+          )}
 
           {/* Adjust what you paid */}
           <div>
@@ -504,6 +519,8 @@ export default function MoneySplit() {
           </div>
 
           {/* Margin notes — metric cards */}
+          {revealed && (
+          <>
           <div>
             <p className="font-plexmono text-[10px] uppercase tracking-[0.16em] text-journal-ink-soft">Margin notes</p>
             <div className="mt-2 grid grid-cols-2 gap-3">
@@ -532,8 +549,11 @@ export default function MoneySplit() {
               <CoinDrop split={split} />
             </div>
           </div>
+          </>
+          )}
 
           {/* Share to Atlas + share image */}
+          {revealed && (
           <div className="border-t border-journal-rule pt-5">
             {!isAuthenticated ? (
               <div className="border border-journal-rule bg-journal-card p-4">
@@ -568,10 +588,11 @@ export default function MoneySplit() {
               <ShareReceipt />
             </div>
           </div>
+          )}
 
           <div className="flex flex-wrap gap-4 border-t border-journal-rule pt-5">
             <JournalButton onClick={() => { vibrate(10); reset(); }}>Trace another thing</JournalButton>
-            <JournalButton variant="secondary" onClick={() => setProofOpen(true)}>Open the proof</JournalButton>
+            {revealed && <JournalButton variant="secondary" onClick={() => setProofOpen(true)}>Open the proof</JournalButton>}
             <JournalButton variant="secondary" onClick={() => setAskOpen(true)}>Ask the brand</JournalButton>
           </div>
         </div>
