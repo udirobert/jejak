@@ -199,7 +199,7 @@ function EmptyJournal({ atlasScans, currency, market }) {
         Nothing pressed yet
       </motion.p>
       <motion.h2 {...reveal(0.06)} className="mt-2 max-w-2xl font-serif-display text-3xl text-journal-ink md:text-4xl" style={displayFont}>
-        Give me one label. I'll trace the route, price the labour share, tell you how sure I am, and anchor the whole thing to a public ledger you can check without me.
+        Give me one label. I'll trace the route, price the labour share, tell you how sure I am, and keep a proof record you can check without me.
       </motion.h2>
       <motion.p {...reveal(0.12)} className="mt-3 max-w-md font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
         Start with anything below if you'd rather see the shape of it first. Each one is a real supply chain we keep on the shelf.

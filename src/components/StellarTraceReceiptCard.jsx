@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { base44 } from "@/api/base44Client";
 import { useApp } from "@/lib/AppContext";
@@ -65,6 +65,7 @@ export default function StellarTraceReceiptCard({ autoAnchor = true }) {
     provenanceRecord,
     setProvenanceRecord,
     recordAnchoredTrace,
+    guessedLabourPct,
   } = useApp();
 
   // step: 'tracing' | 'anchoring' | 'anchored' | 'failed'
@@ -82,6 +83,20 @@ export default function StellarTraceReceiptCard({ autoAnchor = true }) {
   const route = getRoute(product, market);
   const originCountry =
     labelEvidence?.country_of_manufacture || route[0]?.country || "Bangladesh";
+  const moneyRevealed = guessedLabourPct != null;
+  const previewRecord = useMemo(() => {
+    const record = provenanceRecord?.record;
+    if (!record || moneyRevealed) return record;
+    return {
+      ...record,
+      estimate_ranges: Object.fromEntries(
+        Object.keys(record.estimate_ranges || {}).map((key) => [
+          key,
+          { sealed: "until the money split is revealed" },
+        ])
+      ),
+    };
+  }, [provenanceRecord, moneyRevealed]);
 
   const runAnchorFlow = async () => {
     setErrorMsg(null);
@@ -433,7 +448,7 @@ export default function StellarTraceReceiptCard({ autoAnchor = true }) {
               className="ml-auto inline-flex items-center gap-1 text-[10px] font-bold text-white/65 hover:text-white underline no-tap"
             >
               <FileJson size={11} />
-              <span>{showJson ? "Hide record" : "What was hashed"}</span>
+              <span>{showJson ? "Hide record" : moneyRevealed ? "What was hashed" : "Sealed record preview"}</span>
             </button>
           </div>
 
@@ -510,8 +525,13 @@ export default function StellarTraceReceiptCard({ autoAnchor = true }) {
                 exit={{ height: 0, opacity: 0 }}
                 className="overflow-hidden"
               >
+                {!moneyRevealed && (
+                  <p className="mt-1 text-[10px] font-semibold leading-snug text-white/70">
+                    The money estimates are hidden here until your guess is revealed; the anchored fingerprint still commits to the full record.
+                  </p>
+                )}
                 <pre className="mt-1 max-h-36 overflow-auto rounded-lg bg-black/40 p-2 font-mono text-[9px] leading-relaxed text-amber-200">
-                  {JSON.stringify(provenanceRecord.record, null, 2)}
+                  {JSON.stringify(previewRecord, null, 2)}
                 </pre>
               </motion.div>
             )}

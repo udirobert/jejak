@@ -220,7 +220,7 @@ export default function Home() {
           What are you <em className="italic text-journal-stamp">holding</em>?
         </h1>
         <p className="mt-3 max-w-md font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
-          Give me one label. I'll trace the route, price the labour share, tell you how sure I am, and anchor the whole thing to a public ledger you can check without me.
+          Give me one label. I'll trace the route, price the labour share, tell you how sure I am, and keep a proof record you can check without me.
         </p>
         {statusLine && streakChip}
 

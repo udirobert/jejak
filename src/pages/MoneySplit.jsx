@@ -306,10 +306,10 @@ export default function MoneySplit() {
                 </div>
                 {(anchorState === "anchoring" || anchorState === "failed") && (
                   <div className="mt-1 max-w-md font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
-                    {anchorState === "anchoring" && <span>committing your guess to the ledger…</span>}
+                    {anchorState === "anchoring" && <span>committing your guess…</span>}
                     {anchorState === "failed" && (
                       <span className="text-journal-stamp">
-                        the ledger commit failed — your guess is still revealed locally.
+                        the commit failed — your guess is still revealed locally.
                         <button type="button" onClick={commitGuess}
                           className="ml-2 underline decoration-journal-stamp/40 underline-offset-2 hover:text-journal-ink no-tap">
                           retry
@@ -414,7 +414,7 @@ export default function MoneySplit() {
                   </JournalButton>
                 </div>
                 <p className="mt-2 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-ink-soft">
-                  your guess is committed to the ledger before the split is shown
+                  your guess is committed before the split is shown
                 </p>
               </motion.div>
             )}

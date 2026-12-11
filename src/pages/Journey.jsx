@@ -473,8 +473,8 @@ export default function Journey() {
               Guess first, and it's on the record
             </p>
             <p className="mt-1 font-grotesk text-[14px] leading-relaxed text-journal-ink-soft">
-              Your guess is hashed and written to a public ledger before the split is shown. So is the
-              split. Open either one and check it without me.
+              Your guess is committed before the split is shown. The estimate is recorded the same way.
+              Open either one and check it without me.
             </p>
           </div>
           <p className="mt-3 pb-8 font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">

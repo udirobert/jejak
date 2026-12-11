@@ -97,20 +97,20 @@ export default function WagerPanel({
   return (
     <div className="mt-4 max-w-md border border-journal-rule bg-journal-card p-4">
       <p className="font-plexmono text-[10px] uppercase tracking-[0.16em] text-journal-stamp">
-        The wager
+        The collective estimate
       </p>
 
       {/* the commit — proof the guess was locked before the answer */}
       {guessProof?.explorer_url && (
         <p className="mt-1.5 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-ink-soft">
-          Your guess went into the ledger first ·{" "}
+          Your guess was committed first ·{" "}
           <a
             href={guessProof.explorer_url}
             target="_blank"
             rel="noreferrer"
             className="underline decoration-journal-stamp/40 underline-offset-2 hover:text-journal-stamp"
           >
-            sha:{String(guessProof.guess_hash || "").slice(0, 12)}…
+            open the record
           </a>
         </p>
       )}
@@ -243,8 +243,8 @@ export default function WagerPanel({
         <div className="mt-4 border-t border-dotted border-journal-rule pt-3">
           <p className="font-grotesk text-[14px] leading-relaxed text-journal-ink">
             Think you'd have caught that? Give me one label from your own closet. I'll trace the
-            route, price the labour share, tell you how sure I am — and put a hash on a public
-            ledger you can check without me.
+            route, price the labour share, tell you how sure I am — and keep a proof record
+            you can check without me.
           </p>
           <div className="mt-3">
             <JournalButton onClick={onTraceYours}>Trace something of your own</JournalButton>

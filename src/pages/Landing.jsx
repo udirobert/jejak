@@ -556,28 +556,31 @@ export default function Landing() {
       {/* ── Proof ───────────────────────────────────────────── */}
       <section className="border-t border-journal-rule bg-journal-paper-deep/40">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-10 px-5 py-16 md:px-10 md:py-20">
-          <Stamp country="Verified" code="LEDGER" date="JEJAK" rotation={-6} className="h-24 w-24" />
+          <Stamp country="Verified" code="PROOF" date="JEJAK" rotation={-6} className="h-24 w-24" />
           <div className="max-w-md">
             <h2 className="font-serif-display text-3xl text-journal-ink md:text-4xl" style={displayFont}>Proof, if you want it.</h2>
             <p className="mt-3 font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
-              Any entry can be fingerprinted on a public ledger, so no one — including us — can quietly change it later.
+              Any entry can be fingerprinted as a public proof record, so no one — including us — can quietly change it later.
             </p>
             <p className="mt-3 font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft">optional public proof layer</p>
             <MarginNote className="mt-4 -rotate-1">
-              from 2027, EU law makes brands publish this data — your journal is the other half.
+              EU rules are pushing brands to publish this data — your journal is the other half.
             </MarginNote>
           </div>
         </div>
       </section>
 
-      {/* ── For banks & shops ───────────────────────────────── */}
+      {/* ── For brands ───────────────────────────────── */}
       <section className="border-t border-journal-rule">
         <div className="mx-auto max-w-7xl px-5 py-14 md:px-10">
-          <p className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-stamp">For banks &amp; shops</p>
-          <h2 className="mt-3 font-serif-display text-3xl text-journal-ink md:text-4xl" style={displayFont}>
-            Imagine this beside every card payment.
+          <p className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-stamp">For brands</p>
+          <h2 className="mt-3 max-w-2xl font-serif-display text-3xl text-journal-ink md:text-4xl" style={displayFont}>
+            The transparency request is built in.
           </h2>
-          <JournalButton to="/embedded" variant="secondary" className="mt-4">See the bank demo</JournalButton>
+          <p className="mt-3 max-w-xl font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
+            Every trace can become a specific, evidence-seeking question for the brand — and every good answer can become proof instead of marketing copy.
+          </p>
+          <JournalButton to="/demo" variant="secondary" className="mt-4">Try the live demo</JournalButton>
         </div>
       </section>
 

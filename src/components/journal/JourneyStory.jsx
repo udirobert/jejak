@@ -446,9 +446,8 @@ export default function JourneyStory({
                 And then it's on the record
               </p>
               <p className="mt-1 font-grotesk text-[14px] leading-relaxed text-journal-ink-soft">
-                Your guess is hashed and written to a public ledger <em>before</em> the answer shows, so
-                nobody — including me — can change it afterwards. The split gets anchored the same way.
-                Open either one and check it without me.
+                Your guess is committed <em>before</em> the answer shows, so nobody — including me —
+                can change it afterwards. The split is recorded the same way. Open either one and check it without me.
               </p>
             </div>
 

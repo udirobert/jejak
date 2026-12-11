@@ -74,7 +74,7 @@ function matchCuratedProduct(text) {
 }
 
 export default function Room() {
-  const { market } = useApp();
+  const { market, reset, setProduct, setScreen } = useApp();
   const navigate = useNavigate();
 
   // 1. Live Scans state
@@ -210,6 +210,15 @@ export default function Room() {
     }
   };
 
+  const openInJournal = () => {
+    if (!guestResult?.product) return;
+    const tracedProduct = guestResult.product;
+    reset();
+    setProduct(tracedProduct);
+    setScreen("journey");
+    navigate("/trace");
+  };
+
   return (
     <ScreenShell section="Live demo">
       <div className="w-full px-5 py-6 lg:px-10 max-w-5xl mx-auto space-y-12">
@@ -226,7 +235,7 @@ export default function Room() {
               </span>
             </div>
             <span className="font-plexmono text-[11px] text-journal-ink-soft uppercase tracking-wider">
-              Base44 realtime · testnet proof
+              Base44 realtime · independent proof
             </span>
           </div>
 
@@ -234,13 +243,13 @@ export default function Room() {
             className="mt-3 font-serif-display text-4xl text-journal-ink md:text-5xl lg:text-6xl"
             style={displayFont}
           >
-            The Live Ledger Wall
+            The Live Trace Wall
           </h1>
 
           <p className="mt-3 max-w-2xl font-grotesk text-[16px] leading-relaxed text-journal-ink-soft">
             Every physical thing has a journey. Describe an item,
-            trace where your money goes, and anchor tamper-evident SHA-256 provenance
-            records to the Stellar public ledger.
+            trace where your money goes, and keep a tamper-evident provenance
+            record you can verify independently.
           </p>
         </div>
 
@@ -277,11 +286,11 @@ export default function Room() {
           {/* Counter 2: Anchored on Stellar */}
           <div className="border border-journal-stamp/50 bg-journal-card p-6 shadow-sm relative overflow-hidden">
             <div className="absolute right-0 top-0 translate-x-3 -translate-y-3 opacity-10">
-              <Stamp country="STELLAR" code="XLM" shape="circle" />
+              <Stamp country="PROOF" code="CHECK" shape="circle" />
             </div>
             <div className="flex items-center justify-between">
               <span className="font-plexmono text-[10px] uppercase tracking-[0.16em] text-journal-stamp font-medium">
-                On-Chain Integrity · Horizon
+                Proof layer · verification
               </span>
               <ShieldCheck size={16} className="text-journal-stamp" />
             </div>
@@ -297,11 +306,11 @@ export default function Room() {
                 {stats.anchoredCount}
               </motion.span>
               <span className="font-grotesk text-sm text-journal-stamp">
-                anchored to Stellar Testnet
+                independently anchored records
               </span>
             </div>
             <p className="mt-2 font-plexmono text-[11px] text-journal-ink-soft">
-              Verified by 32-byte MEMO_HASH on-chain transaction digests.
+              Public proof means the record can be checked without trusting Jejak.
             </p>
           </div>
         </div>
@@ -454,16 +463,16 @@ export default function Room() {
                 {/* Save CTA */}
                 <div className="border border-journal-stamp bg-journal-paper p-5 text-center space-y-3">
                   <p className="font-serif-display text-lg text-journal-ink" style={displayFont}>
-                    Anchor this trace on Stellar Testnet
+                    Keep tracing this in the field journal
                   </p>
                   <p className="max-w-md mx-auto font-grotesk text-sm text-journal-ink-soft">
-                    Create a free account to log this trace in your personal journal,
-                    generate a tamper-evident SHA-256 fingerprint, and publish it to the Atlas.
+                    Open the full journal to inspect the evidence, scan the care label,
+                    commit your guess and choose whether to publish the trace.
                   </p>
                   <div className="pt-1">
                     <button
                       type="button"
-                      onClick={() => navigate("/trace")}
+                      onClick={openInJournal}
                       className="inline-flex items-center gap-2 bg-journal-stamp px-6 py-2.5 font-plexmono text-[12px] uppercase tracking-[0.14em] text-white hover:opacity-95"
                     >
                       <span>Open in Full Field Journal</span>
@@ -510,7 +519,7 @@ export default function Room() {
                 No public entries recorded yet.
               </p>
               <p className="mt-1 font-grotesk text-sm text-journal-ink-soft">
-                Trace an item above and it lands here, live.
+                Trace an item in the full journal, choose to publish it, and it lands here live.
               </p>
               <div className="mt-4">
                 <MarginNote write>the first mark on this page could be yours</MarginNote>
@@ -566,14 +575,14 @@ export default function Room() {
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1.5 rounded border border-journal-stamp/60 bg-journal-stamp/5 px-2.5 py-1 font-plexmono text-[10px] uppercase tracking-wider text-journal-stamp hover:bg-journal-stamp/10 transition-colors"
-                            title="Verify tamper-evident hash on Stellar Horizon"
+                            title="Open the independent verification record"
                           >
-                            <span>Anchored #{scan.stellar_ledger || "Testnet"}</span>
+                            <span>Verify record</span>
                             <ExternalLink size={11} />
                           </a>
                         ) : (
                           <span className="font-plexmono text-[10px] uppercase tracking-wider text-journal-ink-soft/70">
-                            Off-chain trace
+                            No independent proof yet
                           </span>
                         )}
 
@@ -592,11 +601,6 @@ export default function Room() {
                           <p className="italic">
                             &quot;{scan.story_summary || scan.product_name}&quot;
                           </p>
-                          {hasAnchor && (
-                            <p className="mt-1 font-plexmono text-[10px] text-journal-stamp break-all">
-                              Tx Hash: {scan.stellar_tx_hash}
-                            </p>
-                          )}
                         </div>
                       )}
                     </motion.div>
@@ -609,7 +613,7 @@ export default function Room() {
 
         {/* Footer Note */}
         <div className="border-t border-journal-rule pt-6 text-center font-plexmono text-[11px] text-journal-ink-soft">
-          Jejak Field Journal · Built on Base44 · testnet proof layer
+          Jejak Field Journal · Built on Base44 · independently verifiable proof layer
         </div>
       </div>
     </ScreenShell>

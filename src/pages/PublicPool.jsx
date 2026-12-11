@@ -65,7 +65,7 @@ export default function PublicPool() {
     setPageMeta({
       title: `Jejak — the field on ${name}`,
       description:
-        "Guess what share of the price reaches the people who made it. Your guess goes on a public ledger, then the field is revealed. No account needed.",
+        "Guess what share of the price reaches the people who made it. Your guess is committed before the answer is shown, then the field is revealed. No account needed.",
       url: poolUrl(category),
     });
     return () => resetPageMeta();
@@ -148,7 +148,7 @@ export default function PublicPool() {
       })
       .catch((err) => {
         console.warn("[guessPool] guess-first commit failed:", err);
-        toast.error("The ledger commit failed — try again.");
+        toast.error("The commit failed — try again.");
       })
       .finally(() => setCommitting(false));
   };
@@ -179,15 +179,14 @@ export default function PublicPool() {
     <ScreenShell section="The field">
       <div className="mx-auto max-w-xl px-5 pb-12 pt-6 lg:px-10 lg:pt-10">
         <p className="font-plexmono text-[10px] uppercase tracking-[0.18em] text-journal-stamp">
-          The wager · no account needed
+          The collective estimate · no account needed
         </p>
         <h1 className="mt-2 font-serif-display text-4xl leading-[1.05] text-journal-ink md:text-5xl" style={displayFont}>
           {name}
         </h1>
         <p className="mt-3 max-w-md font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
           How much of a jacket's price reaches the people who made it? Guess the share. Your
-          guess is committed to a public ledger, then the whole field is revealed against the
-          answer.
+          guess is committed before the answer is shown, then the whole field is revealed.
         </p>
 
         {poolSize > 0 && !poolResult && (
@@ -214,14 +213,14 @@ export default function PublicPool() {
             </p>
             {guessProof && (
               <p className="mt-2 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-ink-soft">
-                Your guess went into the ledger first ·{" "}
+                Your guess was committed first ·{" "}
                 <a
                   href={guessProof.explorer_url}
                   target="_blank"
                   rel="noreferrer"
                   className="underline decoration-journal-stamp/40 underline-offset-2 hover:text-journal-stamp"
                 >
-                  sha:{String(guessProof.guess_hash || "").slice(0, 12)}…
+                  open the record
                 </a>
               </p>
             )}
