@@ -8,8 +8,13 @@ This file contains copy-paste answers for the application form, the founder-vide
 
 Use this framing consistently across the form, video, deck and screening call:
 
-- Lead with: **consumer provenance, evidence confidence and item-level transparency**.
-- Say **calibration guess** or **collective estimate**, not wager.
+- Lead with: **social shopping utility**. People already photograph outfits, scan products and ask where things are from.
+- Describe Jejak as a **social shopping game with an evidence layer**, not an impact app or provenance-infrastructure company.
+- Use the loop consistently: **scan/photograph → guess what the label hides → evidence-backed reveal → compare with the crowd → challenge a friend**.
+- Say **calibration guess** or **collective field**, not wager.
+- Do not claim outfit rating, profiles, a social feed, price guessing or origin guessing already exist. Those are roadmap directions, not shipped product.
+- Impact is the multiplier, not the core pitch: more scans and better evidence can create brand pressure and better maker outcomes if the utility works.
+- Connect the market dots: fashion social proved visual sharing behaviour, resale proved fashion commerce, and sustainability-rating businesses show brands pay for credible evidence. Jejak is the missing consumer evidence layer.
 - Do not lead with Stellar, crypto, testnet or blockchain. If asked about the proof layer, say Jejak can anchor a tamper-evident public proof record; the chain is implementation detail, not the customer proposition.
 - Be unusually honest about traction. The product is strong; the usage is early. Do not inflate it.
 
@@ -31,22 +36,22 @@ https://jejak.base44.app
 
 ### Describe your startup in one sentence
 
-85/150 characters:
+95/150 characters:
 
 ```text
-Jejak turns a photo of anything you own into an evidence-graded supply-chain journal.
+Jejak turns product photos into a social shopping game that reveals what labels don't tell you.
 ```
 
 ### What are you building?
 
-136/150 words:
+143/150 words in the application form:
 
 ```text
-Jejak is a consumer provenance journal for physical goods. You photograph or describe an item; Jejak identifies it, reconstructs its likely route, estimates where the retail price went, and labels every claim by evidence quality: read from the label, checked against trade data, or estimated. The product deliberately shows uncertainty instead of greenwashing it away.
+Jejak is a social shopping layer for products. People photograph outfits, scan products and ask where things are from. Jejak turns that behaviour into a game with evidence behind it: scan or describe an item, guess what the label hides, then reveal its route, cost split and evidence quality. Every claim is labelled as read, corroborated or estimated.
 
-The first users are curious consumers who already scan food, fashion and household products but cannot verify “ethical” claims. The business customers are brands that will soon need item-level transparency for Digital Product Passport rules and want a human-readable way to present and defend provenance.
+The public MVP scans products and labels, generates evidence-graded journeys, locks a maker-share guess before reveal, compares against the collective field, publishes anonymised traces to the Atlas and supports friend challenges. The next iteration makes the fit-check loop explicit with better share cards and hidden-fact guesses.
 
-The consumer journal creates the demand loop: traces become private entries, public Atlas records, calibration guesses, and evidence-seeking brand letters. Brands get response workflows, attestation tools and eventually white-label/DPP infrastructure. Jejak is live publicly at jejak.base44.app.
+This is not outfit rating or impact guilt. Consumer play creates evidence demand and a proprietary dataset of scans, human priors and corroboration. Brands pay for credible transparency workflows, verified claims and DPP-ready presentation. Jejak is live at jejak.base44.app.
 ```
 
 ### Industry or category
@@ -93,10 +98,10 @@ docs/accelerator-assets/jejak-accelerator-logo.svg
 
 ### What are your main goals by the end of the program (April 6, 2027)?
 
-71/100 words:
+73/100 words in the application form:
 
 ```text
-Turn Jejak's working public MVP into measured consumer traction and brand-pilot evidence. Targets: 500 non-team traces, 100 public Atlas entries, 50 evidence-seeking brand letters, 10 substantive brand conversations, 5 brands in active diligence, and 2 pilot/LOI-style commitments. Build one Open Supply Hub or Digital Product Passport ingestion prototype. Instrument activation and retention so we know whether people return. Leave with clear distribution evidence, initial pricing evidence, and an investor-ready data room.
+Turn Jejak's working MVP into evidence that the social shopping loop repeats. Targets: 500 non-team traces, 100 public Atlas entries, 100 friend challenges or shared receipts, 50 evidence-seeking brand letters, 10 substantive brand conversations, 5 brands in active diligence and 2 pilot/LOI-style commitments. Build one Digital Product Passport ingestion prototype. Improve fit-check-style share cards and hidden-fact guessing. Instrument activation, repeat use and sharing so we know whether the game creates durable evidence demand.
 ```
 
 ---
@@ -117,10 +122,10 @@ Building the product our customers use
 
 ### How does your Base44 app support the core of your business?
 
-84/100 words:
+78/100 words in the application form:
 
 ```text
-Base44 is not a demo shell; it is the product's operating system. The public React app, authentication, entity data, row-level access, realtime Atlas updates and hosting are Base44-native. Vision identification, LLM tracing, evidence retrieval, label scanning, story generation and brand-letter drafting run through Base44 AI/backend functions. Automations move brand requests from drafted to sent to follow-up. This lets a solo founder iterate across AI, data, realtime product and deployment in one coherent system — exactly the speed Jejak's uncertain consumer and brand workflows require.
+Base44 is not a demo shell; it is the product's operating system. The public React app, authentication, entity data, row-level access, realtime Atlas/category social surfaces and hosting are Base44-native. Vision identification, LLM tracing, evidence retrieval, label scanning, story generation and brand-letter drafting run through Base44 AI/backend functions. Automations move brand requests from drafted to sent to follow-up. This lets a solo founder iterate across the consumer game, evidence model, data, realtime UX and deployment in one coherent system.
 ```
 
 ### Product walkthrough video — optional
@@ -141,29 +146,29 @@ No voiceover is required if the founder video already explains the product.
 
 Required. Record this yourself; do not use the old Stellar edit. A simple vertical phone/webcam video is enough. Keep it natural, but show the product on screen for the middle section.
 
-**Script — 139 words, approximately 55–60 seconds at a brisk but natural pace:**
+**Script — 147 words, approximately 55–60 seconds at a brisk but natural pace:**
 
 ```text
-I'm Udi Ngethe, a solo founder in London. I built Jejak because supply chains shape everything we own, but their evidence is invisible.
+I'm Udi Ngethe, a solo founder in London. People photograph outfits, scan products and ask where things are from. Jejak turns that habit into a game with evidence behind it.
 
-Photograph something. Jejak identifies it, traces its route, and breaks down where the price went. It never pretends certainty: label facts, trade data and estimates are labelled separately.
+Scan something before buying it, or a piece from your wardrobe. Guess what the label doesn't tell you. Jejak reveals the likely journey, where the money probably went, and how confident the evidence is.
 
-For this hoodie, Jejak follows six countries, then asks me to guess the maker share before revealing the range. The surprise is the hook; the honesty is the product.
+Then compare with the crowd and challenge a friend to trace something better. It is not about rating the person; it is about revealing the story behind the product.
 
-The journal creates evidence demand. As product-passport rules arrive, brands will need credible transparency. Jejak can be the human interface: response workflows, verified claims and white-label journals.
+Fashion social apps proved the behaviour. Resale proved fashion can be transactional. Jejak adds the missing evidence layer. If the loop works, impact becomes the multiplier.
 
-Base44 runs the product end to end — app, auth, data, AI tracing, realtime feed, automations and hosting. I want to turn this working MVP into real consumer traction and brand pilots.
+Base44 runs Jejak end to end — app, data, AI tracing, realtime social surfaces and hosting. I want to turn this working MVP into consumer traction and brand pilots.
 ```
 
 **Suggested shot plan:**
 
 | Time | Visual | Lines |
 |---|---|---|
-| 0–8s | Face to camera | Intro + invisible evidence |
-| 8–24s | Screen recording or phone over shoulder: landing → trace | Identify, route, price split, evidence labels |
-| 24–36s | Hoodie journey + money guess/reveal | Six countries, guess before reveal, surprise/honesty |
-| 36–48s | Face to camera | Consumer demand → brand transparency workflows |
-| 48–60s | Face to camera, optionally end on live app | Base44 end-to-end + program goal |
+| 0–10s | Face to camera | Intro + existing scan/outfit behaviour |
+| 10–28s | Screen recording or phone over shoulder: landing → trace | Scan, guess, journey, money split, evidence confidence |
+| 28–40s | Face to camera | Compare/challenge — not rating the person |
+| 40–50s | Face to camera | Fashion-social behaviour + resale commerce + evidence layer |
+| 50–60s | Face to camera, optionally end on live app | Base44 end-to-end + program goal |
 
 Upload as MP4/MOV/WebM under 50 MB or provide a public YouTube/Loom/Google Drive link.
 
@@ -171,17 +176,19 @@ Upload as MP4/MOV/WebM under 50 MB or provide a public YouTube/Loom/Google Drive
 
 Use the new accelerator deck, **not** the HackMeridian deck:
 
-```text
-docs/jejak-base44-accelerator-deck.pdf
-```
-
-Editable HTML source:
+Use the social-shopping revision of the Manus deck:
 
 ```text
-docs/base44-accelerator-deck.html
+docs/jejak-base44-accelerator-deck-social-shopping.pdf
 ```
 
-The PDF is approximately 2.0 MB, below the 20 MB limit, and contains 11 slides.
+Editable PowerPoint:
+
+```text
+docs/jejak-base44-accelerator-deck-social-shopping.pptx
+```
+
+The PDF is approximately 334 KB, below the 20 MB limit, and contains 11 slides. The older locally generated `docs/base44-accelerator-deck.html` / `docs/jejak-base44-accelerator-deck.pdf` and the first Manus export `docs/jejak-base44-accelerator-deck-manus.pdf` are superseded and should not be uploaded.
 
 ---
 
@@ -200,9 +207,9 @@ Known/likely values — confirm before submitting:
 
 Still needed from you:
 
-- Phone number in the form's required format.
-- WhatsApp number.
-- Headshot PNG/JPG under 5 MB.
+- Phone number supplied: `+44 7852705196`; the form stores it as UK country code + `7852705196`.
+- WhatsApp number is the same in the form: UK country code + `7852705196`. Confirm that is correct before submission.
+- Headshot PNG/JPG under 5 MB if you want to include it; it appears optional.
 - Confirm the LinkedIn URL is current.
 - Choose yourself as lead contact.
 
@@ -223,13 +230,13 @@ Recommended values as of 11 Dec 2026:
 
 ### What marketing or content traction do you have?
 
-Recommendation: **leave blank** unless you have a real public post/article/press number you can link. Do not use the production scan/guess counts here; they are product usage, not marketing traction.
-
-If you want to fill it honestly, use this restrained version:
+Use this restrained version — it keeps the real conference exposure without implying meaningful audience traction:
 
 ```text
-No meaningful external audience or press traction yet. Jejak has been built publicly through product and hackathon iterations, but there are no material follower, press or distribution numbers to report at this stage.
+Showcased early versions at Meridian and Web Summit conference settings. No meaningful external audience, press, follower or distribution numbers yet.
 ```
+
+Do not use the production scan/guess counts here; they are product usage, not marketing traction.
 
 ---
 
@@ -242,25 +249,25 @@ Prepare concise answers to these likely questions:
 ### What does Jejak do?
 
 ```text
-Jejak turns a photo of a physical product into an evidence-graded supply-chain journal. It reconstructs the likely route, estimates where the retail price went, and separates what was read from the label, what was corroborated with trade data, and what is still an estimate.
+Jejak turns product photos into a social shopping game with evidence behind it. You scan or describe an item, guess what the label hides, then see its likely route, cost split and evidence confidence. You can compare with the collective field and challenge a friend through a shared receipt.
 ```
 
 ### Who is it for?
 
 ```text
-The first users are curious consumers who already scan products but cannot verify ethical claims. The paying customers are consumer brands that need credible, human-readable item-level transparency as Digital Product Passport rules approach.
+The first users are people already in scan, fit-check and social-shopping behaviour — especially fashion, because garments are photographed, shared, gifted, resold and argued about. The paying customers are consumer brands that need credible, human-readable item-level transparency as Digital Product Passport rules approach.
 ```
 
 ### Why now?
 
 ```text
-Provenance is becoming infrastructure. EU Digital Product Passport implementation is underway, textiles are a priority product group, and brands are under pressure on greenwashing, forced labour and supply-chain risk. The missing layer is a human interface that distinguishes fact, corroboration and inference.
+Three curves are converging. Visual fashion/product sharing is normal behaviour, resale proved fashion commerce can scale, and Digital Product Passport rules are forcing brands to produce item-level evidence. The missing layer is a consumer-facing interface that makes that evidence playable, useful and honest about uncertainty.
 ```
 
 ### How does it make money?
 
 ```text
-The consumer journal is free and creates evidence demand. Brands pay for response workflows, verified claims, public transparency pages, attestation APIs and eventually white-label or DPP-ingestion infrastructure. Pricing is intentionally unvalidated until pilots.
+The consumer game is free and creates evidence demand plus a proprietary dataset of scans, human priors, corroboration and unresolved evidence gaps. Brands pay for response workflows, verified claims, public transparency pages, attestation APIs and eventually white-label or DPP-ingestion infrastructure. Pricing is intentionally unvalidated until pilots.
 ```
 
 ### What traction do you have?
@@ -278,7 +285,7 @@ Base44 runs the actual customer product: frontend, hosting, auth, entities, row-
 ### What do you want from the accelerator?
 
 ```text
-Distribution discipline, consumer activation, brand-sales mentorship, pilot design, pricing evidence and DPP/traceability partnerships. The target is 500 non-team traces, 100 public Atlas entries, 50 brand letters, 10 substantive brand conversations and 2 pilot or LOI-style commitments.
+Distribution discipline, consumer activation, brand-sales mentorship, pilot design, pricing evidence and DPP/traceability partnerships. The target is 500 non-team traces, 100 public Atlas entries, 100 friend challenges or shared receipts, 50 brand letters, 10 substantive brand conversations and 2 pilot or LOI-style commitments.
 ```
 
 ### Are you committed full-time / can you participate?
@@ -293,9 +300,9 @@ Before submitting:
 
 - [ ] Confirm production is serving the latest commit and spot-check signed out.
 - [ ] Upload `docs/accelerator-assets/jejak-accelerator-logo.png`.
-- [ ] Upload `docs/jejak-base44-accelerator-deck.pdf`.
+- [x] Upload `docs/jejak-base44-accelerator-deck-social-shopping.pdf`.
 - [ ] Record/upload the 60-second founder video.
-- [ ] Fill phone, WhatsApp, timezone and headshot.
+- [x] Fill phone, WhatsApp and timezone; headshot appears optional.
 - [ ] Enter traction honestly: 2 users, $0 ARR, $0 raised, no external investment.
 - [ ] Leave marketing traction blank unless there is a real public metric/link.
 - [ ] Choose whether to take the Boardy call immediately or book by email.
@@ -306,8 +313,10 @@ Before submitting:
 | Purpose | Path |
 |---|---|
 | Application answers + script | `docs/base44-accelerator-application.md` |
-| Pitch deck PDF | `docs/jejak-base44-accelerator-deck.pdf` |
-| Pitch deck source | `docs/base44-accelerator-deck.html` |
+| Social-shopping deck PDF | `docs/jejak-base44-accelerator-deck-social-shopping.pdf` |
+| Social-shopping deck PowerPoint | `docs/jejak-base44-accelerator-deck-social-shopping.pptx` |
+| Superseded first Manus deck | `docs/jejak-base44-accelerator-deck-manus.pdf` |
+| Superseded local deck source | `docs/base44-accelerator-deck.html` |
 | Accelerator logo PNG | `docs/accelerator-assets/jejak-accelerator-logo.png` |
 | Accelerator logo SVG | `docs/accelerator-assets/jejak-accelerator-logo.svg` |
 | Deck landing screenshot | `docs/accelerator-assets/landing.jpg` |
