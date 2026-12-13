@@ -8,6 +8,21 @@
 
 ---
 
+## 0a · Consumer positioning update — 13 Dec 2026
+
+The consumer-facing framing is now **social shopping**: the scan → guess → evidence reveal → compare → challenge loop is the front door. In fashion language, it is *the fit check with receipts*.
+
+That changes the order of the story, not the constitution:
+
+- **Lead with utility and play.** Scan something before buying it, or a piece from your wardrobe; guess what the label does not tell you; compare with the crowd.
+- **The product is the object.** This is not outfit rating, a fit feed, follower graph, comments layer or taste contest. No ranking people.
+- **Impact is the multiplier.** Maker share, provenance and brand accountability create the meaning of the reveal, but they are not the reason the front door exists.
+- **Proof is infrastructure.** Commit/reveal, sponsored pots and public proof records remain part of the trust machinery. They should not lead the consumer copy unless the user opens the proof surface.
+
+The implementation still uses the wager machinery below. The UI should increasingly describe it as a scan-and-guess game or crowd comparison, not as crypto mechanics.
+
+---
+
 ## 0. The line we don't cross
 
 The product's credibility rests on saying what is true. Three rules constrain every social feature:
@@ -183,26 +198,28 @@ The funnel, drawn as stages, with status:
 
 | Stage | What happens | Status |
 |---|---|---|
-| **Attract** | A settled field is the shareable object: your mark on the axis, the truth, *"5 of 7 got Bangladesh"*. | exists — `/t/:scanId` |
+| **Attract** | A challenge is the shareable object: guess first in the same category room, then scan something of your own. | exists — `/pool/:category`; trace pages bridge into it |
 | **Enter** | No sign-up; pools keyed by category; the pot is sponsored. | exists · verified |
 | **Hook** | Hash committed before the reveal; the crowd can't be copied. | exists · verified |
-| **Convert** | The reveal turns a guesser into a tracer. | **leak — nothing there yet** |
+| **Convert** | The reveal turns a guesser into a tracer. | exists — reveal bridge and scan CTA |
 | **Repeat** | More guessers land in your category room. | exists |
 
 The last iteration fixed the *sharing* three ways (shared pools, the solo-pool dead-end, the sign-up wall). The next two are one layer earlier in the funnel.
 
-### Two leaks, in the order we'll close them
+### The leaks as they stand now
 
-1. **The reveal does not bridge to anything.** The wager resolves, shows the field, and stops — at the moment the person is most likely to scan something of their own. The fix is one screen: a plain sentence of consequence and *"give me one label from your own closet"*, handing into the trace flow.
-2. **Entry currently requires having traced something.** You can only guess in a pool you arrived at through a trace, so the wager can't acquire anyone who hasn't scanned. A guess-first public link — a category pool, reached straight from the Atlas, using the same signed-out anonymous id Floor Mode already proved — makes the wager an acquisition surface instead of a retention pocket.
+The two original leaks are closed: the reveal bridges into scanning your own item, and `/pool/:category` is a guess-first public room that needs no account. The current gaps are one layer further up the funnel:
 
-The third is free: a *settled* field is the most social-media-able object this app produces — where everyone stood, against the truth. The share card for a settled pool should become the canonical share, ahead of the app's front page.
+1. **The hidden fact is still narrow.** Maker share is the only live guess. It is meaningful, but abstract. Origin and price guesses are natural next variations only if they can be resolved honestly.
+2. **The fashion object is implicit, not explicit.** Scanning garments works, but there is no outfit feed and there should not be one by default. The fit-check language is a front door into product evidence, not a mandate to build a social network.
+3. **Shared-link previews are still client-side.** The image/card carries the share, but crawlers do not see the runtime metadata. Server-rendered OG cards remain missing.
+4. **Rooms are broad categories.** Hoodies, trainers, coffee and phone cases are enough to prove the loop, but not yet a dense fashion-social graph. Direct challenge links are limited to categories with a stable room estimate; other HS categories fall back to the trace link until their room truth is stable.
 
 ### The constitution, in one line
 
-**This layer is a calibration game about the world, not a game about each other.** Which means, forever and in every new idea that follows:
+**This layer is a social shopping game about evidence in the world, not a game about each other.** Which means, forever and in every new idea that follows:
 
-- No leaderboards. The field already shows a distribution instead — *"9 of 14 guessed higher than you, the trade data said 2%"* — and that is the only comparison worth making.
+- No leaderboards, no outfit ratings, no ranking people. The field already shows a distribution instead — *"9 of 14 guessed higher than you, the trade data said 2%"* — and that is the only comparison worth making.
 - No streak rewards, no point-maximising language, nothing that makes an *inaccurate-but-agreeable* guess rational. Corrupted guesses corrupt the field, and the field is the human-priors dataset the whole submission talks about.
 - Nothing here changes the voice. The app that says *"I'm fairly sure about Bangladesh — that's the category's usual supplier, not your item"* must not start talking in game-rules language.
 - Pot stays sponsored, beliefs stay unattributed, a count of one is never shown as a count.

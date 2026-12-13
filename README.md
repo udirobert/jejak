@@ -1,17 +1,19 @@
-# Jejak — a field journal for the things you own
+# Jejak — the fit check with receipts
 
-> **Every thing has a journey.**
+> **Scan the product. Guess what the label doesn’t tell you. Compare with the crowd.**
 > *jejak* /jə·dʒak/ (n.) Malay & Indonesian — a trace; a footprint left behind.
 
-Snap anything you own and Jejak traces where it likely came from, who made it, and where your money went. It also tells you how sure it is. Every entry is a page in your field journal: a hand-drawn route, postmarks for each country, and a torn receipt showing how your £120 was split between materials, the people who made it, freight, the brand and the shop.
+Jejak turns product photos into a social shopping game that reveals what labels don’t tell you. Scan something before you buy it, or a piece from your wardrobe. Guess how much of the price reached the people who made it, reveal the evidence-backed journey and cost split, compare with the crowd, then challenge a friend to scan something better.
 
-Built with **Base44** for the **#Base44Challenge**, and entered in **HackMeridian** (Genesis · Stellar Composed). The frontend, data, auth, AI, automations and hosting all run on Base44; the Stellar proof layer is documented below and pitched in `docs/hackmeridian.md`.
+The field-journal evidence system is still the substance underneath: a hand-drawn route, postmarks for each country, confidence labels, and a torn receipt showing how your £120 was split between materials, the people who made it, freight, the brand and the shop. Impact is the multiplier, not the lead pitch.
+
+Built with **Base44**. The frontend, data, auth, AI, automations and hosting all run on Base44; the optional Stellar proof layer is documented below and pitched in `docs/hackmeridian.md`.
 
 **Live app:** https://jejak.base44.app · **Project status:** [`docs/progress.md`](./docs/progress.md)
 
 ## Why
 
-Most of us have no idea that a £120 hoodie probably crossed six countries and 21,000 km, or that published breakdowns put the sewers' wages at under 1% of the price. Jejak makes that visible without preaching. It gives a starting point, not a verdict: every figure is a range with a confidence level, and the app always says which facts were read from a label, which rest on trade data, and which are estimates.
+People already photograph outfits, scan products and ask where things are from. Jejak turns that habit into a game with evidence behind it: the product is the object, the hidden supply chain is the question, and the reveal is the receipt. Most of us have no idea that a £120 hoodie probably crossed six countries and 21,000 km, or that published breakdowns put the sewers' wages at under 1% of the price. Jejak makes that visible without preaching. It gives a starting point, not a verdict: every figure is a range with a confidence level, and the app always says which facts were read from a label, which rest on trade data, and which are estimates.
 
 ## What it does
 
@@ -22,13 +24,13 @@ Most of us have no idea that a £120 hoodie probably crossed six countries and 2
 | **Read the label** | Snap the care tag and the "made in" country becomes a fact. That stage is stamped *read from the label*; everything else stays *estimated*. |
 | **Change its mind** | A care tag moves the origin from *fairly sure* to *sure* — and the app shows the shift: what it was, what it is now, and what did **not** change. |
 | **Follow the money** | Guess first, then reveal. A torn receipt shows where the money went, with the labour line circled in red pen. |
-| **The wager** | Your guess is hashed onto a public ledger *before* the split is revealed, so nobody can move it afterwards. When the pool settles you see the whole field on one hand-inked axis — where everyone stood, where you stood, and where the trade data thought. The pot is a claimable balance you can actually collect. |
+| **Scan-and-guess game** | Guess what the label does not tell you before the receipt opens. Your guess is locked first; afterwards you see the whole crowd on one hand-inked axis — where everyone stood, where you stood, and where the trade data thought. Selected category rooms are public and need no account. |
 | **Corroboration** | The Atlas says what people agree on: *5 of 7 got Bangladesh*. Agreement, not approval — same conclusion reached independently, which is worth more than any rating. |
 | **Hand things off** | Ask a brand a transparency question and it becomes a task on your desk — *drafted → sent → awaiting reply → flagged after 14 days*. Jejak drafts the follow-up; you press send. |
 | **Notice things on its own** | The journal opens with what the app noticed — two of your items from the same country, a letter nobody answered, a whole set of traces with no label in them. |
 | **Your journal** | Every trace is saved to your private journal. You can choose to publish any entry to the shared **Atlas** map. |
 | **Live Floor Mode (`/room`)** | Guest trace station for live event attendees: instant curated or AI trace without login, real-time count of today's traces, and verified Stellar-anchored transaction feed. |
-| **Proof, if you want it** | Any entry can be fingerprinted on a public ledger (Stellar), so no one can quietly change it later — and signed with your passport, so the ledger shows the record is yours. |
+| **Proof, if you want it** | Any entry can be fingerprinted as a public proof record, so no one can quietly change it later. This is the trust layer underneath the game, not the consumer-facing pitch. |
 
 ## Automations: Jejak does the legwork
 
@@ -111,14 +113,14 @@ The art direction is *a field journal of things*: warm paper with grain, ink, ve
 | Brand letters | `base44/functions/draftBrandLetter` |
 | Evidence layer ("Seen in the brand's own posts" · brand-letter mailbox · guess-first category pulse, Oriane paid API) | `base44/functions/orianeEvidence` (+ `base44/shared/oriane.ts` · `oriane.test.ts`) |
 | Proof layer (Stellar) | `stellarMakerPayout`, `stellarFeeRelayer` |
-| Staked guess pool (commit → resolve → claim → claimable balance) | `base44/functions/guessPool` (+ `Guess` entity) |
+| Sponsored scan-and-guess pool (commit → resolve → crowd comparison; claim path retained) | `base44/functions/guessPool` (+ `Guess` entity) |
 | The wager's field maths (bucketing, median, one-belief-per-person) | `base44/shared/guess.ts` (+ `guess.test.ts`) |
 | Delegated-letter lifecycle (pure, clock injected) | `src/lib/delegation.js` (+ `src/lib/agentic.test.ts`) |
 | Unprompted observations (pure, derived from the journal's own records) | `src/lib/observations.js` |
 | Corroboration — what the field agrees on | `src/components/explore/exploreUtils.js` (+ `src/lib/corroboration.test.ts`) |
 | Shared-trace links and page metadata | `src/lib/share.js` (+ `src/lib/share.test.ts`), `src/pages/PublicTrace.jsx` |
 | Agentic UI primitives | `src/components/journal/TraceSteps.jsx`, `ConfidenceShift.jsx`, `DelegationCard.jsx`, `Observations.jsx`, `PassportSign.jsx`, `GiveBackNote.jsx` |
-| Social UI primitives | `src/components/journal/GuessField.jsx`, `WagerPanel.jsx` |
+| Social UI primitives | `src/components/journal/SocialLoopSection.jsx`, `GuessField.jsx`, `WagerPanel.jsx` |
 
 Row-level security: entries, receipts and letters are owner-only. An entry is readable by everyone only once its owner publishes it to the Atlas.
 

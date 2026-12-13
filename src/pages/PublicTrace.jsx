@@ -14,7 +14,7 @@ import JournalButton from "@/components/journal/JournalButton";
 import GuessField from "@/components/journal/GuessField";
 import StoryCard from "@/components/journal/StoryCard";
 import { corroboration, corroborationLine } from "@/components/explore/exploreUtils";
-import { setPageMeta, resetPageMeta, traceUrl } from "@/lib/share";
+import { canSharePool, poolUrl, setPageMeta, resetPageMeta, traceUrl } from "@/lib/share";
 import { toast } from "sonner";
 import { Copy, ExternalLink, Share2 } from "lucide-react";
 
@@ -117,7 +117,12 @@ export default function PublicTrace() {
   const shareTrace = async () => {
     if (!scan) return;
     const url = traceUrl(scan.id);
-    const text = `I traced a ${scan.product_name} — only ${scan.labour_pct}% reached the makers. Can you find a fairer one? ${url}`;
+    const hs = scan.hs || product?.hs;
+    const shareablePool = canSharePool(hs);
+    const room = shareablePool ? poolUrl(hs) : url;
+    const text = shareablePool
+      ? `I scanned a ${scan.product_name}: about ${scan.labour_pct}% of the price is estimated to reach the makers. Guess what the label hides in the same room, then scan something of your own: ${room}`
+      : `I scanned a ${scan.product_name}: about ${scan.labour_pct}% of the price is estimated to reach the makers. See the receipt, then scan something of your own: ${room}`;
     try {
       if (navigator.share) {
         await navigator.share({ title: `${scan.product_name} — Jejak`, text });
@@ -304,12 +309,12 @@ export default function PublicTrace() {
                 )}
                 {/* The pool room for this category — a vistor who hasn't
                     traced can still guess, no account needed. */}
-                {poolKey && (
+                {poolKey && canSharePool(poolKey) && (
                   <a
                     href={`/pool/${encodeURIComponent(poolKey)}`}
                     className="mt-2 inline-block font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-stamp underline decoration-journal-stamp/40 underline-offset-2 hover:text-journal-ink"
                   >
-                    guess in this category's room
+                    join the guessing room
                   </a>
                 )}
               </div>
@@ -335,11 +340,11 @@ export default function PublicTrace() {
 
             <div className={corrLine || pool?.pool_size || scan.stellar_tx_hash ? "mt-8" : ""}>
               <p className="font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
-                Trace one of your own and see whether you land in the same place.
+                Scan something of your own and see what the label does not tell you.
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-4">
                 <JournalButton onClick={() => navigate(`/trace?sample=${scan.product_id}`)}>
-                  Trace one like this
+                  Scan something like this
                 </JournalButton>
                 <button
                   type="button"

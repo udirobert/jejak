@@ -217,10 +217,10 @@ export default function Home() {
       <div className="flex flex-1 flex-col px-5 pb-28 pt-6 md:hidden">
         <p className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-stamp">New entry</p>
         <h1 className="mt-3 font-serif-display text-4xl leading-[1.02] text-journal-ink" style={displayFont}>
-          What are you <em className="italic text-journal-stamp">holding</em>?
+          What is it <em className="italic text-journal-stamp">hiding</em>?
         </h1>
         <p className="mt-3 max-w-md font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
-          Give me one label. I'll trace the route, price the labour share, tell you how sure I am, and keep a proof record you can check without me.
+          Scan something before you buy it, or something you already own. Guess what the label does not tell you, then reveal the route, money split and evidence behind it.
         </p>
         {statusLine && streakChip}
 
@@ -319,10 +319,10 @@ export default function Home() {
             New entry
           </motion.p>
           <motion.h1 {...reveal(0.08)} className="mt-3 font-serif-display text-5xl leading-[1.02] text-journal-ink md:text-6xl" style={displayFont}>
-            What are you <em className="italic text-journal-stamp">holding</em>?
+            What is it <em className="italic text-journal-stamp">hiding</em>?
           </motion.h1>
           <motion.p {...reveal(0.16)} className="mt-4 max-w-md font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
-            Snap the thing in your hand. I'll trace where it came from, who made it, and where your money went — then tell you exactly how sure I am.
+            Scan the thing in your hand. Guess what the label does not tell you, then compare the evidence-backed reveal with the crowd.
           </motion.p>
           {statusLine && (
             <motion.div {...reveal(0.2)}>{streakChip}</motion.div>

@@ -5,7 +5,9 @@ import { vibrate } from "@/lib/haptics";
 import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
 import { Share2, FileDown, Loader2, Users } from "lucide-react";
-import { traceUrl } from "@/lib/share";
+import { canSharePool, poolUrl, traceUrl } from "@/lib/share";
+
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 
 // Builds a solid, shareable receipt image (no frosted glass — html2canvas
 // can't capture backdrop-filter), then shares it via the Web Share API or
@@ -25,9 +27,13 @@ export default function ShareReceipt() {
   const impact = `Of ${formatMoney(price, currency)}, about ${formatMoney(labour.amount, currency)} reached the people who made this.`;
   const stdImpact = `A transparent brand would send about ${formatMoney(stdLabour, currency)} their way.`;
   // A shared link has to BE the thing. Pointing at the app root meant the
-  // person you challenged landed on the landing page with nothing to beat.
+  // person you challenged landed on the landing page with nothing to do.
   const link = traceUrl(savedScanId);
-  const challenge = `I traced a ${product.name} — only ${labour.pct.mid}% reached the makers. Can you find a fairer one? ${link}`;
+  const shareablePool = canSharePool(product.hs);
+  const roomLink = shareablePool ? poolUrl(product.hs) : link;
+  const challenge = shareablePool
+    ? `I scanned a ${product.name}: about ${labour.pct.mid}% of the price is estimated to reach the makers. Guess first in the same room, then scan something of your own: ${roomLink}`
+    : `I scanned a ${product.name}: about ${labour.pct.mid}% of the price is estimated to reach the makers. See the receipt, then scan something of your own: ${roomLink}`;
 
   const buildNode = () => {
     const wrap = document.createElement("div");
@@ -38,7 +44,7 @@ export default function ShareReceipt() {
       <div style="${zig}padding:26px 22px;box-shadow:0 14px 30px -14px rgba(30,27,22,0.35);">
         <p style="margin:0;text-align:center;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#5B544A;">Jejak field receipt</p>
         <p style="margin:4px 0 0;text-align:center;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:#5B544A;">— where the money went —</p>
-        <p style="margin:14px 0 2px;font-size:11px;color:#5B544A;">${product.name} · ${product.markets[market].retailer}</p>
+        <p style="margin:14px 0 2px;font-size:11px;color:#5B544A;">${escapeHtml(product.name)} · ${escapeHtml(product.markets[market].retailer)}</p>
         <p style="margin:0 0 12px;font-size:24px;font-weight:500;">${formatMoney(price, currency)}</p>
         ${split.map((c) => `
           <div style="display:flex;align-items:baseline;gap:6px;padding:5px 0;font-size:11px;">
@@ -52,11 +58,11 @@ export default function ShareReceipt() {
           <span style="flex:1;border-bottom:1px dotted #5B544A;"></span>
           <span>${formatMoney(price, currency)}</span>
         </div>
-        <p style="margin:14px 0 0;font-family:'Caveat',cursive;font-size:17px;color:#C8442B;">${impact}</p>
-        <p style="margin:8px 0 0;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:#5B544A;">${route.length} stops traced · every figure is a range</p>
+        <p style="margin:14px 0 0;font-family:'Caveat',cursive;font-size:17px;color:#C8442B;">${escapeHtml(impact)}</p>
+        <p style="margin:8px 0 0;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:#5B544A;">${route.length} stops traced · guess first · compare with the crowd</p>
         <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;">
           <span style="font-family:'Fraunces',serif;font-style:italic;font-size:15px;">Jejak</span>
-          <span style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:#5B544A;">${link.replace(/^https?:\/\//, "")}</span>
+          <span style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:#5B544A;">${escapeHtml(roomLink.replace(/^https?:\/\//, ""))}</span>
         </div>
       </div>
     `;
@@ -82,7 +88,7 @@ export default function ShareReceipt() {
       const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
       const file = new File([blob], "jejak-receipt.png", { type: "image/png" });
       const shareData = {
-        title: "Jejak — trace what you pay for",
+        title: "Jejak — the fit check with receipts",
         text: challenge,
         files: [file],
       };
@@ -164,7 +170,7 @@ export default function ShareReceipt() {
         onClick={handleChallenge}
         className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 font-grotesk text-sm font-medium text-journal-ink no-tap underline decoration-journal-stamp underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
       >
-        <Users size={14} strokeWidth={1.5} /> {copied ? "Link copied — send it" : "Challenge a friend to trace one"}
+        <Users size={14} strokeWidth={1.5} /> {copied ? "Link copied — send it" : "Challenge a friend to scan theirs"}
       </button>
     </div>
   );

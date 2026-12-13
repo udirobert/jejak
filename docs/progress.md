@@ -2,7 +2,7 @@
 
 > **A status document, not a plan.** What's live, what's verified, what isn't, and what comes next. Updated as things actually ship.
 
-**As of:** 26 Oct 2026, HackMeridian (Genesis · Stellar Composed)
+**As of:** 13 Dec 2026 · post-accelerator social-shopping iteration
 
 **Live app:** https://jejak.base44.app
 **Base44 app id:** `6ace77fd3de4615d81326900`
@@ -11,7 +11,7 @@
 
 ## 1 · What the product is now
 
-A traceability app that **shows its work**. The differentiator was never the map or the receipt — it's that the app tells you how sure it is, why, and what would change its mind.
+A social-shopping evidence game that **shows its work**. The front door is scan → guess → reveal → compare → challenge: scan something before buying it, or a piece from your wardrobe; guess what the label does not tell you; reveal the evidence-backed route and cost split; compare with the crowd; challenge a friend. The differentiator was never the map or the receipt alone — it is that the app tells you how sure it is, why, and what would change its mind.
 
 Five behaviours, in the order they matter:
 
@@ -50,6 +50,8 @@ Checked against production, not against the repo.
 
 ## 3 · What changed most recently
 
+**13 Dec 2026 — social-shopping front door pass, deployed to production.** The landing page now explains the scan → guess → reveal → compare loop as *the fit check with receipts*; the scan entry copy leads with the hidden-label question; challenge links prefer guess-first category rooms where a stable room exists (other categories fall back to the trace link); public pool copy is category-aware and shareable before guessing; the main flow uses crowd/locked-in language instead of leading with wager mechanics; and Atlas rows can link into stable guessing rooms. No outfit feeds, profiles, followers, comments or ratings were added — the product is the object and the hidden evidence is the game.
+
 **The first on-chain claim happened — and caught the bug that had been blocking every claim.** During a scripted end-to-end run (two commits, one resolve), the settle transaction landed fine and Horizon showed 10 XLM claimable by the winner, but the function saved the settlement row with an **empty `claim_balance_id`**, so every claim refused with `nothing_to_claim`. Root cause: the capture read `settle.result.operations[0].createClaimableBalanceResult.id` — a field the Horizon transaction response has never exposed (reading the raw XDR result by union arm was tried empirically and abandoned as too fiddly; `parsed.result().txresult()` is not the API this SDK version ships). The fix reads the balance back from Horizon instead: `GET /claimable_balances?claimant=<winner>&sponsor=<pool>` — the pool account is the only sponsor of any pot, so the newest native balance is unambiguously this settle's pot. `node scripts/test-wager-claim.mjs` is the repeatable check; §2.3 of [`deploy.md`](./deploy.md) tells you when to run it. The stranded balance itself was claimed legitimately on testnet by re-deriving the winner's key from its anonymous id (deterministic sha256, documented in the function header).
 
 **The social layer was correct but unusable.** Four things stopped people meeting each other in it, all now fixed:
@@ -82,7 +84,7 @@ Plus two discoverability fixes: the count of guessers shows **before** you guess
 1. ~~Deploy~~ **Done 2026-11-07** — published via the editor; `node scripts/test-wager-claim.mjs` printed `claim ok` through the app path.
 2. **Run the demo** — [`demo.md`](./demo.md) has the four beats, what to say, and the failure mode for each.
 3. **Capture the video** — the `video/jejak-vid` project is in the repo; the `StellarCut` impl is the shot list to extend.
-4. **The flywheel** — **deployed 2026-11-07**: the reveal bridge (wager → trace hand-off), the guess-first public pool (`/pool/:category`), the canonical pool share link, the verified-brand mailbox on letter + nudge, and the "Seen in the brand's own posts" evidence card. What remains is real traffic. The posture stays as written in [`social.md`](./social.md) §7: a calibration game about the world, not a game about each other — no leaderboards, no streaks, pot stays sponsored.
+4. **The social-shopping flywheel** — the reveal bridge (guess → trace hand-off), the guess-first public pool (`/pool/:category`), the canonical pool share link and challenge copy are now aligned around scan → guess → compare → challenge. What remains is real traffic and a denser fashion loop. The posture stays as written in [`social.md`](./social.md): a social shopping game about evidence, not a game about each other — no leaderboards, no outfit ratings, no streaks, pot stays sponsored.
 5. **The Hyper Elements Template Challenge** — built 2026-11-29 in the sibling repo `../quittance`: the Quittance receipt template (Canvas + Page + Document + Email) with the honesty gate that refuses to render a dishonest receipt. Its range-order check caught two unordered ranges in our own coffee fixture on its first run — fixed in `src/data/coffee.js`. All gates met; submitted 29 Nov 2026: https://github.com/hyper-elements/hyper-elements/discussions/417. See [`hyper-elements-template-challenge.md`](./hyper-elements-template-challenge.md).
 
 The one-line version for judges:

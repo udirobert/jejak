@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom";
 import { ChevronUp, ChevronDown, Sparkles, X } from "lucide-react";
 import { vibrate } from "@/lib/haptics";
 import Specimen from "@/components/journal/Specimen";
+import { getProduct } from "@/data";
+import { canSharePool, poolPath } from "@/lib/share";
 
 import { isSampleScan, relativeTracedTime, corroboration, corroborationLine } from "./exploreUtils";
 
@@ -66,6 +69,7 @@ function CompactProductRow({ group, isHighlighted, onSelectScan, onTraceProduct,
   // What the field agrees on. Agreement, not popularity.
   const corr = corroboration(items);
   const corrLine = corroborationLine(corr);
+  const poolKey = scan.hs || getProduct(group.productId)?.hs;
 
   return (
     <div
@@ -113,11 +117,20 @@ function CompactProductRow({ group, isHighlighted, onSelectScan, onTraceProduct,
             vibrate(5);
             onTraceProduct?.(group.productId);
           }}
-          aria-label={`Trace one like this ${scan.product_name}`}
+          aria-label={`Scan one like this ${scan.product_name}`}
           className="min-h-[28px] whitespace-nowrap font-plexmono text-[9px] uppercase tracking-[0.1em] text-journal-stamp underline decoration-journal-stamp/40 underline-offset-2 no-tap hover:text-journal-ink"
         >
-          trace one like this
+          scan one like this
         </button>
+        {canSharePool(poolKey) && (
+          <Link
+            to={poolPath(poolKey)}
+            onClick={(e) => e.stopPropagation()}
+            className="min-h-[28px] whitespace-nowrap font-plexmono text-[9px] uppercase tracking-[0.1em] text-journal-ink-soft underline decoration-journal-rule underline-offset-2 no-tap hover:text-journal-ink"
+          >
+            join the guessing room
+          </Link>
+        )}
       </div>
     </div>
   );

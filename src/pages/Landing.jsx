@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion, useInView, animate } from "framer-motion";
 import { PaperGrain, Stamp, MarginNote, JournalButton, RouteMap, Receipt } from "@/components/journal";
 import Specimen from "@/components/journal/Specimen";
+import SocialLoopSection from "@/components/journal/SocialLoopSection";
 import { hoodie } from "@/data/hoodie";
 import { PRODUCTS } from "@/data";
 import { getRoute, computeSplit, formatMoney } from "@/lib/money";
@@ -327,22 +328,24 @@ export default function Landing() {
       <section className="mx-auto grid max-w-7xl gap-10 px-5 pb-16 pt-8 md:grid-cols-[1.1fr_1fr] md:gap-6 md:px-10 md:pt-14">
         <div className="flex flex-col">
           <motion.p {...reveal(0.05)} className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-stamp">
-            A field journal for the things you own
+            A social shopping game
           </motion.p>
           <h1
             className="mt-5 font-serif-display font-medium leading-[0.92] text-journal-ink"
             style={{ ...displayFont, fontSize: "clamp(56px, 8vw, 128px)" }}
           >
-            {["Every", "thing", "has", "a"].map((w, i) => (
-              <motion.span key={i} {...reveal(0.15 + i * 0.08)} className="mr-[0.22em] inline-block">{w}</motion.span>
+            {["What", "is", "your", "fit"].map((w, i) => (
+              <Fragment key={w}>
+                <motion.span {...reveal(0.15 + i * 0.08)} className="mr-[0.22em] inline-block">{w}</motion.span>{" "}
+              </Fragment>
             ))}
-            <motion.em {...reveal(0.5)} className="inline-block italic text-journal-stamp">journey.</motion.em>
+            <motion.em {...reveal(0.5)} className="inline-block italic text-journal-stamp">hiding?</motion.em>
           </h1>
           <motion.p {...reveal(0.65)} className="mt-6 max-w-md font-grotesk text-lg leading-relaxed text-journal-ink-soft">
-            Snap anything you own. Jejak traces where it came from, who made it, and where your money went — and tells you how sure it is.
+            Scan something before you buy it, or a piece from your wardrobe. Guess what the label does not tell you, reveal the evidence-backed journey and cost split, then compare with the crowd and challenge a friend.
           </motion.p>
           <motion.div {...reveal(0.8)} className="mt-8 flex flex-wrap items-center gap-6">
-            <JournalButton to="/trace">Trace something</JournalButton>
+            <JournalButton to="/trace">Scan something</JournalButton>
             <JournalButton href="#follow" variant="secondary" onClick={scrollToFollow}>
               Follow one hoodie
             </JournalButton>
@@ -402,6 +405,8 @@ export default function Landing() {
       </section>
 
       <JournalFilm />
+
+      <SocialLoopSection />
 
       {/* ── Follow one hoodie ───────────────────────────────── */}
       <section id="follow" className="border-t border-journal-rule bg-journal-paper-deep/40">

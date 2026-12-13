@@ -49,15 +49,15 @@ Everything below needs the deployed backend — the wager's commit, resolve and 
 
 ---
 
-## Beat 3 — The wager, and the field
+## Beat 3 — The crowd game
 
 **Do:** continue to the money screen. Slide the guess. Tap **Reveal the split**.
 
 **What happens:** the truth appears on the receipt — and on the same breath the whole field lands on a hand-inked axis: a mark per person, your guess as the vermilion diamond, the app's estimate as the faint band, the real number as the solid rule.
 
-**Say:** *"My guess was committed to a public ledger as a hash before the split was shown. So nobody — including the app — can move it afterwards. And here's the other fourteen people who guessed."*
+**Say:** *"The guess is locked before the answer, so it is a real guess. Then you see where the crowd stood — and the proof record is there if you want to check the machinery."*
 
-**Watch for:** if you're the only one in the pool, the copy says *"You're the only one in the pool. The pot opens when somebody else guesses"* — with a **Get someone to beat me** button right there. That's not a dead end; it's the mechanic. **Have window B guess the same item before you present**, so the pool settles and the pot is real.
+**Watch for:** if nobody else is in the room, the copy says the comparison opens when somebody else guesses — with a **Challenge someone to guess** button right there. That is not a dead end; it is the mechanic. **Have window B guess the same item before you present**, so the crowd comparison is real.
 
 **If the claim works:** when you're closest, the panel offers **Claim the 10 XLM**. Press it and open the transaction. That's the moment the pot becomes real — a claimable balance on the public ledger, claimable by you and nobody else.
 
@@ -81,11 +81,11 @@ Everything below needs the deployed backend — the wager's commit, resolve and 
 
 ## The share loop (if there's time)
 
-**Do:** on the money screen, tap **Challenge a friend to beat it**.
+**Do:** on the money screen, tap **Challenge a friend to scan theirs**.
 
-**What it does now:** shares a link to *your actual trace* — `/t/<scanId>` — not the app's front page. The recipient lands on a page showing your route, your split, and what other people agreed on, with a **Trace one like this** button.
+**What it does now:** shares the guess-first category room — `/pool/<category>` — when one exists, with the trace as the evidence behind it. The recipient can guess without an account, compare with the crowd, then scan something of their own.
 
-**Say:** *"A shared link has to BE the thing. This used to point at the app's home page, which is the same as sharing nothing."*
+**Say:** *"A challenge has to land somewhere playable. The recipient should be able to guess first, not just admire your receipt."*
 ---
 
 ## The fallback
@@ -106,5 +106,5 @@ If you only get to say four sentences, say these:
 
 1. *"It shows you its work — every number is the one it'll show you later."*
 2. *"A label moves the estimate. A demo label doesn't, and it knows the difference."*
-3. *"My guess went to a public ledger before the answer, so nobody can move it afterwards — and here's everyone else's guess."*
+3. *"Your guess is locked before the answer, then you see where the crowd stood — proof machinery is underneath, not the pitch."*
 4. *"Not a rating: the same conclusion, reached independently."*

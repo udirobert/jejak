@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ExternalLink, Loader2, Share2 } from "lucide-react";
 import { useApp } from "@/lib/AppContext";
-import { poolUrl, traceUrl } from "@/lib/share";
+import { canSharePool, poolUrl, traceUrl } from "@/lib/share";
 import { toast } from "sonner";
 import GuessField from "./GuessField";
 import JournalButton from "./JournalButton";
@@ -32,6 +32,7 @@ export default function WagerPanel({
   poolKey = null,
   // An explicit share target beats the derived one.
   shareUrl = null,
+  subject = null,
   onTraceYours = null,
   reduce: reduceProp,
   showPot = false,
@@ -62,7 +63,7 @@ export default function WagerPanel({
   if (youWon) {
     standing = contested
       ? `You were the closest — ${plural(poolSize, "person", "people")} guessed and you were right.`
-      : "You were the only one in the pool, so yours is the first mark in the field.";
+      : "Yours is the first mark in this field.";
   } else if (settlement) {
     const winnerOff = `The closest was ${settlement.guess_pct}% — ${settlement.error_pct} ${
       settlement.error_pct === 1 ? "point" : "points"
@@ -72,15 +73,15 @@ export default function WagerPanel({
       ? winnerOff
       : `${winnerOff} You were ${yourError} ${yourError === 1 ? "point" : "points"} off.`;
   } else if (waiting) {
-    standing = `You're the only one in the pool. The field opens when somebody else guesses — and their guess is compared with everyone who's in it.`;
+    standing = "This room needs one more guess before the comparison opens. Every new guess is compared with the field already here.";
   }
 
   // The one thing that makes this a wager rather than a note to yourself.
   // A saved trace shares the trace; a guess-first pool shares the room —
   // the recipient lands in the same field, no account needed.
   const askForCompany = async () => {
-    const url = shareUrl || (savedScanId ? traceUrl(savedScanId) : poolUrl(poolKey));
-    const text = `I traced a hoodie and guessed what share of the price reached the makers. Compare your guess — it goes in the same field: ${url}`;
+    const url = shareUrl || (canSharePool(poolKey) ? poolUrl(poolKey) : savedScanId ? traceUrl(savedScanId) : poolUrl(null));
+    const text = `I'm playing Jejak's scan-and-guess game on ${subject || "this product"}. Guess what the label does not tell you, then compare with the crowd: ${url}`;
     try {
       if (navigator.share) {
         await navigator.share({ title: "Jejak — compare guesses", text });
@@ -98,20 +99,20 @@ export default function WagerPanel({
   return (
     <div className="mt-4 max-w-md border border-journal-rule bg-journal-card p-4">
       <p className="font-plexmono text-[10px] uppercase tracking-[0.16em] text-journal-stamp">
-        The collective estimate
+        The crowd's guesses
       </p>
 
       {/* the commit — proof the guess was locked before the answer */}
       {guessProof?.explorer_url && (
         <p className="mt-1.5 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-ink-soft">
-          Your guess was committed first ·{" "}
+          Locked in before the reveal ·{" "}
           <a
             href={guessProof.explorer_url}
             target="_blank"
             rel="noreferrer"
             className="underline decoration-journal-stamp/40 underline-offset-2 hover:text-journal-stamp"
           >
-            open the record
+            open the proof
           </a>
         </p>
       )}
@@ -146,12 +147,6 @@ export default function WagerPanel({
             </p>
           )}
 
-          {poolSize === 1 && !waiting && (
-            <p className="mt-1.5 font-grotesk text-[13px] leading-relaxed text-journal-ink-soft">
-              One guess in the pool so far — you're the first.
-            </p>
-          )}
-
           {/* No sign-up is needed to compete — a guess without an account is bound
             to a browser-local id instead, and stays unattributed to
             everyone else. */}
@@ -161,7 +156,7 @@ export default function WagerPanel({
           {waiting && (
             <div className="mt-3">
               <JournalButton onClick={askForCompany}>
-                <Share2 size={13} /> {shared ? "Copied — send it on" : "Get someone else to guess"}
+                <Share2 size={13} /> {shared ? "Copied — send it on" : "Challenge someone to guess"}
               </JournalButton>
             </div>
           )}
@@ -243,12 +238,12 @@ export default function WagerPanel({
       {settlement && onTraceYours && (
         <div className="mt-4 border-t border-dotted border-journal-rule pt-3">
           <p className="font-grotesk text-[14px] leading-relaxed text-journal-ink">
-            Think you'd have caught that? Give me one label from your own closet. I'll trace the
-            route, price the labour share, tell you how sure I am — and keep a proof record
-            you can check without me.
+            Think you would have caught that? Scan something before you buy it, or a piece
+            from your own wardrobe. I'll reveal the route, price the labour share, tell you
+            how sure I am — and keep a proof record you can check without me.
           </p>
           <div className="mt-3">
-            <JournalButton onClick={onTraceYours}>Trace something of your own</JournalButton>
+            <JournalButton onClick={onTraceYours}>Scan something of yours</JournalButton>
           </div>
         </div>
       )}

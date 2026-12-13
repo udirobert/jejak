@@ -459,7 +459,7 @@ export default function TraceDetailSheet({
                 }}
                 className="flex w-full items-center justify-center gap-2  bg-journal-ink py-3.5 text-sm font-extrabold text-journal-card shadow-md no-tap focus:outline-none focus-visible:outline-journal-stamp"
               >
-                Trace one like this
+                Scan one like this
               </motion.button>
             </div>
           </motion.div>

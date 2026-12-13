@@ -33,6 +33,13 @@ const CATEGORY_NAME = {
   "392690": "Phone cases & accessories",
 };
 
+const CATEGORY_ITEM = {
+  "6110": "hoodie or jumper",
+  "6404": "pair of trainers",
+  "090111": "bag of coffee",
+  "392690": "phone case",
+};
+
 const fmtViews = (n) =>
   n == null ? "" : n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : `${n}`;
 
@@ -51,6 +58,7 @@ export default function PublicPool() {
   const truth = CATEGORY_LABOUR_MID?.[category];
   const name = CATEGORY_NAME[category];
   const words = CATEGORY_WORDS[category] || [];
+  const item = CATEGORY_ITEM[category] || "product";
 
   const [poolState, setPoolState] = useState(null); // pool_state response
   const [guessProof, setGuessProof] = useState(null);
@@ -59,13 +67,14 @@ export default function PublicPool() {
   const [guess, setGuess] = useState(8);
   const [committing, setCommitting] = useState(false);
   const [pulse, setPulse] = useState(null);
+  const [shared, setShared] = useState(false);
 
   useEffect(() => {
     if (!name) return;
     setPageMeta({
-      title: `Jejak — the field on ${name}`,
+      title: `Jejak — ${name} guessing room`,
       description:
-        "Guess what share of the price reaches the people who made it. Your guess is committed before the answer is shown, then the field is revealed. No account needed.",
+        "Scan the product, guess what the label does not tell you, then compare with the crowd. No account needed.",
       url: poolUrl(category),
     });
     return () => resetPageMeta();
@@ -173,21 +182,43 @@ export default function PublicPool() {
       });
   };
 
+  const shareRoom = async () => {
+    const url = poolUrl(category);
+    const text = `I'm playing Jejak's scan-and-guess game on ${name}. Guess what the label does not tell you, then compare with the crowd: ${url}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `${name} — Jejak`, text });
+      } else {
+        await navigator.clipboard.writeText(text);
+        setShared(true);
+        toast.success("Challenge copied — send it to a friend.");
+        setTimeout(() => setShared(false), 1800);
+      }
+    } catch {
+      // share sheet dismissed
+    }
+  };
+
   const poolSize = poolState?.pool_size ?? 0;
 
   return (
-    <ScreenShell section="The field">
+    <ScreenShell section="Guessing room">
       <div className="mx-auto max-w-xl px-5 pb-12 pt-6 lg:px-10 lg:pt-10">
         <p className="font-plexmono text-[10px] uppercase tracking-[0.18em] text-journal-stamp">
-          The collective estimate · no account needed
+          The scan-and-guess game · no account needed
         </p>
         <h1 className="mt-2 font-serif-display text-4xl leading-[1.05] text-journal-ink md:text-5xl" style={displayFont}>
           {name}
         </h1>
         <p className="mt-3 max-w-md font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
-          How much of a jacket's price reaches the people who made it? Guess the share. Your
-          guess is committed before the answer is shown, then the whole field is revealed.
+          Take a typical {item}. Out of the price, how much do you think reached the
+          people who made it? Lock your guess before the answer, then compare with the crowd.
         </p>
+        <div className="mt-4">
+          <JournalButton variant="secondary" onClick={shareRoom}>
+            {shared ? "Challenge copied" : "Challenge a friend"}
+          </JournalButton>
+        </div>
 
         {poolSize > 0 && !poolResult && (
           <p className="mt-2 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-stamp">
@@ -209,18 +240,18 @@ export default function PublicPool() {
             className="mt-6 border border-journal-rule bg-journal-card p-5 shadow-[0_10px_30px_-16px_rgba(30,27,22,0.3)]"
           >
             <p className="font-serif-display text-2xl text-journal-ink" style={displayFont}>
-              Guess first
+              What does the label hide?
             </p>
             {guessProof && (
               <p className="mt-2 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-ink-soft">
-                Your guess was committed first ·{" "}
+                Locked in before the reveal ·{" "}
                 <a
                   href={guessProof.explorer_url}
                   target="_blank"
                   rel="noreferrer"
                   className="underline decoration-journal-stamp/40 underline-offset-2 hover:text-journal-stamp"
                 >
-                  open the record
+                  open the proof
                 </a>
               </p>
             )}
@@ -241,11 +272,11 @@ export default function PublicPool() {
             </div>
             <div className="mt-4">
               <JournalButton onClick={commitGuess} className={committing ? "opacity-60" : ""}>
-                {committing ? "Committing…" : "Commit the guess & reveal"}
+                {committing ? "Locking it in…" : "Lock my guess & reveal"}
               </JournalButton>
             </div>
             <p className="mt-2 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-ink-soft">
-              your guess is committed before anyone else's is revealed
+              locked before the answer · compare with the crowd after the reveal
             </p>
           </motion.div>
         )}
@@ -265,7 +296,7 @@ export default function PublicPool() {
               />
             </div>
             <p className="mt-3 font-grotesk text-[14px] leading-relaxed text-journal-ink">
-              You're the only one in the pool so far. The field opens when somebody else guesses —
+              Nobody else is in this room yet. The comparison opens when somebody else guesses —
               and their guess is compared with everyone who's in it.
             </p>
           </div>
@@ -278,6 +309,7 @@ export default function PublicPool() {
           claimState={claimState}
           onClaim={claimPot}
           poolKey={category}
+          subject={name}
           shareUrl={poolUrl(category)}
           reduce={reduce}
           onTraceYours={() => navigate("/trace")}
@@ -315,7 +347,7 @@ export default function PublicPool() {
 
         <div className="mt-8 border-t border-dashed border-journal-rule pt-4">
           <MarginNote tone="ink">
-            a calibration game about the world · the field shows positions, not people
+            a social shopping game about evidence · the field shows positions, not people
           </MarginNote>
         </div>
       </div>

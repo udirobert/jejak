@@ -470,11 +470,10 @@ export default function Journey() {
           </div>
           <div className="mt-3 max-w-md border-l-2 border-journal-stamp pl-3">
             <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-stamp">
-              Guess first, and it's on the record
+              Guess first, then compare
             </p>
             <p className="mt-1 font-grotesk text-[14px] leading-relaxed text-journal-ink-soft">
-              Your guess is committed before the split is shown. The estimate is recorded the same way.
-              Open either one and check it without me.
+              Your guess is locked before the split is shown, so it is a real guess. Afterwards, compare it with the crowd.
             </p>
           </div>
           <p className="mt-3 pb-8 font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">

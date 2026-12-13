@@ -1,5 +1,5 @@
 import { assertEquals, assertStringIncludes } from "jsr:@std/assert";
-import { APP_URL, traceUrl, tracePath, poolUrl, poolPath } from "./share.js";
+import { APP_URL, canSharePool, traceUrl, tracePath, poolUrl, poolPath } from "./share.js";
 
 Deno.test("traceUrl — a shared link points at the trace, not the app root", () => {
   const url = traceUrl("scn_abc123");
@@ -33,4 +33,11 @@ Deno.test("poolPath — the route mirrors the shared one", () => {
   assertEquals(poolPath("6110"), "/pool/6110");
   assertEquals(poolPath("090111"), "/pool/090111");
   assertEquals(poolPath(null), "/trace");
+});
+
+Deno.test("canSharePool — only categories with a stable room are shared directly", () => {
+  assertEquals(canSharePool("6110"), true);
+  assertEquals(canSharePool("6404"), true);
+  assertEquals(canSharePool("6109"), false);
+  assertEquals(canSharePool(null), false);
 });

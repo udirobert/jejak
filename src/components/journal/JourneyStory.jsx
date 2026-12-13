@@ -443,11 +443,10 @@ export default function JourneyStory({
                 answer is shown. */}
             <div className="mt-4 border-l-2 border-journal-stamp pl-3">
               <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-stamp">
-                And then it's on the record
+                Then compare with the crowd
               </p>
               <p className="mt-1 font-grotesk text-[14px] leading-relaxed text-journal-ink-soft">
-                Your guess is committed <em>before</em> the answer shows, so nobody — including me —
-                can change it afterwards. The split is recorded the same way. Open either one and check it without me.
+                Your guess is locked <em>before</em> the answer shows, so it is a real guess. Afterwards, compare it with everyone else who scanned the same kind of thing.
               </p>
             </div>
 

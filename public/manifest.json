@@ -1,7 +1,7 @@
 {
-  "name": "Jejak — a field journal for the things you own",
+  "name": "Jejak — the fit check with receipts",
   "short_name": "Jejak",
-  "description": "Every thing has a journey. Snap anything to see where it came from, who made it, and where your money went.",
+  "description": "Scan before you buy, guess what the label hides, and compare the evidence-backed reveal with the crowd.",
   "start_url": "/trace",
   "display": "standalone",
   "orientation": "portrait",

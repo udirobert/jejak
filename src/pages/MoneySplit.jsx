@@ -324,6 +324,7 @@ export default function MoneySplit() {
                   claimState={claimState}
                   onClaim={claimPot}
                   poolKey={poolKey}
+                  subject={product?.name}
                   reduce={reduce}
                   // The reveal bridge — the wager resolves into the next trace.
                   // The bottom "Trace another thing" action stays a utility
@@ -380,7 +381,7 @@ export default function MoneySplit() {
                   Guess first
                 </p>
                 <p className="mt-1 font-grotesk text-sm text-journal-ink-soft">
-                  How much of your {formatMoney(price, currency, { minDigits: 0, maxDigits: 0 })} reached the people who made it?
+                  Out of the {formatMoney(price, currency, { minDigits: 0, maxDigits: 0 })} price, how much reached the people who made it?
                 </p>
                 {poolSize > 0 && (
                   <p className="mt-2 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-stamp">
@@ -408,7 +409,7 @@ export default function MoneySplit() {
                   </JournalButton>
                 </div>
                 <p className="mt-2 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-ink-soft">
-                  your guess is committed before the split is shown
+                  locked in first · compare with the crowd after the reveal
                 </p>
               </motion.div>
             )}
@@ -423,7 +424,7 @@ export default function MoneySplit() {
                 the receipt stays sealed
               </p>
               <p className="mt-1.5 font-grotesk text-[13px] leading-relaxed text-journal-ink-soft">
-                I'll keep the split, comparison and proof closed until your guess is committed.
+                I'll keep the split and crowd comparison closed until your guess is locked in.
               </p>
             </div>
           )}
@@ -586,7 +587,7 @@ export default function MoneySplit() {
           )}
 
           <div className="flex flex-wrap gap-4 border-t border-journal-rule pt-5">
-            <JournalButton onClick={() => { vibrate(10); reset(); }}>Trace another thing</JournalButton>
+            <JournalButton onClick={() => { vibrate(10); reset(); }}>Scan another thing</JournalButton>
             {revealed && <JournalButton variant="secondary" onClick={() => setProofOpen(true)}>Open the proof</JournalButton>}
             <JournalButton variant="secondary" onClick={() => setAskOpen(true)}>Ask the brand</JournalButton>
           </div>

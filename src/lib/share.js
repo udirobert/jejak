@@ -1,9 +1,11 @@
 // Sharing a trace.
 //
-// The point of a shared link is that it IS the thing. "Challenge a friend to
-// beat it" used to share the app's root URL, so the person you sent it to
-// landed on the landing page with nothing to beat. Every shared link now
-// points at the entry itself.
+// The point of a shared link is that it IS the thing. "Challenge a friend"
+// used to share the app's root URL, so the person you sent it to landed on the
+// landing page with nothing to do. Shared links now point at the entry itself,
+// and challenges point at the guess-first category room when one exists.
+
+import { CATEGORY_LABOUR_MID } from "../../base44/shared/guess.ts";
 
 export const APP_URL = "https://jejak.base44.app";
 
@@ -29,6 +31,15 @@ export function traceUrl(scanId) {
 // A guess-first pool room. Shared like a trace's /t link: the recipient
 // opens one category's field (a pool), guesses with no account, and either
 // way stands against the same answer. Falsy → the app root.
+
+// Public category rooms currently exist only where the app has a stable
+// category estimate and label. Other HS categories can still gather guesses
+// inside a trace, but their shared challenge should fall back to the trace
+// link rather than sending someone to an empty room.
+export function canSharePool(categoryId) {
+  return typeof CATEGORY_LABOUR_MID[categoryId] === "number";
+}
+
 export function poolPath(categoryId) {
   return categoryId ? `/pool/${encodeURIComponent(categoryId)}` : "/trace";
 }
@@ -88,9 +99,9 @@ export function setPageMeta({ title, description, url, image }) {
 // inherit the last trace's title.
 export function resetPageMeta() {
   setPageMeta({
-    title: "Jejak — a field journal for the things you own",
+    title: "Jejak — the fit check with receipts",
     description:
-      "Every thing has a journey. Jejak is a field journal for the things you own: snap anything to see where it came from, who made it, and where your money went.",
+      "Scan something before you buy it, guess what the label does not tell you, then compare the evidence-backed reveal with the crowd.",
     url: appOrigin(),
   });
 }
