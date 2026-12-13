@@ -41,10 +41,10 @@ Checked against production, not against the repo.
 | Claim path | **Verified end-to-end on testnet** | 2026-11-07. First claim ever: tx `9065eaadc46ccb724160c72d871e767e3c0fbd3eda8de53d5bc9f18e57e8fa13` — 10 XLM, `JEJAK-CLAIM:6110` (done outside the app path by re-deriving the winner's key). After the capture fix deployed, `node scripts/test-wager-claim.mjs` ran the full app path — commit A 3% / commit B 11% → resolve → settle tx `1cec1f86…` → **claim ok**, tx `714b150aa40d598ef3a89fb0bbc6a6458c0440b845105aa8feb4706ed426855b`. |
 | Sign-up-free competing | **Live** | Deployed 2026-11-07 with the flywheel commit. |
 | Category-wide pools | **Live** | Same deploy. |
-| Reveal bridge + guess-first pool page | **Live** | `WagerPanel` offers "Trace something of your own" at the reveal; `/pool/:category` is a guess-first public room served from `PublicPool.jsx`, shareable via `poolUrl()`. |
+| Reveal bridge + guess-first pool page | **Live** | `WagerPanel` offers "Scan something of yours" at the reveal; `/pool/:category` is a guess-first public room served from `PublicPool.jsx`, shareable via `poolUrl()`. |
 | Oriane evidence layer | **Live and verified** | `orianeEvidence` deployed 2026-11-07 with `ORIANE_API_KEY` set as an app secret. Verified against production: anonymous `category_pulse` returns `available:true` with real posts; auth'd actions correctly 401 for signed-out callers (fixed post-deploy — `auth.me()` throws rather than returning null). The "Seen in the brand's own posts" card renders on a traced brand when posts exist, absent otherwise. |
 
-**Checks:** lint clean · build clean · 73 deno tests pass (42 shared + 31 src/lib) · data validation OK · `deno check` OK on every non-Stellar function.
+**Checks:** lint clean · `base44 build` clean · 74 deno tests pass (42 shared + 32 src/lib) · data validation OK · `deno check` OK on every backend function.
 
 ---
 
@@ -75,21 +75,23 @@ Plus two discoverability fixes: the count of guessers shows **before** you guess
 | **The pot needs two people** | By design. Two private windows are enough — no sign-up needed. |
 | **Kudos tips to another person** | The pot is claimable by a demo cause wallet, never by a Jejak user. Making a user claimable needs the passport to be a *claimant* on a claimable balance, which the fee relayer can't do — it journals on the sponsor account. The Stellar primitives are right; the plumbing isn't. |
 | **No profiles, comments, followers, ratings** | Deliberate. They need moderation, moderation needs a team, and a traceability app has no reason to become a network. Corroboration gets the value without the cost. |
+| **Fashion rooms are still narrow** | Direct challenge links exist only where the room has a stable category estimate: hoodies/jumpers, trainers, coffee and phone cases. Other HS categories fall back to trace links until their truth is stable. |
+| **The guess lock is proof-first, not consumer-speed** | Every commit waits on the ledger path. That is good provenance theatre, but it is friction in a casual social game and a single point of failure for acquisition. The consumer loop needs a fast lock with proof asynchronous or optional. |
 | **Social copy is client-side** | The OG tags are injected by JavaScript, which crawlers don't run. The share *card image* is what carries the preview. A real server-rendered OG card needs a prerender step this stack doesn't have. |
 
 ---
 
 ## 5 · The next things
 
-1. ~~Deploy~~ **Done 2026-11-07** — published via the editor; `node scripts/test-wager-claim.mjs` printed `claim ok` through the app path.
-2. **Run the demo** — [`demo.md`](./demo.md) has the four beats, what to say, and the failure mode for each.
-3. **Capture the video** — the `video/jejak-vid` project is in the repo; the `StellarCut` impl is the shot list to extend.
-4. **The social-shopping flywheel** — the reveal bridge (guess → trace hand-off), the guess-first public pool (`/pool/:category`), the canonical pool share link and challenge copy are now aligned around scan → guess → compare → challenge. What remains is real traffic and a denser fashion loop. The posture stays as written in [`social.md`](./social.md): a social shopping game about evidence, not a game about each other — no leaderboards, no outfit ratings, no streaks, pot stays sponsored.
-5. **The Hyper Elements Template Challenge** — built 2026-11-29 in the sibling repo `../quittance`: the Quittance receipt template (Canvas + Page + Document + Email) with the honesty gate that refuses to render a dishonest receipt. Its range-order check caught two unordered ranges in our own coffee fixture on its first run — fixed in `src/data/coffee.js`. All gates met; submitted 29 Nov 2026: https://github.com/hyper-elements/hyper-elements/discussions/417. See [`hyper-elements-template-challenge.md`](./hyper-elements-template-challenge.md).
+1. **Stable fashion rooms.** Extend the direct guessing-room loop beyond the four stable categories without inventing truth: either curate labelled category estimates with explicit uncertainty, or persist a canonical room estimate the first time a category is resolved. T-shirts, jeans/trousers, dresses, bags and leather shoes matter more than more coffee/phone-case polish.
+2. **A consumer-speed lock.** The social game cannot depend visibly on a testnet ledger round-trip. Keep the server-side lock fast and reliable; make cryptographic proof asynchronous, optional, or best-effort rather than a blocking dependency.
+3. **A denser fashion loop.** Origin or price guesses are natural extensions only where they can be resolved honestly. Do not build outfit rating, comments, followers or popularity mechanics.
+4. **Real share previews.** Server-rendered or otherwise crawler-visible OG cards would make challenge links sell the game before the recipient opens them.
+5. **Real traffic.** The loop now needs actual scans, guesses, shares and return visits — not more positioning language.
 
-The one-line version for judges:
+The one-line version:
 
-> *"Three things. `/room` — guest trace with no sign-up, plus a live counter and feed backed by the ledger, not the database. A provenance-legitimacy pass: the 'made in' stop is checked against real UN Comtrade import data, label evidence lands on the correct stage, and the on-chain record includes the label photo's hash and the data source. And an agentic layer: the trace shows its work step by step, a care tag visibly moves the estimate, a brand letter becomes a task the app follows up on, and the journal opens with what the app noticed on its own."*
+> *"Jejak turns product photos into a social shopping game that reveals what labels don't tell you: scan something, guess what it hides, reveal the evidence, compare with the crowd, and challenge a friend."*
 
 ---
 

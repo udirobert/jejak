@@ -204,7 +204,7 @@ The funnel, drawn as stages, with status:
 | **Convert** | The reveal turns a guesser into a tracer. | exists — reveal bridge and scan CTA |
 | **Repeat** | More guessers land in your category room. | exists |
 
-The last iteration fixed the *sharing* three ways (shared pools, the solo-pool dead-end, the sign-up wall). The next two are one layer earlier in the funnel.
+The last iteration fixed the *sharing* three ways (shared pools, the solo-pool dead-end, the sign-up wall). The remaining work is one layer earlier in the funnel: making the game fast, broader across fashion categories, and legible before the link is opened.
 
 ### The leaks as they stand now
 
@@ -214,6 +214,7 @@ The two original leaks are closed: the reveal bridges into scanning your own ite
 2. **The fashion object is implicit, not explicit.** Scanning garments works, but there is no outfit feed and there should not be one by default. The fit-check language is a front door into product evidence, not a mandate to build a social network.
 3. **Shared-link previews are still client-side.** The image/card carries the share, but crawlers do not see the runtime metadata. Server-rendered OG cards remain missing.
 4. **Rooms are broad categories.** Hoodies, trainers, coffee and phone cases are enough to prove the loop, but not yet a dense fashion-social graph. Direct challenge links are limited to categories with a stable room estimate; other HS categories fall back to the trace link until their room truth is stable.
+5. **The lock is proof-first, not consumer-speed.** A casual game should not wait on a testnet ledger round-trip before the reveal. Keep the fast server-side lock as the game mechanic; cryptographic proof should become asynchronous, optional or best-effort infrastructure.
 
 ### The constitution, in one line
 
@@ -230,7 +231,7 @@ The wager is defensible exactly because no user funds are locked, nobody "stakes
 
 ### Sequencing note
 
-The guess-first front door does not go public until the claim has actually executed once on testnet (Section 6). Making the game the entry point before the money-moment is proven means the first viral moment is a claim that fails.
+The original gate is satisfied: the claim path executed end-to-end on testnet before the guess-first front door became the public loop. The new scaling gate is different: the lock must become consumer-speed before this can carry real acquisition traffic. Proof should remain available, but not as a visible dependency of a casual scan-and-guess interaction.
 
 ---
 
