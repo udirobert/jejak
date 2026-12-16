@@ -12,7 +12,7 @@
 | Live app | https://jejak.base44.app/field |
 | Continuity flow | https://jejak.base44.app/trace?sample=hoodie → money split → **Compose field brief** |
 | Repo | https://github.com/udirobert/jejak |
-| Demo video | `docs/evidence/burn-the-chat/jejak-openui-demo.mp4` |
+| Demo video | https://github.com/udirobert/jejak/blob/main/docs/evidence/burn-the-chat/jejak-openui-demo.mp4 — local source at `docs/evidence/burn-the-chat/jejak-openui-demo.mp4` |
 
 ## What the demo proves
 
@@ -67,13 +67,32 @@ DENO_NO_PACKAGE_JSON=1 deno check base44/functions/*/entry.ts base44/shared/*.ts
 
 Current local status: all pass. Shared + frontend Deno suites: 78 tests.
 
+
+## Entry-form copy
+
+The live form asks for these fields. Maker name and email/sign-in are intentionally left for the user.
+
+| Field | Paste / choose |
+|---|---|
+| Your name | **User to fill** |
+| Email | **User to fill / sign in** |
+| Project title | `Jejak Field Briefs` |
+| One line | `Scan a product and get a generated evidence interface — route, cost receipt, labour-guess challenge and next action — not a chat reply.` |
+| Track | `Application` |
+| Repo or package link | `https://github.com/udirobert/jejak` |
+| Demo video, 2 min | `https://github.com/udirobert/jejak/blob/main/docs/evidence/burn-the-chat/jejak-openui-demo.mp4` |
+| Leaderboard selection | Checked |
+| Monid selection | Unchecked — Jejak does not use Monid |
+
+The form accepts a GitHub `.mp4` blob link and its project player resolves it to the raw video. Sign-in is email OTP or Google inside the entry modal. After details are saved, the second step asks for the public X/LinkedIn post link.
+
 ## Submission checklist
 
 - [x] Application deployed and publicly reachable.
 - [x] Production live-generation evidence captured.
 - [x] Demo video captured and captioned.
 - [x] Repo implementation present locally.
-- [ ] Commit and push the implementation so the repo link contains this work.
+- [x] Commit and push the implementation so the repo link contains this work.
 - [ ] Post publicly on X or LinkedIn tagging `@openuidev` / OpenUI.
 - [ ] Save the build on https://www.burnthechat.com/ with name, one-liner, track, repo link, video and live link.
 
