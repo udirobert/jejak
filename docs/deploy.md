@@ -21,8 +21,20 @@ curl -s -X POST "https://app.base44.app/api/apps/6ace77fd3de4615d81326900/functi
 ```bash
 base44 login          # the account that owns the app
 base44 link           # link the existing project
-base44 deploy         # entities + functions + site
+npx base44 build      # NOT npm run build — see the warning below
+npx base44 deploy -y  # entities + functions + site
 ```
+
+> **Never deploy a site built with plain `npm run build`.** The bundle reads
+> `VITE_BASE44_APP_ID` at build time, and there is no `.env.local` in a fresh
+> checkout — so `npm run build` produces a bundle with `appId: undefined`.
+> Every SDK call then hits `/api/apps/undefined/…` and sign-in fails with
+> `{"message":"App not found"}` while the site's local-only pages keep
+> rendering, which masks the breakage. `npx base44 build` injects the linked
+> app id; check any built bundle with
+> `grep -o 'appId:`[a-f0-9]\{24\}`' dist/assets/app-params-*.js` before deploying.
+> (This exact incident happened on 16 Dec 2026 and was fixed by rebuilding
+> with `base44 build` and redeploying the site.)
 
 ### This round — Price Desk (16 Dec 2026)
 
