@@ -128,6 +128,7 @@ export default function MoneySplit() {
   // people who photograph the same jacket land in the same pool, and can
   // see each other's guesses.
   const poolKey = product?.hs || product?.id || "unknown";
+  const fieldBriefQuery = `${product?.name || "Scanned object"}, ${currency === "SGD" ? "S$" : "£"}${Math.round(price * 100) / 100}`;
 
   // How many people have already guessed this item. The count is safe to
   // show before the reveal — the distribution isn't — and it is the thing
@@ -589,6 +590,14 @@ export default function MoneySplit() {
           <div className="flex flex-wrap gap-4 border-t border-journal-rule pt-5">
             <JournalButton onClick={() => { vibrate(10); reset(); }}>Scan another thing</JournalButton>
             {revealed && <JournalButton variant="secondary" onClick={() => setProofOpen(true)}>Open the proof</JournalButton>}
+            {revealed && (
+              <JournalButton
+                variant="secondary"
+                onClick={() => navigate(`/field?object=${encodeURIComponent(fieldBriefQuery)}&autostart=1`)}
+              >
+                Compose field brief
+              </JournalButton>
+            )}
             <JournalButton variant="secondary" onClick={() => setAskOpen(true)}>Ask the brand</JournalButton>
           </div>
         </div>

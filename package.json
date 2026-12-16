@@ -10,7 +10,9 @@
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc -p ./jsconfig.json",
     "preview": "vite preview",
-    "prepare": "husky"
+    "prepare": "husky",
+    "generate:openui": "node scripts/generate-openui-spec.mjs",
+    "validate:openui": "node scripts/validate-openui-fixture.mjs"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs,cjs}": "eslint --fix",
@@ -21,6 +23,8 @@
     "@base44/vite-plugin": "^1.0.56",
     "@hello-pangea/dnd": "^17.0.0",
     "@hookform/resolvers": "^4.1.2",
+    "@openuidev/lang-core": "^1.2.1",
+    "@openuidev/react-lang": "^1.2.1",
     "@radix-ui/react-accordion": "^1.2.3",
     "@radix-ui/react-alert-dialog": "^1.1.6",
     "@radix-ui/react-aspect-ratio": "^1.1.2",
@@ -83,7 +87,7 @@
     "topojson-client": "^3.1.0",
     "vaul": "^1.1.2",
     "world-atlas": "^2.0.2",
-    "zod": "^3.24.2"
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@eslint/js": "^9.19.0",
@@ -93,6 +97,7 @@
     "@types/react-dom": "^18.2.22",
     "@vitejs/plugin-react": "^6.0.5",
     "autoprefixer": "^10.4.20",
+    "base44": "^0.3.12",
     "baseline-browser-mapping": "^2.8.32",
     "eslint": "^9.19.0",
     "eslint-plugin-react": "^7.37.4",

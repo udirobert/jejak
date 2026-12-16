@@ -12,6 +12,7 @@ import React, { Suspense } from 'react';
 import AppLayout from '@/components/AppLayout';
 const Flow = React.lazy(() => import('@/pages/Flow'));
 const Embedded = React.lazy(() => import('@/pages/Embedded'));
+const FieldBrief = React.lazy(() => import('@/pages/FieldBrief'));
 const Impact = React.lazy(() => import('@/pages/Impact'));
 const Explore = React.lazy(() => import('@/pages/Explore'));
 const Landing = React.lazy(() => import('@/pages/Landing'));
@@ -74,6 +75,7 @@ const AuthenticatedApp = () => {
           <Route path="/floor" element={<Navigate to="/demo" replace />} />
           <Route path="/impact" element={<Impact />} />
           <Route path="/embedded" element={<Embedded />} />
+          <Route path="/field" element={<FieldBrief />} />
         </Route>
         <Route path="/" element={<Landing />} />
         <Route path="/landing" element={<Navigate to="/" replace />} />

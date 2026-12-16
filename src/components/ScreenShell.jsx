@@ -8,6 +8,7 @@ import { HelpCircle } from "lucide-react";
 const NAV = [
   { to: "/trace", label: "Trace" },
   { to: "/atlas", label: "Atlas" },
+  { to: "/field", label: "Field brief" },
   { to: "/demo", label: "Live demo", live: true },
   { to: "/journal", label: "Journal" },
 ];

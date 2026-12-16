@@ -18,11 +18,13 @@
   "workspace": {
     "packageJson": {
       "dependencies": [
-        "npm:@base44/sdk@~0.8.59",
-        "npm:@base44/vite-plugin@^1.0.52",
+        "npm:@base44/sdk@~0.8.65",
+        "npm:@base44/vite-plugin@^1.0.56",
         "npm:@eslint/js@^9.19.0",
         "npm:@hello-pangea/dnd@17",
         "npm:@hookform/resolvers@^4.1.2",
+        "npm:@openuidev/lang-core@^1.2.1",
+        "npm:@openuidev/react-lang@^1.2.1",
         "npm:@radix-ui/react-accordion@^1.2.3",
         "npm:@radix-ui/react-alert-dialog@^1.1.6",
         "npm:@radix-ui/react-aspect-ratio@^1.1.2",
@@ -59,6 +61,7 @@
         "npm:@types/react@^18.2.66",
         "npm:@vitejs/plugin-react@^6.0.5",
         "npm:autoprefixer@^10.4.20",
+        "npm:base44@~0.3.12",
         "npm:baseline-browser-mapping@^2.8.32",
         "npm:canvas-confetti@^1.9.4",
         "npm:class-variance-authority@~0.7.1",
@@ -106,7 +109,7 @@
         "npm:vaul@^1.1.2",
         "npm:vite@^8.2.0",
         "npm:world-atlas@^2.0.2",
-        "npm:zod@^3.24.2"
+        "npm:zod@^3.25.76"
       ]
     }
   }

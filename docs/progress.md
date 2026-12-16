@@ -2,7 +2,7 @@
 
 > **A status document, not a plan.** What's live, what's verified, what isn't, and what comes next. Updated as things actually ship.
 
-**As of:** 13 Dec 2026 · post-accelerator social-shopping iteration
+**As of:** 16 Dec 2026 · OpenUI field-brief proof deployed
 
 **Live app:** https://jejak.base44.app
 **Base44 app id:** `6ace77fd3de4615d81326900`
@@ -43,12 +43,15 @@ Checked against production, not against the repo.
 | Category-wide pools | **Live** | Same deploy. |
 | Reveal bridge + guess-first pool page | **Live** | `WagerPanel` offers "Scan something of yours" at the reveal; `/pool/:category` is a guess-first public room served from `PublicPool.jsx`, shareable via `poolUrl()`. |
 | Oriane evidence layer | **Live and verified** | `orianeEvidence` deployed 2026-11-07 with `ORIANE_API_KEY` set as an app secret. Verified against production: anonymous `category_pulse` returns `available:true` with real posts; auth'd actions correctly 401 for signed-out callers (fixed post-deploy — `auth.me()` throws rather than returning null). The "Seen in the brand's own posts" card renders on a traced brand when posts exist, absent otherwise. |
+| OpenUI field brief | **Live and verified** | `/field` is deployed for the Burn the Chat Application track. Production generation succeeded on both paths — fresh object trace (`traceAnything`) and scan-context handoff (`scan_context`) — each in one attempt. Generated OpenUI Lang passed parser + exact-facts validation, rendered with zero renderer errors, `LockGuess` round-tripped in the browser, and `@OpenUrl` handed off to `/pool/6110`. Evidence and demo capture live in `docs/evidence/burn-the-chat/`. |
 
-**Checks:** lint clean · `base44 build` clean · 74 deno tests pass (42 shared + 32 src/lib) · data validation OK · `deno check` OK on every backend function.
+**Checks:** lint clean · `base44 build` clean · 78 deno tests pass (46 shared + 32 src/lib) · data validation OK · `deno check` OK on every backend function · `npm run validate:openui` passes parser and exact-facts contract validation.
 
 ---
 
 ## 3 · What changed most recently
+
+**16 Dec 2026 — the OpenUI field-brief proof is live for Burn the Chat.** Jejak now has an Application-track proof surface at `/field`: an object scan or typed object becomes a generated evidence interface rather than a chat response. The backend normalizes the trace facts, asks the model for one `FieldBrief` program in OpenUI Lang, validates the program server-side and browser-side against the parser, component contract and exact normalized facts, then renders it through a custom React component library. The generated interface carries the route, cost receipt, labour-guess challenge, evidence ledger and next action; `LockGuess` is a real round-trip action and `Open comparison` hands off into the live category pool. The scan flow now deep-links into the field brief with the scanned product context, so `Everyday Hoodie, £120` stays `Everyday Hoodie, £120` instead of being traced again. OpenUI source files live in `src/openui/` and `base44/functions/openuiFieldBrief/`; evidence captures and the demo recording are in `docs/evidence/burn-the-chat/`.
 
 **13 Dec 2026 — social-shopping front door pass, deployed to production.** The landing page now explains the scan → guess → reveal → compare loop as *the fit check with receipts*; the scan entry copy leads with the hidden-label question; challenge links prefer guess-first category rooms where a stable room exists (other categories fall back to the trace link); public pool copy is category-aware and shareable before guessing; the main flow uses crowd/locked-in language instead of leading with wager mechanics; and Atlas rows can link into stable guessing rooms. No outfit feeds, profiles, followers, comments or ratings were added — the product is the object and the hidden evidence is the game.
 
@@ -77,6 +80,7 @@ Plus two discoverability fixes: the count of guessers shows **before** you guess
 | **No profiles, comments, followers, ratings** | Deliberate. They need moderation, moderation needs a team, and a traceability app has no reason to become a network. Corroboration gets the value without the cost. |
 | **Fashion rooms are still narrow** | Direct challenge links exist only where the room has a stable category estimate: hoodies/jumpers, trainers, coffee and phone cases. Other HS categories fall back to trace links until their truth is stable. |
 | **The guess lock is proof-first, not consumer-speed** | Every commit waits on the ledger path. That is good provenance theatre, but it is friction in a casual social game and a single point of failure for acquisition. The consumer loop needs a fast lock with proof asynchronous or optional. |
+| **Burn the Chat submission is not posted** | The implementation, production evidence and draft assets exist, but the public X/LinkedIn post and buildathon entry still need to be submitted before entries close. |
 | **Social copy is client-side** | The OG tags are injected by JavaScript, which crawlers don't run. The share *card image* is what carries the preview. A real server-rendered OG card needs a prerender step this stack doesn't have. |
 
 ---
@@ -108,3 +112,6 @@ The one-line version:
 | Provenance audit | [`legitimacy.md`](./legitimacy.md) |
 | Polish plan | [`polish.md`](./polish.md) |
 | Wager field maths | `base44/shared/guess.ts` |
+| OpenUI component library + validator | `src/openui/` |
+| OpenUI generation function | `base44/functions/openuiFieldBrief/entry.ts` |
+| Burn the Chat evidence | `docs/evidence/burn-the-chat/` |

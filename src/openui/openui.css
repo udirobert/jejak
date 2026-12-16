@@ -1,0 +1,480 @@
+.fb-brief {
+  color: var(--j-ink);
+  display: grid;
+  gap: 16px;
+  font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+}
+
+.fb-hero,
+.fb-panel,
+.fb-handoff {
+  border: 1px solid rgba(207, 196, 177, 0.9);
+  box-shadow: 0 18px 55px rgba(30, 27, 22, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  position: relative;
+}
+
+.fb-hero {
+  background:
+    radial-gradient(circle at 84% 18%, rgba(255, 194, 75, 0.22), transparent 28%),
+    linear-gradient(135deg, rgba(251, 248, 242, 0.97), rgba(232, 223, 207, 0.92));
+  border-radius: 28px;
+  overflow: hidden;
+  padding: clamp(24px, 5vw, 44px);
+}
+
+.fb-hero::after {
+  border: 1px solid rgba(200, 68, 43, 0.25);
+  border-radius: 22px;
+  content: "";
+  inset: 10px;
+  pointer-events: none;
+  position: absolute;
+  transform: rotate(-0.4deg);
+}
+
+.fb-kicker,
+.fb-panel-head span,
+.fb-handoff span {
+  color: var(--j-stamp);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.fb-hero-grid {
+  align-items: end;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-top: 16px;
+}
+
+.fb-hero h1 {
+  font-family: Fraunces, ui-serif, Georgia, serif;
+  font-size: clamp(34px, 6vw, 72px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+  margin: 0;
+  max-width: 780px;
+}
+
+.fb-category {
+  color: var(--j-ink-soft);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  margin: 12px 0 0;
+  text-transform: uppercase;
+}
+
+.fb-price-block {
+  background: var(--j-ink);
+  border-radius: 18px;
+  color: var(--j-card);
+  min-width: 132px;
+  padding: 16px;
+  text-align: right;
+  transform: rotate(1.2deg);
+}
+
+.fb-price-block span {
+  display: block;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.fb-price-block em {
+  display: block;
+  font-size: 12px;
+  font-style: normal;
+  margin-top: 4px;
+  opacity: 0.72;
+}
+
+.fb-verdict {
+  font-family: Fraunces, ui-serif, Georgia, serif;
+  font-size: clamp(19px, 2.6vw, 28px);
+  line-height: 1.2;
+  margin: 26px 0 0;
+  max-width: 760px;
+}
+
+.fb-question {
+  border-left: 3px solid var(--j-stamp);
+  color: var(--j-ink-soft);
+  font-size: 14px;
+  margin: 18px 0 0;
+  max-width: 680px;
+  padding-left: 12px;
+}
+
+.fb-panel {
+  background: rgba(251, 248, 242, 0.91);
+  border-radius: 24px;
+  padding: clamp(18px, 3.4vw, 28px);
+}
+
+.fb-panel-head {
+  align-items: baseline;
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.fb-panel-head h2,
+.fb-handoff h2 {
+  font-family: Fraunces, ui-serif, Georgia, serif;
+  font-size: clamp(21px, 3vw, 31px);
+  letter-spacing: -0.025em;
+  line-height: 1;
+  margin: 0;
+  text-align: right;
+}
+
+.fb-route-strip {
+  display: grid;
+  gap: 10px;
+}
+
+.fb-stage {
+  align-items: center;
+  background: rgba(243, 237, 226, 0.78);
+  border: 1px solid rgba(207, 196, 177, 0.72);
+  border-radius: 16px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  padding: 10px 12px;
+}
+
+.fb-stage-index {
+  color: var(--j-stamp);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fb-stage-copy {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.fb-stage-copy strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.fb-stage-copy span {
+  color: var(--j-ink-soft);
+  font-size: 13px;
+  text-align: right;
+}
+
+.fb-stage-stamp {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 4px 8px;
+  text-transform: uppercase;
+  transform: rotate(-1.5deg);
+}
+
+.fb-stage-high .fb-stage-stamp { color: var(--j-materials); }
+.fb-stage-medium .fb-stage-stamp { color: var(--j-labour); }
+.fb-stage-low .fb-stage-stamp { color: var(--j-stamp); }
+
+.fb-caveat {
+  color: var(--j-ink-soft);
+  font-family: Caveat, cursive;
+  font-size: 20px;
+  line-height: 1.2;
+  margin: 16px 0 0;
+}
+
+.fb-receipt {
+  background:
+    linear-gradient(rgba(251, 248, 242, 0.94), rgba(251, 248, 242, 0.94)),
+    repeating-linear-gradient(0deg, transparent, transparent 24px, rgba(207, 196, 177, 0.26) 25px);
+}
+
+.fb-receipt-lines {
+  display: grid;
+  gap: 13px;
+}
+
+.fb-cost-line {
+  align-items: center;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(92px, 0.8fr) minmax(110px, 1.5fr) 46px;
+}
+
+.fb-cost-label strong,
+.fb-cost-label span {
+  display: block;
+}
+
+.fb-cost-label strong {
+  font-size: 14px;
+}
+
+.fb-cost-label span {
+  color: var(--j-ink-soft);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  margin-top: 2px;
+  text-transform: uppercase;
+}
+
+.fb-cost-bar {
+  background: rgba(207, 196, 177, 0.45);
+  border-radius: 999px;
+  height: 9px;
+  overflow: hidden;
+}
+
+.fb-cost-bar i {
+  border-radius: inherit;
+  display: block;
+  height: 100%;
+}
+
+.fb-cost-materials .fb-cost-bar i { background: var(--j-materials); }
+.fb-cost-labour .fb-cost-bar i { background: var(--j-labour); }
+.fb-cost-freight .fb-cost-bar i { background: var(--j-freight); }
+.fb-cost-brand .fb-cost-bar i { background: var(--j-brand); }
+.fb-cost-retail .fb-cost-bar i { background: var(--j-retail); }
+
+.fb-cost-line b {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 15px;
+  text-align: right;
+}
+
+.fb-cost-line p {
+  color: var(--j-ink-soft);
+  font-size: 12px;
+  grid-column: 2 / 4;
+  line-height: 1.35;
+  margin: -4px 0 0;
+}
+
+.fb-labour-note {
+  background: rgba(217, 130, 43, 0.1);
+  border: 1px dashed rgba(217, 130, 43, 0.55);
+  border-radius: 14px;
+  color: rgb(119, 69, 20);
+  font-size: 13px;
+  margin-top: 16px;
+  padding: 10px 12px;
+}
+
+.fb-slider-row {
+  align-items: center;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 58px;
+}
+
+.fb-slider-row input {
+  accent-color: var(--j-labour);
+  width: 100%;
+}
+
+.fb-slider-row strong {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 24px;
+  text-align: right;
+}
+
+.fb-lock-button,
+.fb-handoff-actions button {
+  background: var(--j-ink);
+  border: 0;
+  border-radius: 999px;
+  color: var(--j-card);
+  cursor: pointer;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-top: 18px;
+  padding: 12px 18px;
+  text-transform: uppercase;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.fb-lock-button:hover,
+.fb-handoff-actions button:hover {
+  box-shadow: 0 8px 22px rgba(30, 27, 22, 0.22);
+  transform: translateY(-1px) rotate(-0.5deg);
+}
+
+.fb-reveal {
+  align-items: center;
+  background: rgba(63, 125, 78, 0.1);
+  border: 1px solid rgba(63, 125, 78, 0.35);
+  border-radius: 18px;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: auto 72px minmax(0, 1fr);
+  margin-top: 16px;
+  padding: 14px;
+}
+
+.fb-reveal span {
+  color: var(--j-materials);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.fb-reveal strong {
+  font-family: Fraunces, ui-serif, Georgia, serif;
+  font-size: 38px;
+  line-height: 1;
+}
+
+.fb-reveal p {
+  color: var(--j-ink-soft);
+  font-size: 13px;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.fb-ledger-lines {
+  display: grid;
+  gap: 10px;
+}
+
+.fb-ledger-line {
+  border-left: 3px solid var(--j-rule);
+  display: grid;
+  gap: 4px 10px;
+  grid-template-columns: 76px minmax(90px, auto) minmax(0, 1fr);
+  padding: 6px 0 6px 12px;
+}
+
+.fb-ledger-line span {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fb-ledger-line strong {
+  font-size: 13px;
+}
+
+.fb-ledger-line p {
+  color: var(--j-ink-soft);
+  font-size: 13px;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.fb-tone-fact { border-color: var(--j-materials); }
+.fb-tone-estimate { border-color: var(--j-labour); }
+.fb-tone-limit { border-color: var(--j-stamp); }
+.fb-tone-fact span { color: var(--j-materials); }
+.fb-tone-estimate span { color: var(--j-labour); }
+.fb-tone-limit span { color: var(--j-stamp); }
+
+.fb-handoff {
+  align-items: center;
+  background: var(--j-ink);
+  border-radius: 26px;
+  color: var(--j-card);
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  overflow: hidden;
+  padding: clamp(20px, 4vw, 32px);
+}
+
+.fb-handoff h2 {
+  color: var(--j-card);
+  margin-top: 8px;
+  text-align: left;
+}
+
+.fb-handoff p {
+  color: rgba(251, 248, 242, 0.76);
+  line-height: 1.45;
+  margin: 10px 0 0;
+  max-width: 540px;
+}
+
+.fb-handoff-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.fb-handoff-actions button {
+  background: var(--j-card);
+  color: var(--j-ink);
+  margin-top: 0;
+}
+
+.fb-handoff-actions button.fb-secondary {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(251, 248, 242, 0.42);
+  color: var(--j-card);
+}
+
+@media (max-width: 720px) {
+  .fb-hero-grid,
+  .fb-handoff {
+    grid-template-columns: 1fr;
+  }
+
+  .fb-price-block {
+    justify-self: start;
+    text-align: left;
+  }
+
+  .fb-panel-head {
+    align-items: start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .fb-panel-head h2 {
+    text-align: left;
+  }
+
+  .fb-cost-line {
+    grid-template-columns: minmax(82px, 0.8fr) minmax(90px, 1.2fr) 42px;
+  }
+
+  .fb-ledger-line {
+    grid-template-columns: 68px minmax(0, 1fr);
+  }
+
+  .fb-ledger-line p {
+    grid-column: 2;
+  }
+
+  .fb-reveal {
+    grid-template-columns: 1fr;
+  }
+
+  .fb-handoff-actions {
+    justify-content: flex-start;
+  }
+}

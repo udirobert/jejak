@@ -26,9 +26,9 @@ npx skills add base44/skills
 
 ## Working Notes
 
-- Use `base44 dev` as the default local development command when you need the local Base44 backend. It can run the backend and frontend together.
+- Use `npx base44 dev` as the default local development command when you need the local Base44 backend. It can run the backend and frontend together with throwaway local data; `npx base44 dev --remote` uses production data.
 - When docs or code mention the frontend being started automatically, that usually means the Base44 project config includes `site.serveCommand`, for example `"serveCommand": "npm run dev"` in `base44/config.jsonc`.
-- Use `npm run dev` only for frontend-only work against the hosted Base44 backend.
+- Use `npm run dev` only for frontend-only rendering work; without the CLI-injected env vars, `/api` calls have nowhere to go.
 - Prefer the existing Base44 CLI workflow over adding new npm scripts for Base44-specific tasks.
 - Reuse the existing SDK client and Vite plugin patterns before adding new Base44 integration paths.
 - Run the relevant checks from `package.json` before finishing code changes.
@@ -64,6 +64,14 @@ Read before changing behaviour — these are the specs, not suggestions.
 - Copy in the app speaks in the first person ("I'm fairly sure about Bangladesh") and always names the limitation next to the claim. See `docs/agentic.md`.
 - Social copy rules: never attribute a belief to a person, never say the user staked anything (the pot is sponsored), and never show a count of one. See `docs/social.md`.
 - AI prompts/schemas live in `base44/shared/prompts.ts`; their honesty rules are product requirements.
+
+## OpenUI field brief
+
+- `/field` is the OpenUI application-track proof surface. The custom library is `src/openui/library.jsx`; the labelled parser fixture is `src/openui/fixtures.js`.
+- After changing the library or generation instructions, run `npm run generate:openui` to regenerate `base44/shared/openuiSystemPrompt.ts`, `base44/shared/openuiSchema.ts` and `openui.spec.json`, then `npm run validate:openui`.
+- Live composition goes through `base44/functions/openuiFieldBrief/entry.ts`: normalize scan facts first, generate OpenUI Lang second, reject output that fails parser or exact-facts validation. Do not silently present the curated fixture as live generation.
+- `Core.InvokeLLM` is not supported by the local Base44 backend, so live generation must be verified against the deployed function. The rest of the `/field` renderer and fixture can be verified locally with `npx base44 dev`.
+- Keep `zod` on the v3 bridge line (`^3.25.76`): it supplies the `zod/v4` subpath OpenUI needs without moving the whole app to zod v4. The production build currently warns that `mergeDefs` is missing from that bridge; that symbol is in OpenUI's library-extension path, which `/field` does not use, and the fixture renderer is browser-verified. Do not "fix" the warning with a major zod bump without re-testing the app's existing zod v3 consumers.
 
 ## Checks before finishing
 
