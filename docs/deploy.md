@@ -24,6 +24,14 @@ base44 link           # link the existing project
 base44 deploy         # entities + functions + site
 ```
 
+### This round — Price Desk (16 Dec 2026)
+
+| Change | What to check after deploying |
+|---|---|
+| **New function `openuiMarket`** | No `function.jsonc` — same pattern as `openuiFieldBrief`, which deployed fine. Check with `curl -X POST …/functions/openuiMarket -d '{}'` — a `401`/`400` JSON response means it's live; a 404 means deploy skipped it. It requires auth, so unsigned calls must never return a program. |
+| **New route `/market`** | Frontend only. The deployed bundle should contain the `MarketSheet` component and the true-cost receipt; open `/market` signed out — the desk must render with the local deterministic sheet and the Nike snapshot, no model needed. |
+| **No entity changes** | Nothing migrated. `openuiMarket` writes nothing. |
+
 ### What changed and what to watch
 
 | Change | What to check after deploying |

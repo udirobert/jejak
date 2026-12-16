@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useApp } from "@/lib/AppContext";
 import { base44 } from "@/api/base44Client";
 import { computeSplit, formatMoney, labourPerUnit, getRoute } from "@/lib/money";
+import { minor } from "@/lib/priceDesk";
 import { originCountry as provenanceOrigin } from "@/lib/provenance";
 import { buildMetrics, routeDistance } from "@/lib/metrics";
 import ScreenShell from "@/components/ScreenShell";
@@ -252,6 +253,25 @@ export default function MoneySplit() {
         >
           <ChevronLeft size={16} /> The journey
         </button>
+        {minor(price) && product && (
+          <JournalButton
+            variant="secondary"
+            to="/market"
+            state={{
+              desk: "scan",
+              pieces: [{
+                name: product.name,
+                brand: product.brand || "",
+                quantity: 1,
+                currency,
+                price: minor(price),
+                source: "scan",
+                id: product.id,
+                adjusted: customPrice != null,
+              }],
+            }}
+          >Check the price</JournalButton>
+        )}
         {revealed && (
           <button
             type="button"

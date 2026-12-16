@@ -6,6 +6,7 @@ import PaperGrain from "./journal/PaperGrain";
 import { HelpCircle } from "lucide-react";
 
 const NAV = [
+  { to: "/market", label: "Price desk" },
   { to: "/trace", label: "Trace" },
   { to: "/atlas", label: "Atlas" },
   { to: "/field", label: "Field brief" },
@@ -20,6 +21,7 @@ export default function ScreenShell({
   variant = "soft",
   header = true,
   showCurrency = variant !== "map",
+  showHelp = true,
   section = null,
 }) {
   const { setShowHowTo } = useApp();
@@ -40,14 +42,14 @@ export default function ScreenShell({
             </Link>
             <div className="pointer-events-auto flex items-center gap-1.5">
               {showCurrency && <CurrencySwitch />}
-              <button
+              {showHelp && <button
                 type="button"
                 onClick={() => setShowHowTo(true)}
                 aria-label="How we work it out"
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-white/40 bg-white/15 text-white no-tap focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
               >
                 <HelpCircle size={17} />
-              </button>
+              </button>}
             </div>
           </header>
         )}
@@ -95,14 +97,14 @@ export default function ScreenShell({
                 ))}
               </nav>
               {showCurrency && <CurrencySwitch />}
-              <button
+              {showHelp && <button
                 type="button"
                 onClick={() => setShowHowTo(true)}
                 aria-label="How we work it out"
                 className="flex h-9 w-9 items-center justify-center rounded-[2px] border border-journal-rule text-journal-ink no-tap hover:bg-journal-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
               >
                 <HelpCircle size={16} />
-              </button>
+              </button>}
             </div>
           </header>
         )}

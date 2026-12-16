@@ -2,7 +2,7 @@
 
 > **A status document, not a plan.** What's live, what's verified, what isn't, and what comes next. Updated as things actually ship.
 
-**As of:** 16 Dec 2026 · OpenUI field-brief proof deployed
+**As of:** 16 Dec 2026 · Price Desk commercial interface deploying
 
 **Live app:** https://jejak.base44.app
 **Base44 app id:** `6ace77fd3de4615d81326900`
@@ -22,6 +22,7 @@ Five behaviours, in the order they matter:
 | **It changes its mind** | A care tag moves the origin from *fairly sure* to *sure*, and says what did **not** change: one label doesn't price a factory. |
 | **It takes things off your plate** | A brand letter becomes a task with a clock-derived state — *drafted → sent → awaiting reply → flagged after 14 days*. The follow-up is drafted; the send button stays yours. |
 | **It says something you didn't ask for** | The journal opens with what it noticed — two of your items from the same country, a letter nobody answered, a set of traces with no label. All derived from your own records. |
+| **It prices the decision** | `/market` answers *what is it really worth* — delivered cost, resale assumptions and stocking maths as editable scenarios next to dated market evidence, never as forecasts. |
 
 Specs: [`agentic.md`](./agentic.md) · [`social.md`](./social.md)
 
@@ -50,6 +51,8 @@ Checked against production, not against the repo.
 ---
 
 ## 3 · What changed most recently
+
+**16 Dec 2026 — the commercial Price Desk ships in this round.** `/market` turns a scan, receipt line or journal piece into a buying decision rather than a chat answer: a TrueCost receipt (sticker → delivered → after resale → per wear), asking/sold price rails, a resell margin ticket and a stocking desk (inbound, landed cost, markdown, max supplier price, break-even). It leads with real market evidence: six title-matched, brand-new `BV2654-010` eBay UK asking offers captured through Monid on 16 December 2026 ship as a **dated snapshot** (`src/lib/marketSnapshot.js`) — item price and postage kept separate, delivery never assumed free, undated sold rows review-only, no median under three observations, unsold stock never counted as revenue. The resell desk inherits Buy's delivered cost as its acquisition figure and refuses to assume free postage when delivery is unknown. The sheet is an OpenUI composition: `openuiMarket` (signed-in only) picks and orders instruments from an allowlist, validated server-side and browser-side — the model never supplies numbers. Google Shopping comparison data is importable but was unusable for this SKU (zero matches in the paid capture). **Verified locally** (lint, build, 85 deno tests, 24 OpenUI composition combinations, desktop/mobile/320px browser passes); production verification is pending this deploy. Total Monid spend for the evidence captures: $0.004778. Spec: [`price-desk.md`](./price-desk.md).
 
 **16 Dec 2026 — the OpenUI field-brief proof is live for Burn the Chat.** Jejak now has an Application-track proof surface at `/field`: an object scan or typed object becomes a generated evidence interface rather than a chat response. The backend normalizes the trace facts, asks the model for one `FieldBrief` program in OpenUI Lang, validates the program server-side and browser-side against the parser, component contract and exact normalized facts, then renders it through a custom React component library. The generated interface carries the route, cost receipt, labour-guess challenge, evidence ledger and next action; `LockGuess` is a real round-trip action and `Open comparison` hands off into the live category pool. The scan flow now deep-links into the field brief with the scanned product context, so `Everyday Hoodie, £120` stays `Everyday Hoodie, £120` instead of being traced again. OpenUI source files live in `src/openui/` and `base44/functions/openuiFieldBrief/`; evidence captures and the demo recording are in `docs/evidence/burn-the-chat/`.
 
@@ -113,5 +116,8 @@ The one-line version:
 | Polish plan | [`polish.md`](./polish.md) |
 | Wager field maths | `base44/shared/guess.ts` |
 | OpenUI component library + validator | `src/openui/` |
+| Price Desk spec | [`price-desk.md`](./price-desk.md) |
+| Price Desk maths + intake | `src/lib/priceDesk.js` |
+| eBay evidence snapshot | `src/lib/marketSnapshot.js` |
 | OpenUI generation function | `base44/functions/openuiFieldBrief/entry.ts` |
 | Burn the Chat evidence | `docs/evidence/burn-the-chat/` |

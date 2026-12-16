@@ -1,7 +1,7 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Crosshair, Compass, NotebookPen, Radio } from "lucide-react";
+import { Crosshair, Compass, NotebookPen, Radio, Tag } from "lucide-react";
 import { vibrate } from "@/lib/haptics";
 import { TAP, SPRING } from "@/lib/motion";
 
@@ -9,6 +9,7 @@ import { TAP, SPRING } from "@/lib/motion";
 // Hidden on >=lg where the header nav takes over.
 const TABS = [
   { to: "/trace", label: "Trace", icon: Crosshair },
+  { to: "/market", label: "Prices", icon: Tag },
   { to: "/atlas", label: "Atlas", icon: Compass },
   { to: "/demo", label: "Demo", icon: Radio, live: true },
   { to: "/journal", label: "Journal", icon: NotebookPen },

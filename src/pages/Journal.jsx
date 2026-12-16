@@ -22,6 +22,7 @@ import PageLoader from "@/components/journal/PageLoader";
 import WashiTape from "@/components/journal/WashiTape";
 import { useCountUp } from "@/lib/useCountUp";
 import { deriveObservations, openThreadSummary } from "@/lib/observations";
+import { minor, receiptPieces } from "@/lib/priceDesk";
 import { delegationState } from "@/lib/delegation";
 import { toast } from "sonner";
 
@@ -50,6 +51,7 @@ function LiveReceiptCard({ receiptId }) {
     return () => { mounted = false; };
   }, [rec?.file_uri]);
   if (!rec) return null;
+  const pieces = receiptPieces(rec.items, rec.currency);
   const currency = rec.currency || "GBP";
   const lines = (rec.items || []).map((it, i) => ({
     key: `${i}-${it.description}`,
@@ -85,6 +87,11 @@ function LiveReceiptCard({ receiptId }) {
             total={(rec.items || []).reduce((a, i) => a + (i.unit_price || 0) * (i.quantity || 1), 0)}
             currency={currency}
           />
+          {pieces.length > 0 && (
+            <div className="mt-3">
+              <JournalButton to="/market" state={{ desk: "receipt", pieces }}>Analyse priced items</JournalButton>
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -159,6 +166,14 @@ function EntrySheet({ scan, onClose, onOpenJourney }) {
 
         <div className="mt-6 flex flex-wrap gap-4 border-t border-journal-rule pt-4">
           {product && <JournalButton onClick={() => onOpenJourney(scan)}>Open full journey</JournalButton>}
+          {minor(scan.price) && ["GBP", "SGD"].includes(scan.currency) && (
+            <JournalButton variant="secondary" to="/market" state={{
+              desk: "journal",
+              pieces: [{ name: scan.product_name, brand: scan.brand || "", price: minor(scan.price), quantity: 1, currency: scan.currency, source: "journal" }],
+            }}>
+              Check the price
+            </JournalButton>
+          )}
           <JournalButton variant="secondary" onClick={() => setAskOpen(true)} data-ask-brand>
             Ask the brand
           </JournalButton>

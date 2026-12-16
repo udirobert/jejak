@@ -328,24 +328,25 @@ export default function Landing() {
       <section className="mx-auto grid max-w-7xl gap-10 px-5 pb-16 pt-8 md:grid-cols-[1.1fr_1fr] md:gap-6 md:px-10 md:pt-14">
         <div className="flex flex-col">
           <motion.p {...reveal(0.05)} className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-stamp">
-            A social shopping game
+            Fashion price intelligence
           </motion.p>
           <h1
             className="mt-5 font-serif-display font-medium leading-[0.92] text-journal-ink"
             style={{ ...displayFont, fontSize: "clamp(56px, 8vw, 128px)" }}
           >
-            {["What", "is", "your", "fit"].map((w, i) => (
+            {["What", "is", "it", "really"].map((w, i) => (
               <Fragment key={w}>
                 <motion.span {...reveal(0.15 + i * 0.08)} className="mr-[0.22em] inline-block">{w}</motion.span>{" "}
               </Fragment>
             ))}
-            <motion.em {...reveal(0.5)} className="inline-block italic text-journal-stamp">hiding?</motion.em>
+            <motion.em {...reveal(0.5)} className="inline-block italic text-journal-stamp">worth?</motion.em>
           </h1>
           <motion.p {...reveal(0.65)} className="mt-6 max-w-md font-grotesk text-lg leading-relaxed text-journal-ink-soft">
-            Scan something before you buy it, or a piece from your wardrobe. Guess what the label does not tell you, reveal the evidence-backed journey and cost split, then compare with the crowd and challenge a friend.
+            Check the price against other listings, see what sold, and work out what you could pay to stock it. Start with a scan, a receipt or an item on the desk.
           </motion.p>
           <motion.div {...reveal(0.8)} className="mt-8 flex flex-wrap items-center gap-6">
-            <JournalButton to="/trace">Scan something</JournalButton>
+            <JournalButton to="/market">Open the price desk</JournalButton>
+            <JournalButton to="/trace" variant="secondary">Scan a piece</JournalButton>
             <JournalButton href="#follow" variant="secondary" onClick={scrollToFollow}>
               Follow one hoodie
             </JournalButton>
