@@ -79,3 +79,11 @@ Read before changing behaviour — these are the specs, not suggestions.
 - `deno test base44/shared/` (trace normalisation + the wager's field maths)
 - `deno test src/lib/` (delegation lifecycle, observations, corroboration)
 - `DENO_NO_PACKAGE_JSON=1 deno check base44/functions/*/entry.ts base44/shared/*.ts`. The env var lets Deno resolve the functions' exact `npm:` specifiers into its own cache instead of requiring those exact versions in `node_modules`; plain `deno check` can fail locally even when the function is valid. Never vendor node_modules into a function dir (deploy uploads every file in it).
+
+## GitHub push
+
+The active keychain account may not have push access to `udirobert/jejak`. Use the existing `udirobert` GitHub CLI credential per command without changing git config:
+
+```sh
+git -c credential.helper= -c credential.helper='!f() { echo username=udirobert; echo "password=$(gh auth token --user udirobert)"; }; f' push origin main
+```
