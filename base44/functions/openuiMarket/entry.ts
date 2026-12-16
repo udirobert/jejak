@@ -21,7 +21,12 @@ export default async function (req: Request) {
       return Response.json({ error: "Method not allowed" }, { status: 405 });
     }
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    let user: any = null;
+    try {
+      user = await base44.auth.me();
+    } catch {
+      // auth.me() throws "Authentication required" when signed out.
+    }
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
     let body: any;
