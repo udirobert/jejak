@@ -2,7 +2,7 @@
 
 > **A status document, not a plan.** What's live, what's verified, what isn't, and what comes next. Updated as things actually ship.
 
-**As of:** 17 Dec 2026 · Live featured Lucy & Yak experience verified in production
+**As of:** 17 Dec 2026 · Live featured Lucy & Yak experience verified in production; captioned production video ready
 
 **Live app:** https://jejak.base44.app
 **Base44 app id:** `6ace77fd3de4615d81326900`
@@ -55,7 +55,7 @@ Checked against production, not against the repo.
 
 ## 3 · What changed most recently
 
-**17 Dec 2026 — the curated Lucy & Yak flow is live and production-verified.** One featured SKU (`lucy-yak-original`) now carries the same garment through `/trace?sample=lucy-yak-original` (labelled curated specimen) → `/field?piece=lucy-yak-original` (curated OpenUI brief, optional explicit live generation that fails closed to the labelled example) → `/market?piece=lucy-yak-original` (£59 + £4.95 brand quote, editable break-even, zero resale). Verified in production as a signed-out guest: the full guest journey (£63.95 delivered, 52→103 wear thresholds, reload reset at 320px) plus one authorized live generation (`scan_context`, one attempt, zero renderer errors) and one authenticated CLI `openuiMarket` call returning the expected sheet. Captures and the exact scope are in [`burn-the-chat.md`](./burn-the-chat.md) § Production proof · 17 Dec 2026.
+**17 Dec 2026 — the curated Lucy & Yak flow is live and production-verified.** One featured SKU (`lucy-yak-original`) now carries the same garment through `/trace?sample=lucy-yak-original` (labelled curated specimen) → `/field?piece=lucy-yak-original` (curated OpenUI brief, optional explicit live generation that fails closed to the labelled example) → `/market?piece=lucy-yak-original` (£59 + £4.95 brand quote, editable break-even, zero resale). Verified in production as a signed-out guest: the full guest journey (£63.95 delivered, 52→103 wear thresholds, reload reset at 320px) plus one authorized live generation (`scan_context`, one attempt, zero renderer errors) and one authenticated CLI `openuiMarket` call returning the expected sheet. Captures and the exact scope are in [`burn-the-chat.md`](./burn-the-chat.md) § Production proof · 17 Dec 2026. The final captioned production video is ready at `docs/evidence/burn-the-chat/jejak-wears-production.mp4`; its generation summary reports two backend attempts under the built-in repair retry, so it must not be described as a one-attempt capture. Public video hosting, the required social post and the entry form remain open.
 
 **16 Dec 2026 — production incident: auth broken by a wrongly-built site bundle, fixed same day.** The Price Desk deploy shipped a site built with `npm run build`, which — with no `.env.local` present — bakes `appId: undefined` into the bundle. Every SDK call hit `/api/apps/undefined/…` and all sign-in paths failed with `{"message":"App not found"}`; the Price Desk kept rendering because it is computed locally, which masked the breakage. Not a plan/tier issue: the app, functions and auth APIs were healthy throughout (verified by direct probes). Fixed by rebuilding with `npx base44 build` (which injects the app id) and redeploying the site; both sign-in paths re-verified in production (email returns invalid-credentials for bad input, Google redirects to accounts.google.com). Runbook updated in [`deploy.md`](./deploy.md) — never deploy a plain `npm run build` bundle.
 

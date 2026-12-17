@@ -2,7 +2,7 @@
 
 > Canonical submission document for the OpenUI buildathon. Operational status stays in [`progress.md`](./progress.md); Price Desk behaviour stays in [`price-desk.md`](./price-desk.md). This file owns the featured demo spec, evidence gates, production proof, video plan and entry copy.
 >
-> **Status:** implementation deployed and pushed; final production video, public post and entry form remain pending.
+> **Status:** implementation deployed and pushed; final production video captured and captioned. Public hosting, public post and entry form remain pending.
 
 ## Featured proposition
 
@@ -72,10 +72,13 @@ On 17 Dec, Monid's EveryInfra `/ebay/sold` endpoint listed $0.001389 per result 
 - One authenticated Base44 CLI SDK invocation of `openuiMarket` with `{"mode":"buy","asks":false,"sold":false,"basket":false}` returned `root = MarketSheet([TrueCost("wear"), EvidenceGap("listings")])`. This verifies the production function, not a signed-in browser recording. The public default is locally composed.
 - The production guest journey showed £63.95 delivered, 52 wears initially and 103 when alternative wears doubled. Reload restored the starting scenario at 320px. No sale evidence was imported.
 - Release browser QA on the exact deployed build passed 29/29 assertions in Daytona, including the featured route, curated brief render, verdict reversal, scenario persistence across navigation, reload reset, generation failure fallback and unknown-piece isolation.
+- Final production video: [`docs/evidence/burn-the-chat/jejak-wears-production.mp4`](./evidence/burn-the-chat/jejak-wears-production.mp4) — 51.96 seconds, 1440×810, H.264, silent and captioned, SHA-256 `ac86456344318d0ad4722bab8f6dace1a7027ec255e852e32a379834f2211e65`. It was recorded against the deployed production journey in one browser pass. [The capture's generation summary](./evidence/burn-the-chat/jejak-wears-video-generation.json) reports `status: 200`, `ok: true`, `factsSource: scan_context` and `attempts: 2`: one explicit browser click, no manual retry, and two backend generation attempts under the function's built-in repair retry. The proof panel visible in the video reports parser + facts validation and zero renderer errors.
 
 ## Demo material
 
-Preview capture: `docs/evidence/burn-the-chat/jejak-wears-preview.mp4` — a silent, captioned walkthrough of the curated Lucy & Yak flow recorded from the real local build. It proves variant continuity, attributed brand figures, the reversible comparison and the visible resale gap. It is not the final production submission video.
+Final production master: [`docs/evidence/burn-the-chat/jejak-wears-production.mp4`](./evidence/burn-the-chat/jejak-wears-production.mp4) — a silent, captioned 51.96-second production walkthrough of the featured Lucy & Yak flow. It shows the labelled specimen, one explicit live-generation click, the validated generated brief, the interactive guess action, the Price Desk evidence gap, and the 52→103-wear reversal. It is ready to upload to YouTube or Loom; public hosting is still pending.
+
+Earlier local preview: `docs/evidence/burn-the-chat/jejak-wears-preview.mp4` — retained as development evidence only. Do not submit it as the production demonstration.
 
 ### Sixty-second shot list
 
@@ -107,7 +110,7 @@ Caption the actual audited production path. Do not pass mocks or local fixtures 
 | Live app | https://jejak.base44.app/trace?sample=lucy-yak-original |
 | Continuity flow | Specimen → `/field?piece=lucy-yak-original` → sidebar **Check cost per wear** → `/market?piece=lucy-yak-original` |
 | Repo | https://github.com/udirobert/jejak |
-| Demo video | **Pending final production cut on YouTube or Loom.** Local preview: `docs/evidence/burn-the-chat/jejak-wears-preview.mp4`; hoodie fallback: `docs/evidence/burn-the-chat/jejak-openui-demo.mp4` |
+| Demo video | **Production master ready; public YouTube/Loom URL pending.** Local master: `docs/evidence/burn-the-chat/jejak-wears-production.mp4`; hoodie fallback: `docs/evidence/burn-the-chat/jejak-openui-demo.mp4` |
 
 ### Entry-form copy
 
@@ -121,7 +124,7 @@ Maker name and email/sign-in are intentionally left for the user.
 | One line | `Open a product and get a generated evidence interface, then change the ownership assumptions and watch the purchase verdict reverse.` |
 | Track | `Application` |
 | Repo or package link | `https://github.com/udirobert/jejak` |
-| Demo video, 2 min | **Pending final production capture on YouTube or Loom.** Do not use the hoodie fallback for the Lucy & Yak entry. |
+| Demo video, 2 min | **Upload `docs/evidence/burn-the-chat/jejak-wears-production.mp4` to YouTube or Loom and paste the public URL.** Do not use the hoodie fallback for the Lucy & Yak entry. |
 | Leaderboard selection | Checked |
 | Monid selection | Unchecked — no Lucy & Yak Monid capture exists. |
 
@@ -129,7 +132,7 @@ Maker name and email/sign-in are intentionally left for the user.
 
 - [x] Application deployed and publicly reachable.
 - [x] Production live-generation evidence captured.
-- [ ] Final production demo video captured and captioned.
+- [x] Final production demo video captured and captioned; public YouTube/Loom hosting still pending.
 - [x] Repo implementation present locally.
 - [x] Commit and push the implementation so the repo link contains this work (`ff8ff40`).
 - [ ] Post publicly on X or LinkedIn tagging `@openuidev` / OpenUI.
