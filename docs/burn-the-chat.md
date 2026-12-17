@@ -144,7 +144,7 @@ Record the new ~1-minute demo on YouTube or Loom and supply that URL — do not 
 - [x] Production live-generation evidence captured.
 - [ ] Final production demo video captured and captioned (local preview exists).
 - [x] Repo implementation present locally.
-- [ ] Commit and push the implementation so the repo link contains this work.
+- [x] Commit and push the implementation so the repo link contains this work (`ff8ff40`).
 - [ ] Post publicly on X or LinkedIn tagging `@openuidev` / OpenUI.
 - [ ] Save the build on https://www.burnthechat.com/ with name, one-liner, track, repo link, video and live link.
 
