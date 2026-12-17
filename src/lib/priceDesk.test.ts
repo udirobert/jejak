@@ -1,5 +1,5 @@
 import { assertEquals, assertThrows } from "jsr:@std/assert";
-import { basketMix, benchmark, deal, minor, readComparables, receiptPieces, stockScenario, trueCost } from "./priceDesk.js";
+import { basketMix, benchmark, deal, minor, readComparables, receiptPieces, stockScenario, trueCost, wearComparison } from "./priceDesk.js";
 
 Deno.test("delivered cost stays unknown until postage is explicit; net resale is subtracted once", () => {
   const inputs = { price: 3456, shipping: 1728, netResale: 1200, wears: 20 };
@@ -79,6 +79,20 @@ Deno.test("undated sold-feed records stay review-only and missing shipping is no
   assertEquals(undated.map((r) => r.shipping), [null, 4446, 0]);
   assertEquals(benchmark(undated, "sold", "GBP").count, 0);
   assertEquals(benchmark(undated, "ask", "GBP").count, 0);
+});
+
+Deno.test("whole-wear threshold compares unrounded costs and can reverse", () => {
+  const s = { adjusted: 6395, wears: 51, alternativeCost: 2500, alternativeWears: 20 };
+  assertEquals(wearComparison(s), { threshold: 52, alternativePerWear: 125, cheaper: "alternative" });
+  assertEquals(wearComparison({ ...s, wears: 52 })?.cheaper, "piece");
+  assertEquals(wearComparison({ ...s, wears: 60, alternativeWears: 40 })?.cheaper, "alternative");
+  assertEquals(wearComparison({ ...s, adjusted: 5000, wears: 40 })?.cheaper, "tie");
+  assertEquals(wearComparison({ ...s, adjusted: 7500 })?.threshold, 60);
+  assertEquals(wearComparison({ ...s, adjusted: -1 })?.threshold, 1);
+  assertEquals(wearComparison({ ...s, alternativeCost: 1 })?.threshold, 127900);
+  for (const patch of [{ adjusted: null }, { alternativeCost: 0 }, { alternativeWears: 0 }, { wears: 1.5 }]) {
+    assertEquals(wearComparison({ ...s, ...patch }), null);
+  }
 });
 
 Deno.test("buy ceiling and batch cash do not count unsold stock as revenue", () => {

@@ -1,18 +1,70 @@
 # Burn the Chat — Jejak field brief
 
 > Submission working document for the OpenUI buildathon. The implementation is deployed; the public post and entry form are still the final step.
+>
+> **17 Dec:** this document describes the hoodie entry, which is now the
+> **fallback** path — the verified hoodie capture/copy stands if the Lucy & Yak
+> market demo is not ready in time. The unified plan in
+> `docs/unified-build-plan.md` is the current spec; do not present hoodie
+> evidence as Lucy & Yak evidence, and re-shoot the video for the new demo.
+>
+> **Lucy & Yak flow:** one curated SKU linked
+> through `/trace?sample=lucy-yak-original` → `/field?piece=lucy-yak-original` →
+> `/market?piece=lucy-yak-original`. The trace is a labelled curated specimen,
+> not a photo scan. The field brief is a labelled local OpenUI example
+> (`src/openui/featuredBrief.js`) built on the brand's public listing and
+> supplier list — https://lucyandyak.com/pages/our-supplier-partners (checked
+> 17 Dec) — with an optional explicit **Generate live brief** that must use
+> the curated scan context and match the shared facts contract or it fails
+> closed to the labelled example. The desk shows the £59.00 + £4.95 brand
+> quote, an editable break-even, and zero resale.
+>
+> **No market rows are claimed for this variant.** A free search found no
+> verified dated matching sale: eBay UK 178344756382 is out of stock (does not
+> establish a sale, date or style match) and 278445314909 is floral, not plain
+> black — both excluded. Live public entry:
+> https://jejak.base44.app/trace?sample=lucy-yak-original
+
+## Production proof · 17 Dec 2026
+
+- [Field brief](https://jejak.base44.app/field?piece=lucy-yak-original): **Generate live brief** used the curated £59 UK 12 Regular input. [Trimmed response](./evidence/burn-the-chat/lucy-yak-live-brief.json) and [locked guess](./evidence/burn-the-chat/lucy-yak-live.png) show `scan_context`, one attempt, zero renderer errors and a 10% guess against a 2% illustrative split. This was not a camera scan.
+- Use the sidebar **Check cost per wear** for the [same garment](https://jejak.base44.app/market?piece=lucy-yak-original). Both generated handoff buttons in this capture target `/atlas`; only the curated program directly links the desk from its handoff card.
+- One authenticated Base44 CLI SDK invocation of `openuiMarket` with `{"mode":"buy","asks":false,"sold":false,"basket":false}` returned `root = MarketSheet([TrueCost("wear"), EvidenceGap("listings")])`. This verifies the production function, not a signed-in browser recording. The public default is locally composed.
+- The production guest journey showed £63.95 delivered, 52 wears initially and 103 when alternative wears doubled. Reload restored the starting scenario at 320px. No sale evidence was imported.
+
+## Curated walkthrough (local build)
+
+Preview capture: `docs/evidence/burn-the-chat/jejak-wears-preview.mp4` —
+a silent, captioned ~1 minute walkthrough of the curated Lucy & Yak flow
+recorded from the real local build (no staged responses).
+
+**What it proves:** the same variant carries through specimen → curated OpenUI
+field brief → price desk; the brand's £59 + £4.95 figures are attributed; the
+break-even comparison reverses when one assumption changes; resale starts at
+zero with the gap named.
+
+**What this preview alone does not prove:** live model generation for this SKU,
+signed-in browser market composition, any second-hand sale or asking price, and
+Monid evidence for this variant. Production generation and the authenticated
+`openuiMarket` function were verified separately in the production-proof section
+above; the preview is still a local walkthrough, not the final submission cut.
+
+**Submission prep (not submitted):** ~60s cut outline per
+`docs/unified-build-plan.md`; gates before posting — live proof or the hoodie
+fallback, Monid opt-in only if actually used, public post verified against
+the actual repo link.
 
 ## Entry
 
 | Field | Value |
 |---|---|
-| Project name | **Jejak Field Briefs** |
+| Project name | **Jejak — How many wears make it worth it?** |
 | Track | **Application** |
-| One line | Scan a product and get a generated evidence interface — route, cost receipt, labour-guess challenge and next action — not a chat reply. |
-| Live app | https://jejak.base44.app/field |
-| Continuity flow | https://jejak.base44.app/trace?sample=hoodie → money split → **Compose field brief** |
+| One line | Scan a product and get a generated evidence interface, then change the ownership assumptions and watch the purchase verdict reverse. |
+| Live app | https://jejak.base44.app/trace?sample=lucy-yak-original |
+| Continuity flow | Specimen → `/field?piece=lucy-yak-original` → sidebar **Check cost per wear** → `/market?piece=lucy-yak-original` |
 | Repo | https://github.com/udirobert/jejak |
-| Demo video | https://github.com/udirobert/jejak/blob/main/docs/evidence/burn-the-chat/jejak-openui-demo.mp4 — local source at `docs/evidence/burn-the-chat/jejak-openui-demo.mp4` |
+| Demo video | **Pending final production cut.** Local preview source: `docs/evidence/burn-the-chat/jejak-wears-preview.mp4`; hoodie fallback: `docs/evidence/burn-the-chat/jejak-openui-demo.mp4` |
 
 ## What the demo proves
 
@@ -76,48 +128,51 @@ The live form asks for these fields. Maker name and email/sign-in are intentiona
 |---|---|
 | Your name | **User to fill** |
 | Email | **User to fill / sign in** |
-| Project title | `Jejak Field Briefs` |
-| One line | `Scan a product and get a generated evidence interface — route, cost receipt, labour-guess challenge and next action — not a chat reply.` |
+| Project title | `Jejak — How many wears make it worth it?` |
+| One line | `Open a product and get a generated evidence interface, then change the ownership assumptions and watch the purchase verdict reverse.` |
 | Track | `Application` |
 | Repo or package link | `https://github.com/udirobert/jejak` |
-| Demo video, 2 min | `https://github.com/udirobert/jejak/blob/main/docs/evidence/burn-the-chat/jejak-openui-demo.mp4` |
+| Demo video, 2 min | **Pending final production capture on YouTube or Loom.** Do not use the hoodie fallback for the Lucy & Yak entry. |
 | Leaderboard selection | Checked |
-| Monid selection | Unchecked — Jejak does not use Monid |
+| Monid selection | Unchecked by default — opt in only if the entry actually shows a dated Monid capture/import on screen. Never claim it off the Nike snapshot alone. |
 
-The form accepts a GitHub `.mp4` blob link and its project player resolves it to the raw video. Sign-in is email OTP or Google inside the entry modal. After details are saved, the second step asks for the public X/LinkedIn post link.
+Record the new ~1-minute demo on YouTube or Loom and supply that URL — do not reuse the hoodie `.mp4` for the Lucy & Yak demo, and caption the actual audited path rather than passing mocks off as live. (The form did accept a GitHub `.mp4` blob link for the old video.) Sign-in is email OTP or Google inside the entry modal. After details are saved, the second step asks for the public X/LinkedIn post link.
 
 ## Submission checklist
 
 - [x] Application deployed and publicly reachable.
 - [x] Production live-generation evidence captured.
-- [x] Demo video captured and captioned.
+- [ ] Final production demo video captured and captioned (local preview exists).
 - [x] Repo implementation present locally.
-- [x] Commit and push the implementation so the repo link contains this work.
+- [ ] Commit and push the implementation so the repo link contains this work.
 - [ ] Post publicly on X or LinkedIn tagging `@openuidev` / OpenUI.
 - [ ] Save the build on https://www.burnthechat.com/ with name, one-liner, track, repo link, video and live link.
 
 ## X post draft
 
 ```text
-Jejak burns the chat: scan a hoodie, get the interface.
+The price tag is only half the story.
 
-OpenUI generates a field brief — route, cost receipt, labour-guess challenge, evidence ledger and handoff — with exact facts validated before render.
+Jejak turns a product into the interface for the decision: route evidence, a labour-guess challenge, then a break-even price desk.
 
-Live: https://jejak.base44.app/field
+Change the wears or resale assumptions and the verdict can reverse.
+
+Live: https://jejak.base44.app/trace?sample=lucy-yak-original
 @openuidev
 ```
 
 ## LinkedIn post draft
 
 ```text
-Jejak's Burn the Chat entry turns a product scan into the interface, not a chat reply.
+Jejak's Burn the Chat entry turns a product into the interface for the decision, not a chat reply.
 
-Scan a hoodie and OpenUI generates a field brief: route evidence, a cost receipt, an interactive labour-share guess, an evidence ledger and a handoff into Jejak's crowd comparison pool.
+The featured example follows one pair of Lucy & Yak Original dungarees through a generated field brief and into a break-even price desk. The field brief shows route evidence, a cost receipt, an interactive labour-share guess and what the evidence cannot establish. The desk then asks the question a shopper can actually answer: how many times would you wear it?
 
-The important part for me was making generation useful without letting the model invent the facts. Jejak first normalizes the scan/trace into facts, then the model writes OpenUI Lang against a custom component schema. The program is parser-validated and exact-facts-validated server-side and browser-side before it can render. Locking a guess is a real action round-trip, not a mock.
+Change the expected wears, resale assumption or alternative and the verdict can reverse. That matters more to me than a calculator with a predetermined winner.
 
-Live: https://jejak.base44.app/field
-Continuity flow: https://jejak.base44.app/trace?sample=hoodie
+The model writes OpenUI Lang against a custom component schema, but Jejak normalizes and validates the facts before rendering. Locking a guess is a real action round-trip; missing resale evidence remains a visible gap rather than becoming an invented forecast.
+
+Live: https://jejak.base44.app/trace?sample=lucy-yak-original
 
 Built for Burn the Chat by OpenUI. @openuidev
 ```
@@ -126,4 +181,4 @@ Built for Burn the Chat by OpenUI. @openuidev
 
 If the entry form or post needs a spoken caption, use this 45-second script:
 
-> This is Jejak. A scanned hoodie already has a route, a price and a confidence-shaped journey. Instead of asking a chatbot what that means, Jejak hands the scan context to a field brief. The model writes OpenUI Lang against a custom component schema, but the route, price, cost split, labour estimate and comparison link are validated against normalized facts before anything renders. The answer is therefore the interface: a route strip, a money receipt, an evidence ledger, and a labour-share challenge. I lock a guess, the action round-trips through the app, and the estimate is revealed with its uncertainty intact. The generated handoff then opens the live comparison pool. Scan in, interface out — no chat transcript.
+> This is Jejak. The featured garment is a labelled example, not a camera scan: Lucy & Yak Original dungarees, black cotton, UK twelve regular. Jejak generates a field brief around the evidence: a possible route, an illustrative cost split, and a labour-share challenge. I lock a guess, the action round-trips through the app, and the estimate appears beside its limitations. Then the same garment moves into the Price Desk. The delivered cost is sixty-three pounds ninety-five; resale starts at zero because no matching sale was verified. At twenty wears for a twenty-five-pound alternative, the threshold is fifty-two wears. Change the alternative to forty wears and the answer reverses. The point is not that the expensive garment wins. The point is that you can see when it does.

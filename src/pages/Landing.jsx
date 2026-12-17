@@ -5,6 +5,7 @@ import { PaperGrain, Stamp, MarginNote, JournalButton, RouteMap, Receipt } from 
 import Specimen from "@/components/journal/Specimen";
 import SocialLoopSection from "@/components/journal/SocialLoopSection";
 import { hoodie } from "@/data/hoodie";
+import { featuredPaths } from "@/data/featuredDungarees";
 import { PRODUCTS } from "@/data";
 import { getRoute, computeSplit, formatMoney } from "@/lib/money";
 import { haversine } from "@/lib/metrics";
@@ -342,10 +343,10 @@ export default function Landing() {
             <motion.em {...reveal(0.5)} className="inline-block italic text-journal-stamp">worth?</motion.em>
           </h1>
           <motion.p {...reveal(0.65)} className="mt-6 max-w-md font-grotesk text-lg leading-relaxed text-journal-ink-soft">
-            Check the price against other listings, see what sold, and work out what you could pay to stock it. Start with a scan, a receipt or an item on the desk.
+            The price tag is only half the story. See where a piece might come from, then find out how many wears make it worth buying.
           </motion.p>
           <motion.div {...reveal(0.8)} className="mt-8 flex flex-wrap items-center gap-6">
-            <JournalButton to="/market">Open the price desk</JournalButton>
+            <JournalButton to={featuredPaths.trace}>Try the dungarees</JournalButton>
             <JournalButton to="/trace" variant="secondary">Scan a piece</JournalButton>
             <JournalButton href="#follow" variant="secondary" onClick={scrollToFollow}>
               Follow one hoodie

@@ -2,7 +2,7 @@ import React from "react";
 import { useReducedMotion } from "framer-motion";
 
 // Ink line-drawing "specimens" — replaces product emojis/photo icons across the app.
-// id: "hoodie" | "trainers" | "coffee" | "phone_case" (falls back to the tag drawing).
+// id: "hoodie" | "trainers" | "coffee" | "phone_case" | "dungarees" (falls back to the tag drawing).
 // drawIn: strokes sketch themselves on, one after another (paths draw,
 // other shapes and already-dashed strokes fade in on the same cadence).
 const DRAWINGS = {
@@ -60,6 +60,32 @@ const DRAWINGS = {
       <path d="M 94 126 C 98 128, 102 132, 106 134" strokeWidth="2.5" />
       {/* side gusset hint */}
       <path d="M 52 66 C 48 100, 46 136, 44 168 M 148 66 C 152 100, 154 136, 156 168" strokeWidth="2.5" strokeDasharray="5 8" />
+    </g>
+  ),
+  dungarees: (
+    <g fill="none" stroke="var(--j-ink)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+      {/* straps tied at the shoulder */}
+      <path d="M 76 60 C 72 46, 72 32, 78 22" />
+      <path d="M 124 60 C 128 46, 128 32, 122 22" />
+      <circle cx="79" cy="18" r="4.5" strokeWidth="3.5" />
+      <circle cx="121" cy="18" r="4.5" strokeWidth="3.5" />
+      {/* shaped bib */}
+      <path d="M 68 58 C 66 74, 66 90, 70 106 L 130 106 C 134 90, 134 74, 132 58 C 118 64, 82 64, 68 58 Z" />
+      {/* chest pocket */}
+      <path d="M 86 70 L 114 70 L 112 90 L 88 90 Z" strokeWidth="3.5" />
+      <path d="M 88 76 L 112 76" strokeWidth="2.5" />
+      {/* waistband */}
+      <path d="M 58 106 L 142 106 L 142 118 L 58 118 Z" />
+      <path d="M 92 112 L 108 112" strokeWidth="3" />
+      {/* straight legs, split at the crotch */}
+      <path d="M 58 118 L 58 168 L 96 168 L 100 124 L 104 168 L 142 168 L 142 118" />
+      {/* patch pockets */}
+      <path d="M 64 124 L 84 124 L 84 144 L 64 144 Z" strokeWidth="3" />
+      <path d="M 116 124 L 136 124 L 136 144 L 116 144 Z" strokeWidth="3" />
+      {/* cuffs */}
+      <path d="M 58 158 L 97 158 M 103 158 L 142 158" strokeWidth="3" />
+      {/* stitched inseam */}
+      <path d="M 64 120 L 64 162 M 136 120 L 136 162" strokeWidth="2.5" strokeDasharray="5 7" />
     </g>
   ),
   phone_case: (

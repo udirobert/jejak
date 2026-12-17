@@ -7,7 +7,7 @@ import {
 import { z } from "zod/v4";
 import { createParser } from "@openuidev/lang-core";
 import { formatMoney } from "@/lib/money";
-import { benchmark, minor } from "@/lib/priceDesk";
+import { benchmark, minor, wearComparison } from "@/lib/priceDesk";
 import "./market.css";
 
 // The desk's shared state — values never travel through OpenUI props, they
@@ -263,9 +263,9 @@ function GapPanel() {
     <section className="mk-panel mk-gap">
       <div className="mk-panel-head"><span>evidence gap</span><h2>No eligible comparisons</h2></div>
       <p className="mk-note">
-        Nothing to measure this price against yet. Import Monid EveryInfra eBay
-        or Google Shopping exports saved on this device — reviewed rows only,
-        nothing is uploaded.
+        {desk.piece?.source === "retail" && !desk.hasRealEvidence
+          ? "I found no verified second-hand comparisons for this variant. Resale starts at zero, not a forecast."
+          : "Nothing to measure this price against yet. Import Monid EveryInfra eBay or Google Shopping exports saved on this device — reviewed rows only, nothing is uploaded."}
       </p>
       <button type="button" className="mk-cta" onClick={desk.openImport}>Add comparisons</button>
       {!desk.evidenceOnly && (
@@ -387,6 +387,7 @@ function CostReceipt() {
   const s = desk.scenario;
   const cost = desk.cost;
   const cur = desk.currency;
+  const comparison = wearComparison({ ...s, adjusted: cost?.adjusted });
   const knownPostage = desk.askRows.filter((r) => r.shipping != null);
   const deliveredBench = benchmark(
     knownPostage.map((r) => ({ ...r, price: r.price + r.shipping })), "ask", cur);
@@ -431,6 +432,49 @@ function CostReceipt() {
         )}
         <p className="mk-note">Care and taxes are not in this receipt.</p>
       </div>
+      <section className="mk-break-even" aria-label="Break-even comparison">
+        <h3>How many wears make it worth it?</h3>
+        <p className="mk-note">Illustrative alternative in {cur}. Change the total after delivery and resale, or the number of wears.</p>
+        <CostField label="Alternative total" minorValue={s.alternativeCost} allowZero={false}
+          onCommit={(alternativeCost) => desk.updateScenario({ alternativeCost, stage: 3 })} />
+        <Slider label={`Alternative wears · ${s.alternativeWears}`} min={1} max={200} value={s.alternativeWears}
+          onChange={(alternativeWears) => desk.updateScenario({ alternativeWears, stage: 3 })} />
+        {comparison ? (
+          <div className="mk-break-result" role="status" aria-atomic="true">
+            <p className="mk-threshold">
+              <strong>{comparison.threshold.toLocaleString("en-GB")} {comparison.threshold === 1 ? "wear" : "wears"}</strong>
+              {" "}to match or beat the alternative
+            </p>
+            <div className="mk-wear-scale" aria-hidden="true">
+              <i style={{ left: `${((s.wears - 1) / 199) * 100}%` }} />
+              {comparison.threshold <= 200 && <b style={{ left: `${((comparison.threshold - 1) / 199) * 100}%` }} />}
+            </div>
+            <div className="mk-wear-axis" aria-hidden="true">
+              <span>1</span>
+              <span className="mk-wear-key"><i /> your wears · {s.wears}</span>
+              <span className="mk-wear-key"><b /> {comparison.threshold <= 200 ? "break-even" : `break-even ${comparison.threshold} — beyond this scale`}</span>
+              <span>200</span>
+            </div>
+            <p>
+              At {s.wears} {s.wears === 1 ? "wear" : "wears"},{" "}
+              {comparison.cheaper === "tie"
+                ? "both cost the same per wear"
+                : comparison.cheaper === "piece"
+                ? "this piece costs less per wear"
+                : "the alternative costs less per wear"}.
+            </p>
+            <p className="mk-note">Alternative: {deskMoney(comparison.alternativePerWear, cur)} per wear. I compare before rounding.</p>
+          </div>
+        ) : (
+          <p className="mk-note">Enter delivery to compare costs per wear.</p>
+        )}
+        {s.netResale > 0 && (
+          <button type="button" className="mk-reset"
+            onClick={() => desk.updateScenario({ netResale: 0, stage: 3 })}>
+            What if I never resell it?
+          </button>
+        )}
+      </section>
       {desk.askRows.length > 0 && (
         <div className="mk-offers">
           <p className="mk-note">

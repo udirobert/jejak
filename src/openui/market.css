@@ -551,3 +551,104 @@
 /* offers wrap cleanly at narrow widths */
 .mk-offer { flex-wrap: wrap; }
 .mk-offer-pick { min-height: 32px; }
+
+/* break-even: editorial panel under the receipt, dashed rules not a card */
+.mk-break-even {
+  margin-top: 0.8rem;
+  border-top: 1px dashed var(--j-rule);
+  padding-top: 0.7rem;
+}
+
+.mk-break-even h3 {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-serif-display, Fraunces, serif);
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--j-ink);
+}
+
+.mk-break-even .mk-cost-field { border-bottom: 1px dashed var(--j-rule); }
+.mk-break-even .mk-field { border-bottom: 1px dashed var(--j-rule); }
+
+.mk-break-result { margin-top: 0.55rem; }
+
+.mk-threshold {
+  margin: 0.35rem 0 0.15rem;
+  font-size: 0.85rem;
+  color: var(--j-ink);
+}
+.mk-threshold strong {
+  font-family: var(--font-serif-display, Fraunces, serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--j-stamp);
+}
+
+/* wears scale: ink dot = your wears, stamp tick = break-even, on a 1–200 rule */
+.mk-wear-scale {
+  position: relative;
+  height: 1.3rem;
+  margin: 0.35rem 0.2rem 0;
+  border-bottom: 1px solid var(--j-ink);
+}
+.mk-wear-scale i {
+  position: absolute;
+  bottom: -4.5px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  background: var(--j-ink);
+}
+.mk-wear-scale b {
+  position: absolute;
+  bottom: -1px;
+  width: 2px;
+  height: 0.7rem;
+  margin-left: -1px;
+  background: var(--j-stamp);
+}
+
+.mk-wear-axis {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-family: var(--font-plexmono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--j-ink-soft);
+}
+.mk-wear-key { display: inline-flex; align-items: center; gap: 4px; }
+.mk-wear-key i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--j-ink);
+}
+.mk-wear-key b {
+  display: inline-block;
+  width: 2px;
+  height: 0.6rem;
+  background: var(--j-stamp);
+}
+
+.mk-break-result > p { margin: 0.4rem 0 0; font-size: 0.85rem; color: var(--j-ink); }
+
+.mk-break-even .mk-reset:focus-visible,
+.mk-break-even input:focus-visible { outline: 2px solid var(--j-stamp); outline-offset: 2px; }
+
+/* Keep the specimen beside the desk on tall desktop screens only; shorter
+   windows get normal flow so the piece selector always reaches its bottom. */
+@media (min-width: 1024px) and (min-height: 740px) {
+  .mk-specimen-column {
+    position: sticky;
+    top: 1.25rem;
+    align-self: start;
+  }
+}

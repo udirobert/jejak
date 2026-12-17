@@ -59,6 +59,7 @@
   line-height: 0.92;
   margin: 0;
   max-width: 780px;
+  overflow-wrap: anywhere;
 }
 
 .fb-category {

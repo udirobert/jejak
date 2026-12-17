@@ -125,6 +125,20 @@ export function trueCost({ price, shipping, netResale, wears }) {
   return { delivered, adjusted, perWear: adjusted < 0 && perWear ? -perWear : perWear };
 }
 
+// Compare fractions before rounding: a displayed tie can be a fraction of a penny apart.
+export function wearComparison({ adjusted, wears, alternativeCost, alternativeWears }) {
+  if (![adjusted, wears, alternativeCost, alternativeWears].every(Number.isSafeInteger) ||
+      Math.abs(adjusted) > 1999999998 || alternativeCost < 1 || alternativeCost > 999999999 ||
+      wears < 1 || wears > 10000 || alternativeWears < 1 || alternativeWears > 10000) return null;
+  const left = adjusted * alternativeWears;
+  const right = alternativeCost * wears;
+  return {
+    threshold: Math.max(1, Math.ceil(left / alternativeCost)),
+    alternativePerWear: Math.round(alternativeCost / alternativeWears),
+    cheaper: left === right ? "tie" : left < right ? "piece" : "alternative",
+  };
+}
+
 // Freight/duty is incurred on every unit purchased. Markdown only changes
 // the realised selling price, not the original batch outlay.
 export function stockScenario({ inbound = 0, markdownPct = 0, ...batch }) {

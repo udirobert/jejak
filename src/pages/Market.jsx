@@ -11,6 +11,7 @@ import { useApp } from "@/lib/AppContext";
 import { useAuth } from "@/lib/AuthContext";
 import { minor, benchmark, deal, basketMix, readComparables, trueCost, stockScenario } from "@/lib/priceDesk";
 import { marketSnapshot } from "@/lib/marketSnapshot";
+import { featuredDungarees, featuredPaths } from "@/data/featuredDungarees";
 import { marketLibrary, inspectMarketProgram, DeskContext, deskMoney } from "@/openui/market";
 import { modulesFor, sheet, validateSheet } from "../../base44/shared/marketSheet";
 
@@ -63,13 +64,13 @@ function pieceKey(piece) {
   return `${piece.source}:${piece.id ?? piece.name}`;
 }
 
-// Snapshot pieces carry a style code, not a receipt name: the h1 stays clean
-// and the colour/style/size go on a quiet line beneath it.
+// Pieces can carry display metadata (title/detail/specimen/selectorLabel) —
+// snapshot and curated retail pieces use it so the desk never guesses names.
 function pieceTitle(p) {
-  return p.source === "snapshot" ? "Nike Club Fleece" : p.name;
+  return p.title ?? p.name;
 }
 function pieceDetail(p) {
-  return p.source === "snapshot" ? `Black · ${p.id.slice(0, -2)} · Size ${p.id.slice(-1)}` : null;
+  return p.detail ?? null;
 }
 
 // Defaults only — never materialised into state until the user edits.
@@ -86,6 +87,10 @@ function defaultScenario(piece, soldMedian) {
     shipping: piece.shipping ?? null,
     netResale: 0,
     wears: 20,
+    // Generic £25-in-current-currency foil: editable total incl. delivery,
+    // net of any assumed recovery — not market data.
+    alternativeCost: 2500,
+    alternativeWears: 20,
     stage: 1,
     inbound: 0,
     markdownPct: 0,
@@ -218,10 +223,16 @@ function ImportReview({ staged, onToggle, onApply, onCancel }) {
   );
 }
 
+// Keyed wrapper: a new ?piece= link on the same route remounts the desk.
 export default function Market() {
   const location = useLocation();
+  return <MarketDesk key={location.search} />;
+}
+
+function MarketDesk() {
+  const location = useLocation();
   const reduce = useReducedMotion();
-  const { product, market, photo, customPrice, reset } = useApp();
+  const { product, market, photo, customPrice, featuredBuy, setFeaturedBuy, reset } = useApp();
   const { isAuthenticated } = useAuth();
   const deskState = location.state || {};
   const deskKind = deskState.desk;
@@ -251,8 +262,8 @@ export default function Market() {
       // A scan with no price lands on an empty desk, not the sample.
       return [];
     }
-    return [...marketSnapshot, ...SAMPLE_PIECES];
-     
+    const featured = new URLSearchParams(location.search).get("piece") === featuredDungarees.slug;
+    return featured ? [featuredDungarees] : [...marketSnapshot, featuredDungarees, ...SAMPLE_PIECES];
   }, []);
 
   const [pieces, setPieces] = useState(initialPieces);
@@ -264,7 +275,8 @@ export default function Market() {
     // exclusions, dedupe and evidence-only handling.
     Object.fromEntries(marketSnapshot.map((p) => [pieceKey(p), p.rows]))); // pieceKey -> rows[]
   const [excluded, setExcluded] = useState({}); // pieceKey -> Set(ids)
-  const [overridesByKey, setOverridesByKey] = useState({}); // `${key}:${mode}` -> partial scenario
+  const [overridesByKey, setOverridesByKey] = useState({});
+  const [featuredOfferId, setFeaturedOfferId] = useState(null); // featured buy offer selection — page-local, never persisted
   const [staged, setStaged] = useState(null); // {forKey, rows, skipped}
   const [rowQuery, setRowQuery] = useState("");
   const [importError, setImportError] = useState(null);
@@ -309,23 +321,41 @@ export default function Market() {
   }), [askRows, soldRows, piece?.currency]);
 
   const scenarioKey = `${key}:${mode}`;
-  const overrides = overridesByKey[scenarioKey] || {};
+  // The featured example's Buy edits persist through in-app navigation via
+  // AppContext (memory only — a reload resets them, never a stored value).
+  const featuredBuyMode = piece === featuredDungarees && mode === "buy";
+  const overrides = featuredBuyMode ? featuredBuy : (overridesByKey[scenarioKey] || {});
   // The resell desk inherits the buy desk's delivered cost as its default
   // acquisition figure; unknown delivery means the user must enter it.
-  const buy = { ...defaultScenario(piece ?? { price: 1 }, bench.sold.median), ...overridesByKey[`${key}:buy`] };
+  const buy = { ...defaultScenario(piece ?? { price: 1 }, bench.sold.median), ...(piece === featuredDungarees ? featuredBuy : overridesByKey[`${key}:buy`]) };
   const acquisition = piece ? trueCost(buy)?.delivered : null;
   const scenario = piece ? { ...defaultScenario(piece, bench.sold.median), ...overrides } : defaultScenario({ price: 1 }, null);
+  if (featuredBuyMode) scenario.offerId = featuredOfferId;
   if (mode === "resell" && overrides.price === undefined && acquisition != null) scenario.price = acquisition;
   const missingCost = mode === "resell" && acquisition == null && overrides.price === undefined;
   const updateScenario = useCallback((patch) => {
+    if (featuredBuyMode) {
+      // Only monetary/slider assumptions persist — offer selection stays
+      // page-local so it cannot leak into another entry or visit.
+      if ("offerId" in patch) setFeaturedOfferId(patch.offerId);
+      const rest = { ...patch };
+      delete rest.offerId;
+      setFeaturedBuy((prev) => ({ ...prev, ...rest }));
+      return;
+    }
     setOverridesByKey((prev) => ({
       ...prev,
       [scenarioKey]: { ...prev[scenarioKey], ...patch },
     }));
-  }, [scenarioKey]);
+  }, [scenarioKey, featuredBuyMode, setFeaturedBuy]);
   const resetScenario = useCallback(() => {
+    if (featuredBuyMode) {
+      setFeaturedOfferId(null);
+      setFeaturedBuy({});
+      return;
+    }
     setOverridesByKey((prev) => ({ ...prev, [scenarioKey]: {} }));
-  }, [scenarioKey]);
+  }, [scenarioKey, featuredBuyMode, setFeaturedBuy]);
   const hasOverrides = Object.keys(overrides).length > 0;
   const saleIsDefault = overrides.salePrice === undefined;
 
@@ -344,8 +374,8 @@ export default function Market() {
   // imported collection never mixes with the fictional sample pieces.
   // Snapshot pieces are single reviewed offers — never pooled into a basket
   // with samples, manual pieces or each other.
-  const mixPieces = piece && piece.source !== "snapshot"
-    ? pieces.filter((p) => p.currency === piece.currency && p.source !== "snapshot" &&
+  const mixPieces = piece && piece.source !== "snapshot" && piece.source !== "retail"
+    ? pieces.filter((p) => p.currency === piece.currency && p.source !== "snapshot" && p.source !== "retail" &&
         (piece.source === "sample"
           ? !hasRealEvidence && !evidenceOnly && p.source === "sample"
           : p.source !== "sample"))
@@ -561,7 +591,9 @@ export default function Market() {
 
   const mainSliderLabel = mode === "stock" ? "Selling price" : mode === "resell" ? "Total buy cost incl. delivery" : "Price under review";
 
-  const sourceBadge = piece?.source === "snapshot"
+  const sourceBadge = piece === featuredDungarees
+    ? { label: `Brand listing · ${piece.checked} · example`, tone: "ink" }
+    : piece?.source === "snapshot"
     ? { label: "eBay UK · 16 Dec 2026 · snapshot", tone: "ink" }
     : piece?.source === "sample"
     ? (hasRealEvidence
@@ -592,7 +624,7 @@ export default function Market() {
     markedPrice: evidenceOnly ? (piece?.price ?? 0) : mode === "resell" ? buy.price : scenario.price,
     scenario, updateScenario, resetScenario, hasOverrides, saleIsDefault,
     resell, stock, mix, sliderMax,
-    evidenceOnly, openImport,
+    hasRealEvidence, evidenceOnly, openImport,
   };
 
   const inputCls = "w-full border border-journal-rule bg-journal-paper px-3 py-2 font-grotesk text-sm text-journal-ink outline-none focus:border-journal-stamp";
@@ -681,7 +713,7 @@ export default function Market() {
           <div className="mt-5 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10">
 
             {/* ── Stage: the sample book left page (desktop) ── */}
-            <section aria-label="Item on the desk" className="relative hidden lg:block">
+            <section aria-label="Item on the desk" className={`relative hidden lg:block lg:self-start${pieces.length === 1 ? " mk-specimen-column" : ""}`}>
               <div className="relative border border-journal-rule bg-journal-paper-deep/40 p-5 shadow-[0_14px_34px_-16px_rgba(30,27,22,0.4)]">
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="font-plexmono text-[10px] uppercase tracking-[0.18em] text-journal-stamp">
@@ -699,7 +731,7 @@ export default function Market() {
                     {piece.photo ? (
                       <img src={piece.photo} alt={piece.name} className="w-full border border-journal-rule object-cover" />
                     ) : (
-                      <Specimen id={piece.source === "snapshot" ? "hoodie" : piece.id} className="w-full" drawIn={!reduce} />
+                      <Specimen id={piece.specimen ?? piece.id} className="w-full" drawIn={!reduce} />
                     )}
                     <div className="pointer-events-none absolute inset-y-2 -left-3 flex flex-col justify-between" aria-hidden="true">
                       {Array.from({ length: 9 }).map((_, i) => (
@@ -731,7 +763,7 @@ export default function Market() {
                               ? "border-journal-ink bg-journal-ink text-journal-paper"
                               : "border-journal-rule bg-journal-card text-journal-ink hover:border-journal-ink"
                           }`}>
-                          <span className="block break-words leading-tight">{p.source === "snapshot" ? `Nike ${p.name}` : pieceTitle(p)}{p.source === "sample" ? " · demo" : ""}</span>
+                          <span className="block break-words leading-tight">{p.selectorLabel ?? pieceTitle(p)}{p.source === "sample" ? " · demo" : ""}</span>
                           <span className="block font-plexmono text-[9px] uppercase tracking-[0.1em] opacity-70">{money(p.price, p.currency)}</span>
                         </button>
                       ))}
@@ -767,7 +799,7 @@ export default function Market() {
                     {piece.photo ? (
                       <img src={piece.photo} alt={piece.name} className="aspect-square w-full border border-journal-rule object-cover" />
                     ) : (
-                      <Specimen id={piece.source === "snapshot" ? "hoodie" : piece.id} className="w-full" />
+                      <Specimen id={piece.specimen ?? piece.id} className="w-full" />
                     )}
                   </div>
                   <div className="relative min-w-0 flex-1">
@@ -790,7 +822,7 @@ export default function Market() {
                         className="mt-1 w-full border border-journal-rule bg-journal-card px-2 py-1.5 text-right font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-ink"
                       >
                         {pieces.map((p, i) => (
-                          <option key={pieceKey(p)} value={i}>{p.source === "snapshot" ? `Nike ${p.name}` : pieceTitle(p)}{p.source === "sample" ? " · demo" : ""} · {money(p.price, p.currency)}</option>
+                          <option key={pieceKey(p)} value={i}>{p.selectorLabel ?? pieceTitle(p)}{p.source === "sample" ? " · demo" : ""} · {money(p.price, p.currency)}</option>
                         ))}
                       </select>
                     ) : (
@@ -801,6 +833,23 @@ export default function Market() {
                   </div>
                 </div>
 
+                {piece === featuredDungarees && (
+                  <div className="mt-3 border border-dashed border-journal-rule bg-journal-card/60 px-3 py-2">
+                    <p className="font-plexmono text-[10px] uppercase tracking-[0.1em] leading-relaxed text-journal-ink-soft">
+                      Lucy & Yak listed {money(piece.price, piece.currency)} + {money(piece.shipping, piece.currency)} UK standard
+                      {" "}<a href={piece.deliveryUrl} target="_blank" rel="noreferrer" className="underline decoration-journal-stamp underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp">delivery</a>
+                      {" "}for this <a href={piece.url} target="_blank" rel="noreferrer" className="underline decoration-journal-stamp underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp">order</a>.
+                      {" "}Independent example, not a live quote.
+                    </p>
+                    <p className="mt-1 font-plexmono text-[10px] uppercase tracking-[0.1em] leading-relaxed text-journal-ink-soft">
+                      <a href={piece.returnUrl} target="_blank" rel="noreferrer" className="underline decoration-journal-stamp underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp">Re:Yak</a>
+                      {" "}offers a £25 voucher for eligible UK returns, not cash. £60 minimum spend · valid 12 months · wash first, keep neck/back label intact. Not deducted.
+                    </p>
+                    <div className="mt-2">
+                      <JournalButton variant="secondary" to={featuredPaths.field}>Open field brief</JournalButton>
+                    </div>
+                  </div>
+                )}
                 <div className="mt-3 border border-journal-rule bg-journal-paper">
                   <ModeSwitch mode={mode} setMode={(m) => { setMode(m); invalidate(); }} />
                   <div className="px-4 py-3">
@@ -811,6 +860,11 @@ export default function Market() {
                     {!evidenceOnly && mode === "buy" && scenario.stage === 1 && scenario.shipping != null && (
                       <p className="mt-1 font-plexmono text-[11px] tracking-[0.04em] text-journal-ink-soft">
                         Item {money(scenario.price, piece.currency)} + {money(scenario.shipping, piece.currency)} delivery
+                      </p>
+                    )}
+                    {!evidenceOnly && featuredBuyMode && hasOverrides && (
+                      <p className="mt-1 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-ink-soft">
+                        Your price scenario: item {money(scenario.price, piece.currency)} · delivery {scenario.shipping == null ? "unknown" : money(scenario.shipping, piece.currency)} · {scenario.wears} wears
                       </p>
                     )}
                     {showCompare && gap > 0 && (

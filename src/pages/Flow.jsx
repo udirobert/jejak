@@ -9,6 +9,8 @@ import Journey from "./Journey";
 import MoneySplit from "./MoneySplit";
 import DetailDrawer from "@/components/DetailDrawer";
 import HowWeEstimateDrawer from "@/components/HowWeEstimateDrawer";
+import FeaturedTrace from "@/components/journal/FeaturedTrace";
+import { featuredDungarees } from "@/data/featuredDungarees";
 
 // Orchestrates the main demo flow based on the shared screen state.
 export default function Flow() {
@@ -52,16 +54,20 @@ export default function Flow() {
       split: MoneySplit,
     }[screen] || Home;
 
-  // Tell the layout to hide the tab bar during the immersive trace flow.
+  // Tell the layout to hide the tab bar during the immersive trace flow; the
+  // curated specimen is a standalone page, never an immersive trace screen.
+  const featuredTrace = searchParams.get("sample") === featuredDungarees.slug;
   useEffect(() => {
-    setImmersive(screen !== "home");
+    setImmersive(!featuredTrace && screen !== "home");
     return () => setImmersive(false);
-  }, [screen, setImmersive]);
+  }, [featuredTrace, screen, setImmersive]);
 
   // Scroll to top whenever switching screens in the flow
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [screen]);
+  }, [screen, featuredTrace]);
+
+  if (featuredTrace) return <FeaturedTrace />;
 
   return (
     <>

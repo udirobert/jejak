@@ -26,5 +26,11 @@ export const marketSnapshot = Object.entries(offers).map(([size, listings]) => {
     name, id: `BV2654-010-${size}`, brand: "Nike", quantity: 1, currency: "GBP",
     source: "snapshot", price: ticket.price, shipping: ticket.shipping, rows,
     ticketId: ticket.id,
+    // Snapshot pieces carry a style code, not a receipt name: the h1 stays
+    // clean and the colour/style/size go on a quiet line beneath it.
+    title: "Nike Club Fleece",
+    detail: `Black · BV2654-010 · Size ${size}`,
+    specimen: "hoodie",
+    selectorLabel: `Nike ${name}`,
   };
 });

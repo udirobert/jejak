@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useApp } from "@/lib/AppContext";
 import { base44 } from "@/api/base44Client";
 import { getProduct, DEMO_CHIPS } from "@/data";
+import { featuredDungarees, featuredPaths } from "@/data/featuredDungarees";
 import ScreenShell from "@/components/ScreenShell";
 import ProductPicker from "@/components/ProductPicker";
 import JournalButton from "@/components/journal/JournalButton";
@@ -207,6 +208,13 @@ export default function Home() {
     );
   };
 
+  const featuredLink = (
+    <JournalButton to={featuredPaths.trace} variant="secondary" className="mt-3">
+      <Specimen id={featuredDungarees.specimen} className="w-10 shrink-0" />
+      Lucy &amp; Yak dungarees · UK example
+    </JournalButton>
+  );
+
   return (
     <ScreenShell section="Trace · new entry">
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => handleFiles(e.target.files)} />
@@ -292,6 +300,7 @@ export default function Home() {
           <p className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-ink-soft">
             Or start with a specimen
           </p>
+          {featuredLink}
           <div className="-mx-5 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 scrollbar-hide">
             {DEMO_CHIPS.map((c, i) => specimenCard(c, i, true))}
           </div>
@@ -389,6 +398,7 @@ export default function Home() {
           <motion.p {...reveal(0.3)} className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-ink-soft">
             Or start with a specimen
           </motion.p>
+          {featuredLink}
           <div className="mt-5 grid grid-cols-2 gap-4">
             {DEMO_CHIPS.map((c, i) => specimenCard(c, i))}
           </div>

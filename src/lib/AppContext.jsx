@@ -60,6 +60,7 @@ export function AppProvider({ children }) {
   const [distanceTotal, setDistanceTotal] = useState(initialStreak.distanceTotal);
   const [origins, setOrigins] = useState(initialStreak.origins);
   const [customPrice, setCustomPrice] = useState(null); // optional user-adjusted shelf price
+  const [featuredBuy, setFeaturedBuy] = useState({}); // curated example's Buy edits — in-memory only, survives navigation not reload
   const [makerTip, setMakerTip] = useState(0); // optional direct maker boost on current receipt
   const [guessedLabourPct, setGuessedLabourPct] = useState(null); // pre-reveal user guess
   const [tourStep, setTourStep] = useState(null); // null | 0..3 interactive guided tour
@@ -234,6 +235,8 @@ export function AppProvider({ children }) {
     origins,
     customPrice,
     setCustomPrice,
+    featuredBuy,
+    setFeaturedBuy,
     makerTip,
     setMakerTip,
     guessedLabourPct,

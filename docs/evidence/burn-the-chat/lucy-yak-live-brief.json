@@ -1,0 +1,68 @@
+{
+  "ok": true,
+  "program": "root = FieldBrief(hero, route, money, challenge, evidence, handoff, \"evidence\")\nhero = ScanHero(\"Lucy & Yak Original Dungarees\", \"Black cotton · UK 12 Regular\", \"£59\", \"low confidence\", \"What can this scan support about the dungarees’ route and price?\", \"A low-confidence field estimate, not a verified account of this garment.\")\nroute = RouteStrip(\"Route notes\", stages, \"Only assembly in India is inferred; the route is incomplete, and this scan cannot verify the specific garment’s journey.\")\nmoney = MoneyReceipt(\"Illustrative price split\", lines, \"Labour: 2% (illustrative estimate)\", \"These percentages are a low-confidence illustrative split, not brand accounts or verified costs for this item.\")\nchallenge = GuessChallenge(\"What share of the price do you think goes to labour?\", 10, 2, \"Lock my guess\", \"The illustrative estimate is 2%; this is not payroll or an individual wage, and the supplier list does not verify this pair.\", @LockGuess())\nevidence = EvidenceLedger(\"Evidence ledger\", notes, \"The scan supports a low-confidence illustration only; it cannot establish this garment’s actual costs, factory conditions or worker pay.\")\nhandoff = HandoffCard(\"Continue the comparison\", \"Explore the comparison surface; this estimate remains illustrative and does not verify the supplier pair.\", \"Open Jejak comparison\", @OpenUrl(\"/atlas\"), \"Open route atlas\", @OpenUrl(\"/atlas\"))\nstages = [{ \"kind\": \"assembly\", \"label\": \"Possible assembly\", \"country\": \"India\", \"code\": \"IN\", \"basis\": \"inferred\", \"confidence\": \"low\" }, { \"kind\": \"retail\", \"label\": \"Sold in\", \"country\": \"United Kingdom\", \"code\": \"GB\", \"basis\": \"confirmed\", \"confidence\": \"high\" }]\nlines = [{ \"key\": \"materials\", \"label\": \"Materials\", \"pct\": 15, \"note\": \"Illustrative split; low confidence.\", \"confidence\": \"low\" }, { \"key\": \"labour\", \"label\": \"Labour\", \"pct\": 2, \"note\": \"Illustrative only; not an individual wage.\", \"confidence\": \"low\" }, { \"key\": \"freight\", \"label\": \"Freight\", \"pct\": 9.5, \"note\": \"Illustrative split; low confidence.\", \"confidence\": \"low\" }, { \"key\": \"brand\", \"label\": \"Brand\", \"pct\": 29, \"note\": \"Illustrative split; low confidence.\", \"confidence\": \"low\" }, { \"key\": \"retail\", \"label\": \"Retail\", \"pct\": 44.5, \"note\": \"Illustrative split; low confidence.\", \"confidence\": \"low\" }]\nnotes = [{ \"tone\": \"fact\", \"label\": \"Scan details\", \"detail\": \"Lucy & Yak Original Dungarees; black cotton · UK 12 Regular; price £59.\" }, { \"tone\": \"estimate\", \"label\": \"Route and split\", \"detail\": \"Assembly in India is inferred; the cost shares are an illustrative apparel split with low confidence.\" }, { \"tone\": \"limit\", \"label\": \"What remains unknown\", \"detail\": \"The supplier list does not verify this pair; the split is not brand accounts, payroll, an individual wage or evidence of factory conditions.\" }]",
+  "facts": {
+    "productName": "Lucy & Yak Original Dungarees",
+    "category": "Black cotton · UK 12 Regular",
+    "priceLabel": "£59",
+    "confidenceLabel": "low confidence",
+    "poolUrl": "/atlas",
+    "routeStages": [
+      {
+        "kind": "assembly",
+        "label": "Possible assembly",
+        "country": "India",
+        "code": "IN",
+        "basis": "inferred",
+        "confidence": "low"
+      },
+      {
+        "kind": "retail",
+        "label": "Sold in",
+        "country": "United Kingdom",
+        "code": "GB",
+        "basis": "confirmed",
+        "confidence": "high"
+      }
+    ],
+    "costLines": [
+      {
+        "key": "materials",
+        "label": "Materials",
+        "pct": 15,
+        "confidence": "low"
+      },
+      {
+        "key": "labour",
+        "label": "Labour",
+        "pct": 2,
+        "confidence": "low"
+      },
+      {
+        "key": "freight",
+        "label": "Freight",
+        "pct": 9.5,
+        "confidence": "low"
+      },
+      {
+        "key": "brand",
+        "label": "Brand",
+        "pct": 29,
+        "confidence": "low"
+      },
+      {
+        "key": "retail",
+        "label": "Retail",
+        "pct": 44.5,
+        "confidence": "low"
+      }
+    ],
+    "labourActualPct": 2,
+    "labourContext": "Illustrative apparel split only, not brand accounts, payroll or an individual wage. The supplier list does not verify this pair."
+  },
+  "generation": {
+    "status": "live",
+    "attempts": 1,
+    "factsSource": "scan_context"
+  }
+}
