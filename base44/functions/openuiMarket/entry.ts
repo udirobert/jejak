@@ -43,6 +43,9 @@ export default async function (req: Request) {
     });
     const program = validateSheet(String(text).trim(), context);
     if (!program) {
+      // Log the rejected output (no user data — the prompt is context flags only)
+      // so composition failures are diagnosable in production logs.
+      console.error("openuiMarket rejected model output:", String(text).slice(0, 500));
       return Response.json({ error: "Composition failed validation" }, { status: 422 });
     }
     return Response.json({ ok: true, program });

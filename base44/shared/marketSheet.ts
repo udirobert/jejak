@@ -48,7 +48,7 @@ export function localSheet(c: Context): string {
 }
 
 export function marketPrompt(c: Context): string {
-  return `Write one OpenUI Lang statement for a fashion ${c.mode} decision. Output root = MarketSheet([component, component]) with the selected calls inline, no prose or markdown. Pick and order only the useful calls from: ${modulesFor(c).join(", ")}. Each at most once. Lead with TrueCost for buying, the margin ticket when reselling or stocking, otherwise a basket or missing evidence. Include the stock run for stock. Include at least one rail if available. Include the basket when available. Include sale history for a resale decision if available. Put the most relevant evidence near the top. All values resolve in the host; never add arguments or numbers.`;
+  return `Write one OpenUI Lang statement for a fashion ${c.mode} decision. Output one statement starting exactly with root = MarketSheet([ and ending with ]), the selected calls inline, no prose or markdown. Never omit the root = assignment. Pick and order only the useful calls from: ${modulesFor(c).join(", ")}. Each at most once. Lead with TrueCost for buying, the margin ticket when reselling or stocking, otherwise a basket or missing evidence. Include the stock run for stock. Include at least one rail if available. Include the basket when available. Include sale history for a resale decision if available. Put the most relevant evidence near the top. All values resolve in the host; never add arguments or numbers.`;
 }
 
 // Strip whitespace that sits outside double-quoted string literals.
@@ -66,7 +66,9 @@ function collapse(source: string): string {
 // ordering rules for this context. Returns the canonical sheet or null.
 export function validateSheet(program: string, c: Context): string | null {
   const compact = collapse(String(program ?? ""));
-  const match = /^root=MarketSheet\(\[(.*)\]\)$/.exec(compact);
+  // Models often drop the `root =` assignment; a bare root expression is
+  // canonicalized, never repaired in any other way.
+  const match = /^(?:root=)?MarketSheet\(\[(.*)\]\)$/.exec(compact);
   if (!match) return null;
   const body = match[1];
   const parts = body.length ? body.split(",") : [];

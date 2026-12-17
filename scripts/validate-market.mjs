@@ -53,6 +53,11 @@ try {
     "resell-shaped sheet accepted in buy mode");
   expect(validateSheet(sheet(['PriceRail("sold")', 'MarginTicket("resell")', 'SaleTrail("history")']), { mode: "resell", asks: false, sold: true, basket: false }) === null,
     "resell sheet not led by ticket accepted");
+  // A bare root expression without the assignment canonicalizes to the same sheet.
+  const bareCtx = { mode: "buy", asks: true, sold: false, basket: false };
+  expect(validateSheet('MarketSheet([TrueCost("wear"), PriceRail("ask")])', bareCtx) === localSheet(bareCtx),
+    "bare root expression not canonicalized");
+  expect(validateSheet('Other([TrueCost("wear")])', bareCtx) === null, "bare wrong root accepted");
   expect(validateSheet(sheet(['PriceRail("ask")']), { mode: "buy", asks: true, sold: false, basket: false }) === null,
     "buy without TrueCost");
   expect(validateSheet(sheet(['TrueCost("wear",42)']), { mode: "buy", asks: false, sold: false, basket: false }) === null,
