@@ -37,10 +37,9 @@ history — driven by the shared contract in `base44/shared/marketSheet.ts`.
   comes from `src/lib/priceDesk.js`.
 - `Compose with OpenUI` (signed-in only) asks `openuiMarket` to re-order the
   sheet; the answer is revalidated locally before it renders. The default
-  sheet is deterministic local composition — not model output. On 17 Dec one
-  authenticated CLI SDK invocation in Buy mode with all evidence rails off
-  returned `MarketSheet([TrueCost("wear"), EvidenceGap("listings")])`; this
-  verified the production function but was not a signed-in browser recording.
+  sheet is deterministic local composition — not model output. Production
+  verification status lives in [`progress.md`](./progress.md) and the featured
+  submission proof lives in [`burn-the-chat.md`](./burn-the-chat.md).
 
 ## Curated retail example
 

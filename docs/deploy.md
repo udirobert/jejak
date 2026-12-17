@@ -1,6 +1,6 @@
 # Deploy and verify
 
-> **Read this before the demo.** Everything in the repo is live-code; nothing is deployed until you run the commands below.
+> **Read this before deploying or verifying.** The app is live; use this runbook to avoid replacing it with a mis-built bundle and to check what production actually serves.
 
 **Live app:** https://jejak.base44.app
 **Base44 app id:** `6ace77fd3de4615d81326900`
@@ -36,7 +36,22 @@ npx base44 deploy -y  # entities + functions + site
 > (This exact incident happened on 16 Dec 2026 and was fixed by rebuilding
 > with `base44 build` and redeploying the site.)
 
-### This round — Price Desk (16 Dec 2026)
+### Featured Lucy & Yak site deploy (17 Dec 2026)
+
+The featured flow was frontend-only: no entity or backend-function changes were
+part of that release. It was built in a Daytona sandbox with the Base44 app id
+injected, browser-checked there, and deployed with the site-only command:
+
+```bash
+npx base44 --app-id 6ace77fd3de4615d81326900 build
+npx base44 --app-id 6ace77fd3de4615d81326900 site deploy --no-build -y
+```
+
+Use full `npx base44 deploy -y` only when functions or entities actually change.
+After any site deploy, verify the production HTML references the expected bundle
+and that public settings resolve under the real app id rather than `undefined`.
+
+### Price Desk deploy notes (16 Dec 2026)
 
 | Change | What to check after deploying |
 |---|---|

@@ -11,7 +11,7 @@
 
 ## 1 · What the product is now
 
-A social-shopping evidence game that **shows its work**. The front door is scan → guess → reveal → compare → challenge: scan something before buying it, or a piece from your wardrobe; guess what the label does not tell you; reveal the evidence-backed route and cost split; compare with the crowd; challenge a friend. The differentiator was never the map or the receipt alone — it is that the app tells you how sure it is, why, and what would change its mind.
+A product-evidence instrument that **shows its work**. The current proof surface is scan/open object → generated field brief → interactive price desk: establish what the evidence can support, then test the purchase decision under editable assumptions. The social comparison game remains part of the product — guess, reveal, compare and challenge — but the differentiator is broader than the map or receipt alone: the app tells you how sure it is, why, and what would change its mind.
 
 Five behaviours, in the order they matter:
 
@@ -105,7 +105,7 @@ Plus two discoverability fixes: the count of guessers shows **before** you guess
 
 The one-line version:
 
-> *"Jejak turns product photos into a social shopping game that reveals what labels don't tell you: scan something, guess what it hides, reveal the evidence, compare with the crowd, and challenge a friend."*
+> *"Jejak turns product evidence into interactive decision interfaces: open something, see what the evidence supports, test what it costs to own, and change the assumptions until the decision is yours."*
 
 ---
 
@@ -124,6 +124,7 @@ The one-line version:
 | Wager field maths | `base44/shared/guess.ts` |
 | OpenUI component library + validator | `src/openui/` |
 | Price Desk spec | [`price-desk.md`](./price-desk.md) |
+| Burn the Chat submission + featured demo spec | [`burn-the-chat.md`](./burn-the-chat.md) |
 | Price Desk maths + intake | `src/lib/priceDesk.js` |
 | eBay evidence snapshot | `src/lib/marketSnapshot.js` |
 | OpenUI generation function | `base44/functions/openuiFieldBrief/entry.ts` |

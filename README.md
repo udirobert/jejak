@@ -9,7 +9,7 @@ The field-journal evidence system is still the substance underneath: a hand-draw
 
 Built with **Base44**. The frontend, data, auth, AI, automations and hosting all run on Base44; the optional Stellar proof layer is documented below and pitched in `docs/hackmeridian.md`.
 
-**Live app:** https://jejak.base44.app · **Project status:** [`docs/progress.md`](./docs/progress.md)
+**Live app:** https://jejak.base44.app · **Featured OpenUI demo:** [How many wears make it worth it?](https://jejak.base44.app/trace?sample=lucy-yak-original) · **Project status:** [`docs/progress.md`](./docs/progress.md)
 
 ## Why
 
