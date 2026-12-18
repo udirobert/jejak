@@ -1,25 +1,34 @@
 # The social layer
 
-> **The brief:** people love the social parts of this app. Do they exist?
->
-> **The honest answer, before this pass:** mostly not. Jejak had a *broadcast* model — you published an anonymised trace to a shared map — and no *interaction* model. There was no way to see other people, no way to compare yourself to anyone, no way for money to move between people. The wager existed as a backend with a broken win-detection check and no visible field of opponents.
->
-> This document is the spec for the social layer as it now stands, and — just as importantly — where it deliberately stops.
+## The second opinion
 
----
+**Product direction, 17 Dec 2026 · not a release note.** “Your second opinion before you buy” is the promise to test; “How many wears make it worth it?” is still the working proof. Early feedback says an emphasis on labour or sustainability can leave some shoppers feeling judged. That is a reason to test a different opening, not a survey result or proof that everybody prefers a popularity feed.
 
-## 0a · Consumer positioning update — 13 Dec 2026
+[Research and featured review audit](./shopping-evidence.md) · [Five-card moderator sheet](./second-opinion-study.md)
 
-The consumer-facing framing is now **social shopping**: the scan → guess → evidence reveal → compare → challenge loop is the front door. In fashion language, it is *the fit check with receipts*.
+Keep one object in view. Let the shopper ask another question without losing their price scenario. The aim is a decision they can explain, including waiting or buying nothing. No requirement to demonstrate the right values, guess a wage or join a network.
 
-That changes the order of the story, not the constitution:
+| Lens | Question | Evidence boundary |
+|---|---|---|
+| Value | Is this a good deal for me? | Delivered total, budget and reversible cost per wear. No moral score. |
+| Ownership | Will I reach for it? | Expected occasions, fit, returns and wear scenarios; not observed behaviour or durability. |
+| Social | What did people like or regret? | Attributed, product-matched experiences, with disagreements and selection limits. A review is not proof of regular wear. |
+| Popularity | Is it everywhere or a rarer find? | Named source, population, time window and comparison basis. Attention is neither ownership nor approval. Don't assume more is better. |
+| Style | What goes with it? | Consented examples or clearly labelled outfit ideas. No inferred identities, private wardrobes or ranking people. |
+| Market | What are people paying? | Separate asking prices, completed sales, fees, condition and time to sell. A sale doesn't establish future resale value. |
+| Origins | Who and what went into it? | Label, brand disclosure, craft and country context, each with scope. An import share is not a factory, a wage, a share of GDP or the effect of this purchase. |
 
-- **Lead with utility and play.** Scan something before buying it, or a piece from your wardrobe; guess what the label does not tell you; compare with the crowd.
-- **The product is the object.** This is not outfit rating, a fit feed, follower graph, comments layer or taste contest. No ranking people.
-- **Impact is the multiplier.** Maker share, provenance and brand accountability create the meaning of the reveal, but they are not the reason the front door exists.
-- **Proof is infrastructure.** Commit/reveal, sponsored pots and public proof records remain part of the trust machinery. They should not lead the consumer copy unless the user opens the proof surface.
+### How the album could work
 
-The implementation still uses the wager machinery below. The UI should increasingly describe it as a scan-and-guess game or crowd comparison, not as crypto mechanics.
+The development album currently filters twelve illustrated categories by UK trading partner. A category stamp is not a purchasable variant. In the proposed experience, keep the stamp as the anchor: value flips a price ticket; social opens attributed fit notes; style places related pieces together; origins applies postmarks. Show evidence and limitations together. If there is no matching evidence, explain the gap and offer an adjacent action rather than a placeholder score, simulated activity or fictional wearer. Don't turn seven possible questions into seven mandatory tabs.
+
+**Working prototype:** On the featured Trace page only, five lenses now share one garment. Style moves the selected outfit stamps to the front without clearing a country filter. The [group review finding](./shopping-evidence.md) is a dated observation, not a customer feed. The labour challenge stays in the separate field brief; no lens requires it. The [shopper pilot](./second-opinion-study.md) still needs fresh participants and neutral shuffled cards, not a Value-first demo.
+
+### Social decisions, not a follower graph
+
+Test asking a trusted person “Which would you pick: A, B or neither?” or “Buy, wait or pass?” before building a feed. An optional share would preview exactly what leaves the session, omit budgets, sizes, personal notes and identity by default, and work without requiring an existing wardrobe. No automatic sends. Responses would be voluntary and aggregated; don't identify voters or reveal solitary responses. No public ranking of people. Nothing here authorises collection or changes the existing guess protocol.
+
+Current public category pools measure guesses; Atlas corroboration measures agreement. Neither identifies owners, exact-item sentiment, reach, popularity or sales. Treat the existing scan → guess → reveal loop as one interaction, not a mandatory gateway or a proven retention engine. The following sections document that earlier game and its safeguards.
 
 ---
 
@@ -45,7 +54,7 @@ The wager is the only place in the app where money moves and a hash commits, so 
 
 **1 · The pool is keyed by category, not by product.** A pool is an HS code (`6110` — jumpers, sweatshirts & hoodies), not a product instance. This is the difference between a shared field and a private note: two people who photograph *the same jacket* get different AI-traced product ids, so keying by product would put them in different rooms. Keying by category puts them in the same one.
 
-It also means everyone in a pool is compared against the **same truth** — the category's estimate (`CATEGORY_LABOUR_MID` in `base44/shared/guess.ts`) — rather than whichever person's trace happened to resolve the pool. The table is copied out of `src/data` so the deployed function doesn't have to pull the whole catalogue in; `guess.test.ts` asserts the copy still matches, so it can't drift.
+It also means everyone in a pool is compared against the **same reference** — the category's estimate (`CATEGORY_LABOUR_MID` in `base44/shared/guess.ts`) — rather than whichever person's trace happened to resolve the pool. The table is copied out of `src/data` so the deployed function doesn't have to pull the whole catalogue in; `guess.test.ts` asserts the copy still matches, so it can't drift.
 
 **2 · A pool of one doesn't settle.** The pot opens when a second person guesses. Otherwise the first person through the door wins a contested-looking pot on their own, and the wager is really just a note to yourself. So a solo reveal says *"You're the only one in the pool. The pot opens when somebody else guesses"* — and offers a share button right there. Their guess stays committed, so the next reveal settles against everyone who's in it.
 
@@ -100,7 +109,7 @@ It reads left to right as: *here is what people believed, here is what the trade
 
 ### Why not a leaderboard
 
-A leaderboard ranks people. This shows **positions in a distribution**. The interesting fact isn't "Ana was first" — it's "9 of 14 people guessed higher than you, and the trade data said 2%". Those are different claims, and only one of them is worth making.
+A leaderboard ranks people. This shows **positions in a distribution**. The interesting fact isn't "Ana was first" — it's "9 of 14 people guessed higher than you, and the illustrative category estimate was 2%". Those are different claims, and only one of them is worth making.
 
 It also avoids the thing that kills social features in a product like this: nothing here needs moderation, nothing here can be gamed by spamming, and nothing here requires a user to have a public profile.
 
@@ -148,7 +157,7 @@ Sample entries are excluded: seeded data is not a person.
 | Not built | Why |
 |---|---|
 | **User profiles, followers, comments, mentions** | A social graph needs moderation, moderation needs a team, and a traceability app has no reason to become a network. The Atlas and the wager are the whole social surface. |
-| **Kudos tips to another person** | This is the one worth doing next, and it's genuinely hard: the pot is claimable by a *cause wallet*, never by a Jejak user. Making a user claimable means the passport has to be a claimant on a claimable balance, which the fee relayer can't do yet (it journals on the sponsor account). The Stellar primitives are right; the plumbing isn't. |
+| **Kudos tips to another person** | Deferred, and it's genuinely hard: the pot is claimable by a *cause wallet*, never by a Jejak user. Making a user claimable means the passport has to be a claimant on a claimable balance, which the fee relayer can't do yet (it journals on the sponsor account). The Stellar primitives are right; the plumbing isn't. |
 | **A visible balance or stake ledger** | There is no user balance screen. The claimable balance is the receipt. |
 | **Free-text comments on a trace** | Everything the app knows is derived from the trace, so anything a person writes about someone else's trace needs moderation and attribution. Corroboration gets the value without the cost. |
 
@@ -179,18 +188,14 @@ The claim is the thing to test first. [`deploy.md`](./deploy.md) has the script 
 
 ---
 
-## 7 · The game is the flywheel
+## 7 · The original game hypothesis (November 2026)
 
-> Written down Nov 2026, so the next person (including us, in three months) doesn't quietly undo it: **the wager is not a feature — for a product like this, it is the retention layer.**
-
-### Why a utility app needed an engine
-
-Traceability is a one-visit behaviour. You scan a hoodie, read the receipt, and you're done — a journal does not bring you back in March. Everything with a return mechanic lives in the wager: commit (tension) → reveal (payoff) → the field (social proof) → the next category (loop). It is the only organic reason to reopen this app, which is why the game-shaped parts get leaned into, not parked after the demo.
+The original bet was that returning to see a field of guesses could drive repeat visits. That remains unverified. Rechecking a price, consulting a friend and comparing alternatives are competing hypotheses.
 
 ### The two halves feed each other
 
 - **The utility feeds the game.** Guessing about abstract percentages is trivia. Guessing *after* you've seen the route map and the torn receipt is an informed bet — insight you can't look up. The trace is the wager's tutorial.
-- **The game feeds the utility.** The reveal is the moment somebody learns the sewers got less than 1% — the exact moment the product was built to create. A guesser arriving through a pool is a person at maximum openness to scanning their own label.
+- **The game can feed the utility.** A reveal can invite someone to inspect the assumptions or scan a label. A category estimate never establishes what an individual was paid.
 
 ### The loop as it stands
 
@@ -220,7 +225,7 @@ The two original leaks are closed: the reveal bridges into scanning your own ite
 
 **This layer is a social shopping game about evidence in the world, not a game about each other.** Which means, forever and in every new idea that follows:
 
-- No leaderboards, no outfit ratings, no ranking people. The field already shows a distribution instead — *"9 of 14 guessed higher than you, the trade data said 2%"* — and that is the only comparison worth making.
+- No leaderboards, no outfit ratings, no ranking people. The field already shows a distribution instead — *"9 of 14 guessed higher than you, the illustrative category estimate was 2%"* — and that is the only comparison worth making.
 - No streak rewards, no point-maximising language, nothing that makes an *inaccurate-but-agreeable* guess rational. Corrupted guesses corrupt the field, and the field is the human-priors dataset the whole submission talks about.
 - Nothing here changes the voice. The app that says *"I'm fairly sure about Bangladesh — that's the category's usual supplier, not your item"* must not start talking in game-rules language.
 - Pot stays sponsored, beliefs stay unattributed, a count of one is never shown as a count.

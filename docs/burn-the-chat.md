@@ -2,13 +2,17 @@
 
 > Canonical submission document for the OpenUI buildathon. Operational status stays in [`progress.md`](./progress.md); Price Desk behaviour stays in [`price-desk.md`](./price-desk.md). This file owns the featured demo spec, evidence gates, production proof, video plan and entry copy.
 >
-> **Status:** implementation deployed and pushed; final production video captured and captioned. Public hosting, public post and entry form remain pending.
+> **18 Dec 2026 — submitted, verifying.** [Application entry](https://www.burnthechat.com/leaderboard/?project=209c8c85-4805-4383-9877-c43b93205ec8) · [unlisted YouTube demo](https://youtu.be/aZW_hA6wMPY) · [public X post](https://x.com/thisyearnofear/status/2133721582459629874). The leaderboard accepts votes while the organisers check the post. Prize eligibility is not yet confirmed. [Entries and edits close](https://www.burnthechat.com/) **20 Dec at 11:59 pm Pacific (21 Dec 07:59 UTC)**.
+>
+> **Film choice:** use the 52-second production capture for judges. The later stamp previews show unpublished work, not proof of live generation. Keep Jaya's 30-second and 64-second prototype cuts for separate shopper testing. Their 24-wear comparison is against green cord, not the £25 scenario below.
 
 ## Featured proposition
 
 **The price tag is only half the story.** Open a product. See where it came from, where your money goes, and what it could cost you to own.
 
 A UK shopper compares a garment with their own alternative. The test is whether changing one assumption can reverse the answer — not whether the more expensive garment wins. Jejak makes no claim that resale proves manufacturing quality, labour conditions or environmental benefit.
+
+**Next concept, not production footage:** Lead with which option wins at realistic wear, then show the four-wear reversal. Let a shopper choose the labour example rather than making it the cost of entry. Do not demo invented crowd or sales signals. [Product direction](./social.md#the-second-opinion).
 
 ## Featured flow
 
@@ -20,7 +24,7 @@ Live public entry: https://jejak.base44.app/trace?sample=lucy-yak-original
 | `/field?piece=lucy-yak-original` | OpenUI field brief | Starts as a labelled curated brief; explicit **Generate live brief** must use the curated scan context and exact shared facts or fail closed. |
 | `/market?piece=lucy-yak-original` | Interactive Price Desk | £59.00 item plus £4.95 UK delivery, editable ownership assumptions, break-even comparison and zero resale by default. |
 
-The correct handoff into the desk is the sidebar **Check cost per wear**. In the captured live generation, both generated handoff buttons targeted `/atlas`; only the curated program directly links the desk from its handoff card. Treat that as a known UX issue, not as evidence of failure in the desk itself.
+In the recorded production build, the correct handoff into the desk is the sidebar **Check cost per wear**. In the captured live generation, both generated handoff buttons targeted `/atlas`; only the curated program directly links the desk from its handoff card. Treat that as a known UX issue, not as evidence of failure in the desk itself. In the working tree, the shared field-generation code now gates a SKU-specific Price Desk primary (`/market?piece=lucy-yak-original`) on the exact featured facts, and the featured `FieldBrief` fires the generated `handoff.primary` after lock/skip — the sidebar route is retained. This requires the shared code and site to be deployed together; it has not been re-verified against production.
 
 The verified hoodie flow remains a fallback demonstration of generic scan-context continuity. Never present hoodie evidence as Lucy & Yak evidence.
 
@@ -76,7 +80,9 @@ On 17 Dec, Monid's EveryInfra `/ebay/sold` endpoint listed $0.001389 per result 
 
 ## Demo material
 
-Final production master: [`docs/evidence/burn-the-chat/jejak-wears-production.mp4`](./evidence/burn-the-chat/jejak-wears-production.mp4) — a silent, captioned 51.96-second production walkthrough of the featured Lucy & Yak flow. It shows the labelled specimen, one explicit live-generation click, the validated generated brief, the interactive guess action, the Price Desk evidence gap, and the 52→103-wear reversal. It is ready to upload to YouTube or Loom; public hosting is still pending.
+Submitted demo video, 18 Dec (second edit): the 36-second Jaya decision film — [watch on YouTube](https://youtu.be/aZW_hA6wMPY) (unlisted). Jaya asks whether £59 dungarees beat a £25 pair, opens the saved OpenUI wear comparison, imagines wearing them, and the verdict flips live when the £25 pair goes from 20 to 40 wears. Narration: Hana (Malaysian English, ElevenLabs, single 917-credit generation). **Honesty scope:** the film's product frames are labelled PROTOTYPE PREVIEW / SAVED OPENUI EXAMPLE — they show the working local `/field?piece=lucy-yak-original&question=wear` build replaying the validated 17 Dec OpenUI program, not production footage and not a fresh live generation. The entry's live-app link still demonstrates the deployed flow.
+
+Original submission video (replaced): [`docs/evidence/burn-the-chat/jejak-wears-production.mp4`](./evidence/burn-the-chat/jejak-wears-production.mp4) — a silent, captioned 51.96-second production walkthrough of the featured Lucy & Yak flow, still valid production evidence. It shows the labelled specimen, one explicit live-generation click, the validated generated brief, the interactive guess action, the Price Desk evidence gap, and the 52→103-wear reversal. [Original YouTube upload](https://youtu.be/XioECSTroWQ) remains unlisted on the channel.
 
 Earlier local preview: `docs/evidence/burn-the-chat/jejak-wears-preview.mp4` — retained as development evidence only. Do not submit it as the production demonstration.
 
@@ -110,7 +116,7 @@ Caption the actual audited production path. Do not pass mocks or local fixtures 
 | Live app | https://jejak.base44.app/trace?sample=lucy-yak-original |
 | Continuity flow | Specimen → `/field?piece=lucy-yak-original` → sidebar **Check cost per wear** → `/market?piece=lucy-yak-original` |
 | Repo | https://github.com/udirobert/jejak |
-| Demo video | **Production master ready; public YouTube/Loom URL pending.** Local master: `docs/evidence/burn-the-chat/jejak-wears-production.mp4`; hoodie fallback: `docs/evidence/burn-the-chat/jejak-openui-demo.mp4` |
+| Demo video | https://youtu.be/aZW_hA6wMPY (unlisted, accessible by link; replaced XioECSTroWQ on 18 Dec) |
 
 ### Entry-form copy
 
@@ -121,10 +127,10 @@ Maker name and email/sign-in are intentionally left for the user.
 | Your name | **User to fill** |
 | Email | **User to fill / sign in** |
 | Project title | `Jejak — How many wears make it worth it?` |
-| One line | `Open a product and get a generated evidence interface, then change the ownership assumptions and watch the purchase verdict reverse.` |
+| One line | `Can £59 dungarees cost less per wear than a £25 alternative? Jejak uses OpenUI to turn product evidence into an interactive field brief. Inspect the estimates, then change how often you'd wear each pair to see when the answer flips. Try it: https://jejak.base44.app/trace?sample=lucy-yak-original` |
 | Track | `Application` |
 | Repo or package link | `https://github.com/udirobert/jejak` |
-| Demo video, 2 min | **Upload `docs/evidence/burn-the-chat/jejak-wears-production.mp4` to YouTube or Loom and paste the public URL.** Do not use the hoodie fallback for the Lucy & Yak entry. |
+| Demo video, 2 min | `https://youtu.be/aZW_hA6wMPY` |
 | Leaderboard selection | Checked |
 | Monid selection | Unchecked — no Lucy & Yak Monid capture exists. |
 
@@ -132,25 +138,23 @@ Maker name and email/sign-in are intentionally left for the user.
 
 - [x] Application deployed and publicly reachable.
 - [x] Production live-generation evidence captured.
-- [x] Final production demo video captured and captioned; public YouTube/Loom hosting still pending.
+- [x] Final production demo video captured, captioned and uploaded unlisted to YouTube.
 - [x] Repo implementation present locally.
 - [x] Commit and push the implementation so the repo link contains this work (`ff8ff40`).
-- [ ] Post publicly on X or LinkedIn tagging `@openuidev` / OpenUI.
-- [ ] Save the build on https://www.burnthechat.com/ with name, one-liner, track, repo link, video and live link.
+- [x] Saved the Application entry with the hosted demo and live app URL in the one-liner.
+- [x] Posted on X tagging `@openuidev` with the build link from the Share step and submitted the post URL.
+- [ ] Confirm final verification in [My submissions](https://www.burnthechat.com/submissions/). Last observed: `VERIFYING`.
 
 ## Public post drafts
 
 ### X
 
 ```text
-The price tag is only half the story.
+Can £59 dungarees beat a £25 pair? At 60 wears, yes — if the cheaper pair gets 20 wears. Give it 40 and the answer flips.
 
-Jejak turns a product into the interface for the decision: route evidence, a labour-guess challenge, then a break-even price desk.
+For Burn the Chat, I used @openuidev to turn the evidence into an interface you can question.
 
-Change the wears or resale assumptions and the verdict can reverse.
-
-Live: https://jejak.base44.app/trace?sample=lucy-yak-original
-@openuidev
+[Build link from Share]
 ```
 
 ### LinkedIn
@@ -224,3 +228,27 @@ Verified fallback facts:
 - Handoff: **Open comparison** navigates to `/pool/6110`.
 
 [Official rules](https://www.burnthechat.com/): usefulness, interface fit and polish equally weighted; *Hottest Build* by votes is separate. Changing the repo link needs a new post/review.
+
+## Focused wear comparison (local route)
+
+A focused shopper decision composed by OpenUI — the question buyers actually
+ask, not the general field brief. Local route, no deployed changes.
+
+- **Path:** `/field?piece=lucy-yak-original&question=wear` — also linked as
+  **Compare with OpenUI** from the featured piece's Value lens
+  (`featuredPaths.decision`).
+- **Guests:** *Open saved comparison* replays the recorded `openuiMarket`
+  response `root = MarketSheet([TrueCost("wear"), EvidenceGap("listings")])`
+  (documented above, 17 Dec 2026), labelled `OpenUI · saved example · 17 Dec 2026`.
+- **Signed in:** *Generate my comparison* calls the deployed `openuiMarket`
+  with `{mode:'buy', asks:false, sold:false, basket:false}` only after an
+  explicit click; badge flips to `OpenUI · generated now` solely on a verified
+  response. Guests see *Sign in to generate a new comparison*.
+- **Privacy:** no automatic generation, no hidden auth, nothing uploaded on
+  open — no model call for the recorded comparison or for changing the controls.
+- **Verification:** `src/openui/wearProgram.js` runs the same
+  `validateSheet` + parser inspection as the desk before anything renders;
+  `scripts/validate-market.mjs` covers canonicalisation, tamper rejection and
+  bad-response handling.
+- The standard field brief at `/field?piece=lucy-yak-original` (guess, lock,
+  skip) is unchanged.

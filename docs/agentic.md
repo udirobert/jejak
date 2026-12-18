@@ -21,7 +21,17 @@ Concretely:
 
 When a new behaviour can't be stated in those terms, it doesn't ship.
 
+### Curiosity without guilt
+
+Answer the question the shopper chose. Start with their trade-off, not a moral test. A useful answer can be “I'd check the inside leg before deciding”, not “Everyone loves these”. Separate the stated wish, evidence, calculation and next action. Let the shopper explore a conflicting view or stop.
+
+For origins, name a technique, maker or industry only at the level supported. “The brand lists these suppliers; I can't link this pair to one” is better than either blame or “You supported five families”. Give the year, country, denominator and source for sector context. Employment, exports and GDP are different measures; none establish incremental impact from a purchase. Don't hide substantiated harms or invent reassurance. See [the second opinion](./social.md#the-second-opinion).
+
 ---
+
+**Useful waiting.** [Operational transparency experiments](https://doi.org/10.1287/mnsc.1110.1376) concerned travel and dating; [AI design-agent research](https://doi.org/10.1145/3715070.3749256) suggests some people prefer less detail. Test a short status plus expandable evidence, not a performance of hidden reasoning. Reveal known inputs while waiting; only report completed actions we observed. Never prolong a request for choreography.
+
+**Featured brief in the working tree.** The stamp is an original illustration, not a scan. `TraceWorkbench` presents dated inputs, gaps and elapsed time during the single pending request. The wear planner stays editable. Host copy protects the reveal before `@LockGuess` or skip; the receipt and evidence then use the validated OpenUI nodes. The 0.5–4% range is Jejak's illustrative apparel example, not a measured range for this brand ([Deloitte/Oxfam's Australian context](https://www.oxfam.org.au/pdf/A-Living-Wage-in-Australias-Clothing-Supply-Chain_Deloitte.pdf)).
 
 ## 1 · Shows its work — `TraceSteps`
 
