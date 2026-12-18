@@ -77,3 +77,37 @@ Deno.test("sanitizeFieldBriefProduct rejects incomplete or inconsistent facts", 
   badSplit.split.labour.pct.mid = 20;
   assertEquals(sanitizeFieldBriefProduct(badSplit, "GB"), null);
 });
+
+function featuredProduct() {
+  const p = product() as any;
+  p.id = "ORI-BLA-COT-000-12R";
+  p.name = "Lucy & Yak Original Dungarees";
+  p.category = "Black cotton · UK 12 Regular";
+  delete p.hs;
+  p.markets = { GB: { currency: "GBP", price: 59, retailer: "Lucy & Yak" } };
+  return p;
+}
+
+Deno.test("the curated SKU routes generated facts to its own desk only", () => {
+  const clean = sanitizeFieldBriefProduct(featuredProduct(), "GB");
+  assertExists(clean);
+  assertEquals(clean.id, "ORI-BLA-COT-000-12R");
+  assertEquals(fieldBriefFacts(clean).poolUrl, "/market?piece=lucy-yak-original");
+
+  const wrongId = featuredProduct();
+  wrongId.id = "OTHER-1";
+  const cleanWrongId = sanitizeFieldBriefProduct(wrongId, "GB") as any;
+  assertEquals(cleanWrongId.id, undefined);
+  assertEquals(fieldBriefFacts(cleanWrongId).poolUrl, "/atlas");
+
+  const wrongName = featuredProduct();
+  wrongName.name = "Plain Dungarees";
+  assertEquals(fieldBriefFacts(sanitizeFieldBriefProduct(wrongName, "GB") as any).poolUrl, "/atlas");
+
+  const wrongPrice = featuredProduct();
+  wrongPrice.markets.GB.price = 60;
+  assertEquals(fieldBriefFacts(sanitizeFieldBriefProduct(wrongPrice, "GB") as any).poolUrl, "/atlas");
+
+  // The ordinary hs-coded path is untouched.
+  assertEquals(fieldBriefFacts(product()).poolUrl, "/pool/6110");
+});

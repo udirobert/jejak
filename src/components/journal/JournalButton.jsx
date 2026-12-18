@@ -5,11 +5,11 @@ import { Link } from "react-router-dom";
 // Secondary: underlined text link with arrow.
 export default function JournalButton({
   children,
-  to,
-  href,
+  to = null,
+  href = null,
   variant = "primary",
   className = "",
-  onClick,
+  onClick = null,
   type = "button",
   disabled = false,
   ...rest

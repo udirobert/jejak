@@ -1,73 +1,63 @@
-import React from "react";
-import { useReducedMotion } from "framer-motion";
+import React, { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import ScreenShell from "@/components/ScreenShell";
-import Specimen from "@/components/journal/Specimen";
-import JournalButton from "@/components/journal/JournalButton";
+import GarmentStamp from "@/components/journal/GarmentStamp";
+import StampAlbum from "@/components/journal/StampAlbum";
+import FeaturedLenses from "@/components/journal/FeaturedLenses";
 import { formatMoney } from "@/lib/money";
-import { featuredDungarees as item, featuredPaths } from "@/data/featuredDungarees";
+import { featuredDungarees as item } from "@/data/featuredDungarees";
+import { outfitSlot } from "@/components/journal/stampPlates";
+import "./featured-lenses.css";
 
 const displayFont = { fontVariationSettings: '"opsz" 144, "SOFT" 50, "WONK" 1' };
 
 // A hard-linked, curated specimen page — no scan, no writes, no invented
 // evidence. The same variant carries through to the field brief and the desk.
 export default function FeaturedTrace() {
-  const reduce = useReducedMotion();
+  const [lens, setLens] = useState("value");
+  const [outfit, setOutfit] = useState({ top: "6109", feet: "6404" });
+  const outfitRef = useRef(null);
+  const addToLook = (hs) => {
+    const slot = outfitSlot[hs];
+    if (slot) setOutfit((prev) => ({ ...prev, [slot]: hs }));
+  };
   return (
     <ScreenShell section="Trace" showCurrency={false} showHelp={false}>
-      <div className="mx-auto w-full max-w-[1100px] flex-1 scroll-pb-24 px-4 pb-24 pt-6 md:px-8 lg:pt-10">
-        <div className="grid gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-10">
+      <div className="mx-auto w-full max-w-[1100px] flex-1 scroll-pb-24 px-4 pb-24 pt-2 md:px-8 lg:pt-6">
+        <div className="grid gap-4 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-10">
           <section aria-label="Specimen" className="relative">
-            <div className="relative border border-journal-rule bg-journal-paper-deep/40 p-5 shadow-[0_14px_34px_-16px_rgba(30,27,22,0.4)]">
+            <div className="relative border border-journal-rule bg-journal-paper-deep/40 p-3 shadow-[0_14px_34px_-16px_rgba(30,27,22,0.4)] md:p-4">
               <p className="font-plexmono text-[10px] uppercase tracking-[0.18em] text-journal-stamp">
                 Trace · specimen
               </p>
-              <div className="relative mx-auto mt-3 w-[62%] max-w-[240px]">
-                <Specimen id={item.specimen} className="w-full" title="Line drawing of dungarees" drawIn={!reduce} />
-                <div className="pointer-events-none absolute inset-y-2 -left-3 flex flex-col justify-between" aria-hidden="true">
-                  {Array.from({ length: 9 }).map((_, i) => (
-                    <span key={i} className="h-px w-3 bg-journal-ink" />
-                  ))}
-                </div>
+              <div className="ft-stamp mx-auto mt-2 w-full max-w-[300px] md:max-w-[260px]">
+                <GarmentStamp />
               </div>
-              <p className="mt-4 font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft">
-                {item.id} · checked {item.checked}
+              <h2 className="ft-name" style={displayFont}>{item.name}</h2>
+              <p className="ft-detail">
+                {item.detail} · {formatMoney(item.price / 100, item.currency, { minDigits: 0, maxDigits: 2 })}
               </p>
+              <div className="ft-meta">
+                <span className="inline-block border-[1.5px] border-journal-stamp px-2 py-0.5 font-plexmono text-[9px] uppercase tracking-[0.12em] text-journal-stamp">
+                  Curated UK example · not a photo scan
+                </span>
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
+                >
+                  Product listing ↗
+                </a>
+                <Link to="/shop?sample=lucy-yak-original">Style with Jaya</Link>
+              </div>
             </div>
           </section>
 
-          <section aria-label="About this piece" className="min-w-0">
-            <h1
-              className="font-serif-display font-medium leading-[0.95] text-journal-ink"
-              style={{ ...displayFont, fontSize: "clamp(38px, 5vw, 64px)", overflowWrap: "anywhere" }}
-            >
-              How many wears make it worth <em className="italic text-journal-stamp">buying</em>?
-            </h1>
-            <p className="mt-4 break-words font-grotesk text-xl text-journal-ink">
-              {item.name}
-            </p>
-            <p className="mt-1 break-words font-plexmono text-[11px] uppercase tracking-[0.14em] text-journal-ink-soft">
-              {item.detail} · {formatMoney(item.price / 100, item.currency, { minDigits: 0, maxDigits: 2 })}
-            </p>
-            <p className="mt-3 inline-block border-[1.5px] border-journal-stamp px-2 py-0.5 font-plexmono text-[9px] uppercase tracking-[0.12em] text-journal-stamp">
-              Curated UK example · not a photo scan
-            </p>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-journal-ink-soft">
-              Lucy &amp; Yak lists 100% organic cotton. I haven&rsquo;t seen this pair&rsquo;s care label, so I can&rsquo;t confirm where it was sewn.
-              {" "}
-              <a
-                href={item.url}
-                target="_blank"
-                rel="noreferrer"
-                className="text-journal-ink underline decoration-journal-stamp underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
-              >
-                Product listing
-              </a>
-            </p>
-            <div className="mt-6 flex min-h-[44px] flex-wrap items-center gap-x-6 gap-y-3">
-              <JournalButton to={featuredPaths.field}>Open field brief</JournalButton>
-              <JournalButton to={featuredPaths.market} variant="secondary">Check cost per wear</JournalButton>
-            </div>
-          </section>
+          <FeaturedLenses lens={lens} setLens={setLens} outfit={outfit} setOutfit={setOutfit} outfitRef={outfitRef} />
+        </div>
+        <div className="mt-6 md:mt-5">
+          <StampAlbum wide outfit={lens === "style" ? outfit : null} outfitRef={outfitRef} onStyle={lens === "style" ? addToLook : null} />
         </div>
       </div>
     </ScreenShell>

@@ -111,6 +111,34 @@ export function readComparables(payload, currency) {
   return { accepted, undated, skipped: rows.length - accepted.length - undated.length };
 }
 
+// Defaults only — never materialised into state until the user edits.
+// Shared starting point for a Buy scenario — Market and the featured
+// lenses merge saved in-memory overrides over this. Not market data.
+export function defaultScenario(piece, soldMedian) {
+  return {
+    price: piece.price,
+    salePrice: soldMedian ?? piece.price,
+    feePct: 10,
+    overhead: 500,
+    cost: 5000,
+    targetPct: 40,
+    units: 20,
+    soldUnits: 15,
+    shipping: piece.shipping ?? null,
+    netResale: 0,
+    wears: 20,
+    // Generic £25-in-current-currency foil: editable total incl. delivery,
+    // net of any assumed recovery — not market data.
+    alternativeCost: 2500,
+    alternativeWears: 20,
+    stage: 1,
+    inbound: 0,
+    markdownPct: 0,
+    offerId: piece.ticketId ?? null,
+  };
+}
+
+
 // Net resale is the user's after-fee assumption, never an asking price.
 // Unknown delivery blocks every downstream amount, including cost per wear.
 export function trueCost({ price, shipping, netResale, wears }) {
@@ -137,6 +165,20 @@ export function wearComparison({ adjusted, wears, alternativeCost, alternativeWe
     alternativePerWear: Math.round(alternativeCost / alternativeWears),
     cheaper: left === right ? "tie" : left < right ? "piece" : "alternative",
   };
+}
+
+// Hold expected use and net resale fixed. Floor the delivered ceiling so
+// the trial never costs more per wear because of a fractional penny.
+export function wearDecision(scenario) {
+  const cost = trueCost(scenario);
+  const comparison = wearComparison({ ...scenario, adjusted: cost?.adjusted });
+  if (!comparison) return null;
+  const { alternativeCost, alternativeWears, wears, netResale } = scenario;
+  const budget = alternativeCost * wears;
+  const ceiling = Math.floor(budget / alternativeWears) + netResale;
+  // At exact equality the alternative is not yet cheaper.
+  const flip = cost.adjusted > 0 ? Math.floor(budget / cost.adjusted) + 1 : null;
+  return { ...comparison, ceiling, exact: budget % alternativeWears === 0, flip };
 }
 
 // Freight/duty is incurred on every unit purchased. Markdown only changes

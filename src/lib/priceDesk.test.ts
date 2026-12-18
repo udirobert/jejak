@@ -1,5 +1,5 @@
 import { assertEquals, assertThrows } from "jsr:@std/assert";
-import { basketMix, benchmark, deal, minor, readComparables, receiptPieces, stockScenario, trueCost, wearComparison } from "./priceDesk.js";
+import { basketMix, benchmark, deal, minor, readComparables, receiptPieces, stockScenario, trueCost, wearComparison, wearDecision } from "./priceDesk.js";
 
 Deno.test("delivered cost stays unknown until postage is explicit; net resale is subtracted once", () => {
   const inputs = { price: 3456, shipping: 1728, netResale: 1200, wears: 20 };
@@ -106,4 +106,25 @@ Deno.test("buy ceiling and batch cash do not count unsold stock as revenue", () 
   assertEquals(deal({ ...batch, targetPct: 90 })?.ceiling, null);
   assertEquals(deal({ ...batch, soldUnits: 21 }), null);
   assertEquals(deal({ ...batch, price: 999, feePct: 0, overhead: 0 })?.ceiling, 599);
+});
+
+Deno.test('the first strictly cheaper alternative wear is not a rounded tie', () => {
+  const s = {price:5900, shipping:495, netResale:0, wears:60, alternativeCost:2500, alternativeWears:20};
+  assertEquals(wearDecision(s)?.flip,24);
+  assertEquals(wearDecision({...s,alternativeWears:23})?.cheaper,'piece');
+  assertEquals(wearDecision({...s,alternativeWears:24})?.cheaper,'alternative');
+  assertEquals(wearDecision({...s,shipping:395})?.threshold,51);
+  assertEquals(wearDecision({...s,shipping:null}),null);
+  assertEquals(wearDecision({...s,netResale:6395})?.flip,null);
+  const doubled = {...s,alternativeWears:40};
+  assertEquals(wearDecision(doubled),{threshold:103,alternativePerWear:63,cheaper:'alternative',ceiling:3750,exact:true,flip:24});
+  const tie = {...doubled,price:3255};
+  assertEquals(wearDecision(tie)?.cheaper,'tie');
+  assertEquals(wearDecision(tie)?.flip,41);
+  assertEquals(wearDecision({...doubled,netResale:500})?.ceiling,4250);
+  const fractional = {...s,alternativeWears:23};
+  assertEquals(wearDecision(fractional)?.ceiling,6521);
+  assertEquals(wearDecision(fractional)?.exact,false);
+  assertEquals(wearDecision({...fractional,price:6521-495})?.cheaper,'piece');
+  assertEquals(wearDecision({...fractional,price:6522-495})?.cheaper,'alternative');
 });

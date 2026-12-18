@@ -1,0 +1,11 @@
+/* Shared pointer-drag ghost: fixed portal centered under the pointer. */
+.drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483645;
+  pointer-events: none;
+  width: 92px;
+  opacity: 0.92;
+  translate: -50% -50%;
+}

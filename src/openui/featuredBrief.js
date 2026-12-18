@@ -15,11 +15,10 @@ export const featuredProduct = {
   labourContext: "Illustrative apparel split only, not brand accounts, payroll or an individual wage. The supplier list does not verify this pair.",
 };
 
-const f = fieldBriefFacts(featuredProduct);
-
-// The live-scan path must match these facts exactly, including the /atlas pool.
-export const featuredLiveFacts = f;
-export const featuredFacts = { ...f, poolUrl: featuredPaths.market };
+// The shared facts layer already routes this exact SKU to its own desk;
+// a live featured brief must match these facts exactly.
+export const featuredFacts = fieldBriefFacts(featuredProduct);
+const f = featuredFacts;
 
 // Static arrays serialize with unquoted identifier keys, matching the fixture style.
 const serialize = (values) => JSON.stringify(values).replace(/"([A-Za-z]+)":/g, "$1:");

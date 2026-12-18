@@ -64,6 +64,34 @@ try {
     "TrueCost with numeric argument accepted");
   expect(validateSheet(sheet(['MarginTicket("stock")', 'StockRun("batch")', 'TrueCost("wear")']), { mode: "stock", asks: false, sold: false, basket: false }) === null,
     "TrueCost accepted in stock");
+
+  // Focused wear decision — the recorded comparison and its checked seam.
+  const { checkedWearProgram, recordedWearProgram, requestWearProgram } =
+    await server.ssrLoadModule("/src/openui/wearProgram.js");
+  expect(checkedWearProgram(recordedWearProgram) === recordedWearProgram, "recorded decision rejected");
+  const live = await requestWearProgram(async (name, ctx) => {
+    expect(name === "openuiMarket" && JSON.stringify(ctx) === JSON.stringify({ mode: "buy", asks: false, sold: false, basket: false }),
+      "decision sent unexpected data");
+    return { data: { ok: true, program: recordedWearProgram.slice(7) } };
+  });
+  expect(live === recordedWearProgram, "bare response not canonicalized");
+  for (const program of [
+    null, 42,
+    'root = MarketSheet([TrueCost("wear")])',
+    recordedWearProgram.replace('"wear"', '"wear",25'),
+    recordedWearProgram.replace('EvidenceGap("listings")', 'PriceRail("sold")'),
+    recordedWearProgram + " junk",
+  ]) expect(checkedWearProgram(program) === null, "invalid decision accepted");
+  // ok:false, malformed ok:true and thrown rejections must all reject.
+  for (const bad of [
+    async () => ({ data: { ok: false, program: recordedWearProgram } }),
+    async () => ({ data: { ok: true, program: "nonsense" } }),
+    async () => { throw new Error("network down"); },
+  ]) {
+    let threw = false;
+    try { await requestWearProgram(bad); } catch { threw = true; }
+    expect(threw, "requestWearProgram accepted a bad response");
+  }
 } finally {
   await server.close();
 }

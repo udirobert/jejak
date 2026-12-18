@@ -1,11 +1,11 @@
-# Jejak — the fit check with receipts
+# Jejak — a second opinion before you buy
 
-> **Scan the product. Guess what the label doesn’t tell you. Compare with the crowd.**
+> **Is it worth it for me?**
 > *jejak* /jə·dʒak/ (n.) Malay & Indonesian — a trace; a footprint left behind.
 
-Jejak turns product photos into a social shopping game that reveals what labels don’t tell you. Scan something before you buy it, or a piece from your wardrobe. Guess how much of the price reached the people who made it, reveal the evidence-backed journey and cost split, compare with the crowd, then challenge a friend to scan something better.
+Jejak helps someone decide whether to buy, wait, compare or pass. In the featured example, compare a pair of dungarees with a cheaper alternative and see exactly when changing expected wear changes the answer. The field journal separates what a source says from what you assume and what we still don't know.
 
-The field-journal evidence system is still the substance underneath: a hand-drawn route, postmarks for each country, confidence labels, and a torn receipt showing how your £120 was split between materials, the people who made it, freight, the brand and the shop. Impact is the multiplier, not the lead pitch.
+The existing scan game, category guesses and trade evidence offer ways to explore. The broader [social shopping direction](./docs/social.md#the-second-opinion) is a hypothesis: bring in other people's experience when it helps, without treating attention as sales or judging the shopper. It isn't a claim that Jejak knows who wears a particular product.
 
 Built with **Base44**. The frontend, data, auth, AI, automations and hosting all run on Base44; the optional Stellar proof layer is documented below and pitched in `docs/hackmeridian.md`.
 
@@ -13,7 +13,7 @@ Built with **Base44**. The frontend, data, auth, AI, automations and hosting all
 
 ## Why
 
-People already photograph outfits, scan products and ask where things are from. Jejak turns that habit into a game with evidence behind it: the product is the object, the hidden supply chain is the question, and the reveal is the receipt. Most of us have no idea that a £120 hoodie probably crossed six countries and 21,000 km, or that published breakdowns put the sewers' wages at under 1% of the price. Jejak makes that visible without preaching. It gives a starting point, not a verdict: every figure is a range with a confidence level, and the app always says which facts were read from a label, which rest on trade data, and which are estimates.
+A cheaper garment can be the better choice. A lower cost per wear can still exceed today's budget. A popular piece can be exactly what one shopper wants and what another wants to avoid. Start with the person's question, not a moral verdict or a universal ranking.
 
 ## What it does
 

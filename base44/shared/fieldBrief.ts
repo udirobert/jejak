@@ -103,6 +103,8 @@ export function sanitizeFieldBriefProduct(raw: any, marketInput: string) {
   const hs = /^[A-Za-z0-9]{2,6}$/.test(String(raw.hs ?? "")) ? String(raw.hs) : null;
   return {
     name: boundedText(raw.name, 48) || "Scanned object",
+    // Only the fixed curated SKU keeps an id — no arbitrary identifiers.
+    ...(raw.id === "ORI-BLA-COT-000-12R" ? { id: raw.id } : {}),
     category: boundedText(raw.category, 32) || (hs ? CATEGORY_BY_HS[hs] : "") || "goods",
     confidence: raw.confidence === "medium" ? "medium" : "low",
     hs,
@@ -144,12 +146,15 @@ export function fieldBriefFacts(product: any) {
     pct: Number(product?.split?.[key]?.pct?.mid ?? 0),
     confidence: product?.split?.[key]?.confidence === "medium" ? "medium" : "low",
   }));
+  // The curated dungarees SKU hands off to its own desk — never a URL the
+  // input supplied; everything else keeps pool/atlas routing.
+  const featured = market === "GB" && product?.id === "ORI-BLA-COT-000-12R" && product.name === "Lucy & Yak Original Dungarees" && product.category === "Black cotton · UK 12 Regular" && marketInfo.price === 59 && marketInfo.currency === "GBP" && !product.hs;
   return {
     productName: String(product?.name ?? "Scanned object").slice(0, 48),
     category: String(product?.category || CATEGORY_BY_HS[product?.hs ?? ""] || "goods").slice(0, 32),
     priceLabel: formatPrice(Number(marketInfo.price ?? 20), String(marketInfo.currency ?? "GBP")),
     confidenceLabel: `${product?.confidence === "medium" ? "medium" : "low"} confidence`,
-    poolUrl: product?.hs ? `/pool/${product.hs}` : "/atlas",
+    poolUrl: featured ? "/market?piece=lucy-yak-original" : product?.hs ? `/pool/${product.hs}` : "/atlas",
     routeStages: upstreamRoute,
     costLines,
     labourActualPct: Number(product?.split?.labour?.pct?.mid ?? 0),

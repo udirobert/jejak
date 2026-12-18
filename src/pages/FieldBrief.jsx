@@ -12,16 +12,20 @@ import {
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import ScreenShell from "@/components/ScreenShell";
-import Specimen from "@/components/journal/Specimen";
+import GarmentStamp from "@/components/journal/GarmentStamp";
+import TraceWorkbench, { WearPlanner } from "@/components/journal/TraceWorkbench";
+import StampAlbum, { useAlbumRail } from "@/components/journal/StampAlbum";
 import JournalButton from "@/components/journal/JournalButton";
+import BriefComparison from "@/components/journal/BriefComparison";
 import { useApp } from "@/lib/AppContext";
 import { FIELD_BRIEF_FACTS, FIELD_BRIEF_FIXTURE } from "@/openui/fixtures";
-import { fieldBriefLibrary } from "@/openui/library";
+import { fieldBriefLibrary, FeaturedReveal } from "@/openui/library";
 import { inspectFieldBriefProgram } from "@/openui/validate";
 import { minor } from "@/lib/priceDesk";
 import { formatMoney } from "@/lib/money";
 import { featuredDungarees, featuredPaths } from "@/data/featuredDungarees";
-import { featuredProgram, featuredFacts, featuredProduct, featuredLiveFacts } from "@/openui/featuredBrief";
+import { featuredProgram, featuredFacts, featuredProduct } from "@/openui/featuredBrief";
+import WearBrief from "@/components/journal/WearBrief";
 
 const EXAMPLES = [
   "Organic cotton hoodie, £68",
@@ -54,10 +58,12 @@ function matchingSeedProduct(seedProduct, description) {
 // stale program can never render under a different object's link.
 export default function FieldBrief() {
   const [params] = useSearchParams();
+  if (params.get("piece") === featuredDungarees.slug && params.get("question") === "wear") return <WearBrief />;
   return <Brief key={params.toString()} featured={params.get("piece") === featuredDungarees.slug} />;
 }
 
 function Brief({ featured }) {
+  const albumRail = useAlbumRail();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const autoStarted = useRef(false);
@@ -75,6 +81,7 @@ function Brief({ featured }) {
   const [error, setError] = useState(null);
   const [renderErrors, setRenderErrors] = useState([]);
   const [guessReceipt, setGuessReceipt] = useState(null);
+  const [featuredSkipped, setFeaturedSkipped] = useState(false);
   const [scanPiece, setScanPiece] = useState(null);
 
   const programInspection = useMemo(() => inspectFieldBriefProgram(program, facts), [program, facts]);
@@ -87,6 +94,7 @@ function Brief({ featured }) {
     setError(null);
     setRenderErrors([]);
     setGuessReceipt(null);
+    setFeaturedSkipped(false);
     setScanPiece(null);
   }, [featured]);
 
@@ -98,6 +106,7 @@ function Brief({ featured }) {
     setError(null);
     setRenderErrors([]);
     setGuessReceipt(null);
+    setFeaturedSkipped(false);
     setScanPiece(null);
     try {
       const response = await base44.functions.invoke("openuiFieldBrief", {
@@ -122,7 +131,7 @@ function Brief({ featured }) {
         if (data.generation?.factsSource !== "scan_context") {
           throw new Error("Live generation did not use the curated scan context.");
         }
-        const strict = inspectFieldBriefProgram(data.program, featuredLiveFacts);
+        const strict = inspectFieldBriefProgram(data.program, featuredFacts);
         if (strict.errors.length) {
           throw new Error(`Live brief failed the curated facts contract: ${strict.errors[0]}`);
         }
@@ -150,7 +159,7 @@ function Brief({ featured }) {
       // On any failure the curated example stays on screen — never a badge
       // claiming live output that did not happen.
       if (featured) loadFixture();
-      setError(err instanceof Error ? err.message : String(err));
+      setError(featured ? "I couldn’t verify a live brief." : err instanceof Error ? err.message : String(err));
       setScanPiece(null);
     } finally {
       setLoading(false);
@@ -183,6 +192,19 @@ function Brief({ featured }) {
       });
     }
   }, [navigate]);
+
+  const featuredRevealValue = featured
+    ? {
+        revealed: !!guessReceipt || featuredSkipped,
+        skipped: featuredSkipped,
+        skip: () => setFeaturedSkipped(true),
+        price: featuredDungarees.price,
+        facts: featuredFacts,
+        range: featuredProduct.split.labour.pct,
+        guessPct: guessReceipt?.pct ?? null,
+        comparison: <BriefComparison />,
+      }
+    : null;
 
   const proofPanel = (
     <div className="rounded-[20px] border border-journal-rule bg-journal-paper-deep/70 p-4">
@@ -218,14 +240,20 @@ function Brief({ featured }) {
           <dd className="font-bold text-journal-ink">{generation?.factsSource ?? (featured ? "curated example" : "curated fixture")}</dd>
         </div>
       </dl>
-      <details className="mt-3 rounded-xl border border-journal-rule bg-journal-card/70 p-3 text-xs text-journal-ink">
-        <summary className="cursor-pointer font-plexmono text-[10px] font-bold uppercase tracking-[0.12em] text-journal-ink-soft">
-          OpenUI program
-        </summary>
-        <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] leading-relaxed text-journal-ink-soft">
-          {program}
-        </pre>
-      </details>
+      {featured && !(guessReceipt || featuredSkipped) ? (
+        <p className="mt-3 font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
+          Program text stays hidden until you lock or skip — no spoilers.
+        </p>
+      ) : (
+        <details className="mt-3 rounded-xl border border-journal-rule bg-journal-card/70 p-3 text-xs text-journal-ink">
+          <summary className="cursor-pointer font-plexmono text-[10px] font-bold uppercase tracking-[0.12em] text-journal-ink-soft">
+            OpenUI program
+          </summary>
+          <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] leading-relaxed text-journal-ink-soft">
+            {program}
+          </pre>
+        </details>
+      )}
       {guessReceipt ? (
         <div className="mt-3 rounded-xl border border-journal-materials/30 bg-journal-materials/10 p-3 text-xs text-journal-ink">
           <strong>Action round-trip:</strong> {guessReceipt.label}
@@ -244,15 +272,15 @@ function Brief({ featured }) {
   return (
     <ScreenShell section="Field brief" showCurrency={!featured} showHelp={!featured}>
       <div className="mx-auto grid w-full max-w-[1180px] gap-5 px-4 pb-8 lg:grid-cols-[330px_minmax(0,1fr)] lg:px-8">
-        <aside className="lg:sticky lg:top-5 lg:self-start">
+        <aside className={featured ? "sa-rail lg:sticky lg:top-5 lg:self-start" : "lg:sticky lg:top-5 lg:self-start"}>
           {featured ? (
-            <div className="rounded-[24px] border border-journal-rule bg-journal-card/90 p-5 shadow-[0_18px_50px_rgba(30,27,22,0.08)]">
+            <div className="rounded-[24px] border border-journal-rule bg-journal-card/90 p-4 shadow-[0_18px_50px_rgba(30,27,22,0.08)]">
               <div className="flex items-center gap-2 font-plexmono text-[11px] font-bold uppercase tracking-[0.15em] text-journal-stamp">
                 <Sparkles size={14} />
-                {source === "live" ? "Live brief · curated inputs" : "Curated example"}
+                {loading ? "Live request · curated inputs" : source === "live" && !renderErrors.length ? "Live brief · curated inputs" : "Curated example"}
               </div>
               <div className="mt-3 flex items-start gap-3">
-                <Specimen id={featuredDungarees.specimen} className="w-14 shrink-0" title="Line drawing of dungarees" />
+                <div className="w-16 shrink-0 lg:w-20"><GarmentStamp compact /></div>
                 <div className="min-w-0">
                   <p className="break-words font-serif-display text-2xl leading-[0.95] tracking-[-0.03em] text-journal-ink">
                     {featuredDungarees.name}
@@ -280,10 +308,6 @@ function Brief({ featured }) {
                   Your price scenario: {formatMoney(featuredBuy.price / 100, "GBP")}
                 </p>
               ) : null}
-              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <JournalButton to={featuredPaths.market}>Check cost per wear</JournalButton>
-                <JournalButton to={featuredPaths.trace} variant="secondary">Back to specimen</JournalButton>
-              </div>
               <button
                 type="button"
                 disabled={loading}
@@ -293,6 +317,10 @@ function Brief({ featured }) {
                 {loading ? <LoaderCircle size={15} className="animate-spin" /> : <ScanSearch size={15} />}
                 {loading ? "Tracing and composing" : "Generate live brief"}
               </button>
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+                <JournalButton to={featuredPaths.market} variant="secondary">Check cost per wear</JournalButton>
+                <JournalButton to={featuredPaths.trace} variant="secondary">Back to specimen</JournalButton>
+              </div>
               {error ? (
                 <div role="alert" className="mt-3 flex gap-2 rounded-xl border border-journal-stamp/30 bg-journal-stamp/10 p-3 text-xs leading-relaxed text-journal-ink">
                   <CircleAlert size={15} className="mt-0.5 shrink-0 text-journal-stamp" />
@@ -370,18 +398,34 @@ function Brief({ featured }) {
           )}
 
           {featured ? (
-            <details className="mt-4">
-              <summary className="cursor-pointer font-plexmono text-[10px] font-bold uppercase tracking-[0.14em] text-journal-ink-soft">
-                Proof panel
-              </summary>
-              <div className="mt-2">{proofPanel}</div>
-            </details>
+            !loading ? (
+              <details className="mt-4">
+                <summary className="cursor-pointer font-plexmono text-[10px] font-bold uppercase tracking-[0.14em] text-journal-ink-soft">
+                  Proof panel
+                </summary>
+                <div className="mt-2">{proofPanel}</div>
+              </details>
+            ) : null
           ) : (
             <div className="mt-4">{proofPanel}</div>
           )}
+          {featured && albumRail ? (
+            <div className="mt-4">
+              <StampAlbum />
+            </div>
+          ) : null}
         </aside>
 
         <main className="min-w-0">
+          {featured ? (
+            <div className="mb-4">
+              <WearPlanner />
+            </div>
+          ) : null}
+          {loading && featured ? (
+            <TraceWorkbench pending={loading} />
+          ) : (
+          <>
           {loading ? (
             <div className="mb-4 flex items-center gap-3 rounded-[18px] border border-journal-rule bg-journal-card/90 px-4 py-3 text-sm text-journal-ink-soft">
               <LoaderCircle size={16} className="animate-spin text-journal-stamp" />
@@ -389,6 +433,7 @@ function Brief({ featured }) {
             </div>
           ) : null}
           {program && !programInspection.errors.length ? (
+            <FeaturedReveal.Provider value={featuredRevealValue}>
             <Renderer
               key={program}
               library={fieldBriefLibrary}
@@ -397,6 +442,7 @@ function Brief({ featured }) {
               onAction={handleAction}
               onError={setRenderErrors}
             />
+            </FeaturedReveal.Provider>
           ) : program ? (
             <div className="rounded-[24px] border border-dashed border-journal-stamp/50 bg-journal-card/70 p-10 text-center text-journal-ink">
               This program failed the facts contract and was not rendered.
@@ -406,7 +452,9 @@ function Brief({ featured }) {
               Generate a live field brief or load the labelled fixture.
             </div>
           )}
-          {renderErrors.length ? (
+          </>
+          )}
+          {renderErrors.length && !loading ? (
             <details className="mt-4 rounded-[18px] border border-journal-stamp/40 bg-journal-card p-4 text-xs text-journal-ink" open>
               <summary className="cursor-pointer font-bold text-journal-stamp">Renderer errors</summary>
               {renderErrors.map((renderError, index) => (
@@ -416,11 +464,18 @@ function Brief({ featured }) {
               ))}
             </details>
           ) : null}
-          <div className="mt-4 flex items-center justify-between gap-3 rounded-[18px] border border-journal-rule bg-journal-card/70 px-4 py-3 text-xs text-journal-ink-soft">
-            <span>{featured ? "This example is labelled. Live output only renders after server and browser contract validation." : "Fixture is labelled. Live output only renders after server and browser contract validation."}</span>
-            <ArrowRight size={14} className="shrink-0" />
-          </div>
+          {!featured ? (
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-[18px] border border-journal-rule bg-journal-card/70 px-4 py-3 text-xs text-journal-ink-soft">
+              <span>Fixture is labelled. Live output only renders after server and browser contract validation.</span>
+              <ArrowRight size={14} className="shrink-0" />
+            </div>
+          ) : null}
         </main>
+        {featured && !albumRail ? (
+          <div className="order-last">
+            <StampAlbum />
+          </div>
+        ) : null}
       </div>
     </ScreenShell>
   );

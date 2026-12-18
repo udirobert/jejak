@@ -17,6 +17,7 @@ const Market = React.lazy(() => import('@/pages/Market'));
 const Impact = React.lazy(() => import('@/pages/Impact'));
 const Explore = React.lazy(() => import('@/pages/Explore'));
 const Landing = React.lazy(() => import('@/pages/Landing'));
+const Shop = React.lazy(() => import('@/pages/Shop'));
 const Journal = React.lazy(() => import('@/pages/Journal'));
 const PublicTrace = React.lazy(() => import('@/pages/PublicTrace'));
 const PublicPool = React.lazy(() => import('@/pages/PublicPool'));
@@ -80,6 +81,7 @@ const AuthenticatedApp = () => {
           <Route path="/market" element={<Market />} />
         </Route>
         <Route path="/" element={<Landing />} />
+        <Route path="/shop" element={<Shop />} />
         <Route path="/landing" element={<Navigate to="/" replace />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />

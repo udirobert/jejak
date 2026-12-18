@@ -329,7 +329,7 @@ export default function Landing() {
       <section className="mx-auto grid max-w-7xl gap-10 px-5 pb-16 pt-8 md:grid-cols-[1.1fr_1fr] md:gap-6 md:px-10 md:pt-14">
         <div className="flex flex-col">
           <motion.p {...reveal(0.05)} className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-stamp">
-            Fashion price intelligence
+            Your second opinion before you buy
           </motion.p>
           <h1
             className="mt-5 font-serif-display font-medium leading-[0.92] text-journal-ink"
@@ -343,10 +343,11 @@ export default function Landing() {
             <motion.em {...reveal(0.5)} className="inline-block italic text-journal-stamp">worth?</motion.em>
           </h1>
           <motion.p {...reveal(0.65)} className="mt-6 max-w-md font-grotesk text-lg leading-relaxed text-journal-ink-soft">
-            The price tag is only half the story. See where a piece might come from, then find out how many wears make it worth buying.
+            Bring a product link. Try a look, compare delivered prices and see how often you&rsquo;d need to wear it.
           </motion.p>
           <motion.div {...reveal(0.8)} className="mt-8 flex flex-wrap items-center gap-6">
-            <JournalButton to={featuredPaths.trace}>Try the dungarees</JournalButton>
+            <JournalButton to="/shop">Paste a product link</JournalButton>
+            <JournalButton to={featuredPaths.trace} variant="secondary">Try the dungarees</JournalButton>
             <JournalButton to="/trace" variant="secondary">Scan a piece</JournalButton>
             <JournalButton href="#follow" variant="secondary" onClick={scrollToFollow}>
               Follow one hoodie

@@ -141,3 +141,22 @@
 @media (prefers-reduced-motion: reduce) {
   .j-traveller-ping { animation: none; }
 }
+
+/* Garment stamp: land + postmark press; reverse panel reuses the entrance */
+.gst-enter { animation: gst-in 600ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+@keyframes gst-in {
+  from { opacity: 0; transform: rotate(-2.2deg) translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: rotate(-2.2deg) translateY(0) scale(1); }
+}
+.gst-postmark {
+  transform-origin: 0 0;
+  animation: gst-press 480ms cubic-bezier(0.3, 1.4, 0.4, 1) 420ms both;
+}
+@keyframes gst-press {
+  from { opacity: 0; transform: translate(196px, 62px) rotate(-16deg) scale(1.35); }
+  60% { opacity: 0.95; transform: translate(196px, 62px) rotate(-16deg) scale(0.96); }
+  to { opacity: 0.88; transform: translate(196px, 62px) rotate(-16deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gst-enter, .gst-postmark { animation: none !important; }
+}

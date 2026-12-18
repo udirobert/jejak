@@ -652,3 +652,256 @@
     align-self: start;
   }
 }
+
+/* ── Featured decision (featured Buy only) ─────────────────────────── */
+.fd-decision { margin-bottom: 16px; }
+.fd-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid var(--j-rule);
+  background: var(--j-card);
+}
+.fd-side {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 7px 12px;
+  display: flex;
+  flex-direction: column;
+}
+.fd-side + .fd-side { border-left: 1px solid var(--j-rule); }
+.fd-ticket {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--j-ink-soft);
+}
+.fd-figure {
+  font-family: "Fraunces", var(--font-serif, serif);
+  font-size: clamp(22px, 5vw, 28px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  margin-top: 6px;
+}
+.fd-figure-sub {
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--j-ink-soft);
+}
+.fd-assumption {
+  margin-top: 4px;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--j-ink-soft);
+  overflow-wrap: break-word;
+}
+.fd-stamp {
+  align-self: flex-end;
+  margin-top: auto;
+  min-height: 22px;
+  transform: rotate(-8deg);
+  border: 2px solid var(--j-stamp);
+  color: var(--j-stamp);
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  padding: 2px 7px;
+  border-radius: 2px;
+  animation: fd-stamp-in 320ms cubic-bezier(0.3, 1.4, 0.4, 1) both;
+}
+.fd-stamp-off { visibility: hidden; animation: none; }
+@keyframes fd-stamp-in {
+  from { opacity: 0; transform: rotate(-8deg) scale(1.5); }
+  to { opacity: 1; transform: rotate(-8deg) scale(1); }
+}
+.fd-delivery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.fd-returns { margin-top: 8px; font-size: 11px; color: var(--j-ink-soft); }
+.fd-returns summary { cursor: pointer; font-family: var(--font-mono, monospace); font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; }
+.fd-returns a { text-decoration: underline; text-underline-offset: 2px; }
+.fd-chip {
+  min-height: 36px;
+  border: 1px solid var(--j-rule);
+  background: transparent;
+  padding: 4px 10px;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--j-ink);
+  cursor: pointer;
+}
+.fd-chip:hover:not(:disabled) { border-color: var(--j-ink); }
+.fd-chip:disabled { opacity: 0.45; cursor: not-allowed; }
+.fd-chip-on, .fd-chip[aria-pressed="true"] {
+  background: var(--j-ink);
+  color: var(--j-paper);
+  border-color: var(--j-ink);
+}
+.fd-chip.fd-link { display: inline-flex; align-items: center; text-decoration: none; }
+.fd-undo { border-color: var(--j-stamp); color: var(--j-stamp); }
+.fd-try { border-color: var(--j-stamp); color: var(--j-stamp); font-weight: 700; }
+.fd-chart { margin: 12px 0 4px; }
+.fd-grid { stroke: var(--j-rule); stroke-width: 0.6; }
+.fd-grid-v { opacity: 0.5; }
+.fd-axis {
+  font-family: var(--font-mono, monospace);
+  font-size: 8px;
+  fill: var(--j-ink-soft);
+}
+.fd-curve { stroke: var(--j-ink); stroke-width: 1.8; }
+.fd-alt { stroke: var(--j-stamp); stroke-width: 1.4; }
+.fd-threshold { stroke: var(--j-stamp); stroke-width: 1; stroke-dasharray: 4 3; }
+.fd-dot { fill: var(--j-ink); stroke: var(--j-paper); stroke-width: 1.5; }
+.fd-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 4px;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  color: var(--j-ink-soft);
+}
+.fd-key { display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--j-ink); margin-right: 5px; vertical-align: middle; }
+.fd-key-alt { border-top-color: var(--j-stamp); }
+.fd-key-th { border-top: 2px dashed var(--j-stamp); }
+.fd-verdict { margin-top: 6px; }
+.fd-threshold-line {
+  font-family: "Fraunces", var(--font-serif, serif);
+  font-size: clamp(22px, 5vw, 30px);
+  line-height: 1.1;
+  margin: 6px 0 2px;
+}
+.fd-threshold-line em { font-style: italic; color: var(--j-stamp); }
+.fd-verdict-text { font-size: 13px; line-height: 1.5; }
+.fd-controls { margin-top: 10px; }
+.fd-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.fd-mind {
+  margin-top: 12px;
+  border-left: 2px solid var(--j-stamp);
+  padding-left: 12px;
+}
+.fd-mind p.fd-mind-q {
+  font-family: "Fraunces", var(--font-serif, serif);
+  font-size: 20px;
+  margin: 0 0 4px;
+}
+.fd-mind p { font-size: 13px; line-height: 1.5; margin: 4px 0; }
+.fd-brief {
+  margin-top: 14px;
+  border: 1px dashed var(--j-rule);
+  background: var(--j-paper-deep, rgba(30,27,22,0.04));
+  padding: 12px;
+  transform: rotate(-0.4deg);
+}
+.fd-brief-rows { margin: 8px 0; }
+.fd-brief-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px dotted var(--j-rule);
+  font-size: 11px;
+}
+.fd-brief-rows dt { font-family: var(--font-mono, monospace); font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--j-ink-soft); }
+.fd-brief-rows dd { margin: 0; text-align: right; }
+.fd-brief-selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 10px;
+}
+.fd-brief-selects label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; }
+.fd-brief-selects label > span {
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--j-ink-soft);
+}
+.fd-brief-selects select {
+  min-height: 36px;
+  border: 1px solid var(--j-rule);
+  background: var(--j-card);
+  font-size: 12px;
+  padding: 2px 6px;
+}
+.fd-brief-check { flex-direction: row !important; align-items: center; gap: 6px !important; }
+.fd-brief-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.mk-receipt-details summary {
+  cursor: pointer;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--j-ink-soft);
+  margin: 8px 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fd-stamp { animation: none !important; }
+}
+.fd-controls .mk-cost-label { flex: 1 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+
+.fd-slider-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 720px) {
+  .fd-slider-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+}
+.fd-flag-paper { fill: var(--j-paper, #f6efe0); stroke: var(--j-ink); stroke-width: 1; }
+.fd-flag-num { font-weight: 700; }
+.fd-dot { transition: cx 0.25s ease, cy 0.25s ease; }
+.fd-threshold { transition: x1 0.25s ease, x2 0.25s ease; }
+.fd-mind strong { color: var(--j-stamp); }
+.mk-tools { position: relative; min-width: 0; flex: 0 1 auto; }
+.mk-tools[open] { flex-basis: 100%; }
+.mk-tools summary {
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-plexmono, monospace);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  text-decoration: underline;
+  text-decoration-color: var(--j-stamp);
+  text-underline-offset: 3px;
+  color: var(--j-ink-soft);
+}
+.mk-tools summary::-webkit-details-marker { display: none; }
+.mk-tools[open] > div { padding-top: 6px; }
+.mk-stages summary {
+  cursor: pointer;
+  font-family: var(--font-plexmono, monospace);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--j-ink-soft);
+  padding: 4px 0;
+}
+.mk-stages[open] { padding-bottom: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  .fd-dot, .fd-threshold { transition: none !important; }
+}
+
+/* first-fold compression: chart letterboxes above 200px, tighter stack */
+.fd-chart svg { display: block; width: 100%; height: auto; max-height: 180px; }
+.fd-chart { margin: 8px 0 0; }
+.fd-chart .fd-legend { margin-top: 2px; }
+.fd-verdict { margin-top: 6px; }
+.fd-verdict p { margin: 0; }
+.fd-verdict-text { margin-top: 4px; }
+.fd-controls { margin-top: 5px; }
+.fd-shortcuts { margin-top: 6px; }
+.mk-panel:has(.fd-decision) { padding: 0.6rem 0.8rem; }
+.fd-controls .mk-field { padding: 0.15rem 0; }
+.mk-panel:has(.fd-decision) .mk-panel-head { margin-bottom: 0.3rem; padding-bottom: 0.3rem; }
+.fd-controls .mk-range { height: 16px; margin: 0; }
