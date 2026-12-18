@@ -1,0 +1,24 @@
+{
+  "title": "Jejak - How many wears make it worth it?",
+  "production": [
+    [0, 5, "Can fifty-nine pound dungarees beat a twenty-five pound pair?", "Can £59 dungarees beat a £25 pair?"],
+    [5, 10, "Start with these black cotton dungarees from Lucy and Yak.", "Start with these black cotton dungarees from Lucy & Yak."],
+    [10, 15, "This is a curated example. I'll ask for a live brief.", "This is a curated example. I’ll ask for a live brief."],
+    [15, 20, "Instead of a paragraph, the model writes an interface in Open U I.", "Instead of a paragraph, the model writes an interface in OpenUI."],
+    [20, 25, "Jejak checks the price, the percentages and where each button leads.", "Jejak checks the price, the percentages and where each button leads."],
+    [25, 30, "The brief suggests a route. It can't prove which factory made this pair.", "The brief suggests a route. It can’t prove which factory made this pair."],
+    [30, 35, "I lock my guess. The labour split is an illustration, not a wage.", "I lock my guess. The labour split is an illustration, not a wage."],
+    [35, 40, "With delivery, it's sixty-three pounds ninety-five. I'll assume no resale.", "With delivery, it’s £63.95. I’ll assume no resale."],
+    [40, 45, "Say the cheaper pair gets twenty wears. These need fifty-two to beat it.", "Say the cheaper pair gets 20 wears. These need 52 to beat it."],
+    [45, 49, "At sixty wears, I'm ahead. But watch this.", "At 60 wears, I’m ahead. But watch this."],
+    [49, 55, "Give the cheaper pair forty wears. Now I'd need a hundred and three.", "Give the cheaper pair 40 wears. Now I’d need 103."]
+  ],
+  "preview": [
+    [55, 59.5, "In the prototype, I can try an actual listing instead.", "In the prototype, I can try an actual listing instead."],
+    [59.5, 63.5, "That forty-one pound ticket is the wrong size.", "That £41 ticket is the wrong size."],
+    [63.5, 69, "The green pair matches my size. I can use its delivered price.", "The green pair matches my size. I can use its delivered price."]
+  ],
+  "end": [
+    [0, 5.5, "Jejak. How many times would you wear them?", "Jejak. How many times would you wear them?"]
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "voice": "en_GB-alba-medium",
+  "pronunciation": {
+    "note": "TTS 'say' fields use respellings for correct pronunciation; 'cap' fields carry the exact displayed/accessible spelling.",
+    "Jaya": "say 'Jye-ah' cap 'Jaya'",
+    "Jejak": "say 'juh-JACK' cap 'Jejak'"
+  },
+  "long": {
+    "scenes": [
+      { "id": "intro", "pad": 0.4, "tail": 1.4, "phrases": [
+        { "say": "Ever loved something online,", "cap": "Ever loved something online," },
+        { "say": "then wondered if you'd actually wear it?", "cap": "then wondered if you'd actually wear it?" }
+      ]},
+      { "id": "product", "pad": 0.5, "tail": 0.9, "phrases": [
+        { "say": "I'm Jye-ah.", "cap": "I'm Jaya." },
+        { "say": "I pasted a Lucy and Yak link into juh-JACK.", "cap": "I pasted a Lucy & Yak link into Jejak." },
+        { "say": "These black dungarees are fifty-nine pounds in my size.", "cap": "These black dungarees are £59 in my size." }
+      ]},
+      { "id": "reviews", "pad": 0.4, "tail": 0.9, "phrases": [
+        { "say": "Four point eight stars sounds great.", "cap": "4.8 stars sounds great." },
+        { "say": "But look closer.", "cap": "But look closer." },
+        { "say": "Those reviews cover different fabrics and prints,", "cap": "Those reviews cover different fabrics and prints," },
+        { "say": "not just this pair.", "cap": "not just this pair." }
+      ]},
+      { "id": "outfit", "pad": 0.4, "tail": 0.9, "phrases": [
+        { "say": "Would I wear them with my own clothes?", "cap": "Would I wear them with my own clothes?" },
+        { "say": "My trainers,", "cap": "My trainers," },
+        { "say": "that red hoodie,", "cap": "that red hoodie," },
+        { "say": "my green bag.", "cap": "my green bag." },
+        { "say": "That's a whole outfit already.", "cap": "That's a whole outfit already." }
+      ]},
+      { "id": "price", "pad": 0.4, "tail": 0.9, "phrases": [
+        { "say": "The forty-one pound deal?", "cap": "The £41 deal?" },
+        { "say": "That's a size six.", "cap": "That's a size 6." },
+        { "say": "But the green pair comes in my size,", "cap": "But the green pair comes in my size," },
+        { "say": "and costs nine pounds less.", "cap": "and costs £9 less." }
+      ]},
+      { "id": "payoff", "pad": 0.5, "tail": 1.2, "phrases": [
+        { "say": "Say I wear the green pair twenty times.", "cap": "Say I wear the green pair 20 times." },
+        { "say": "The black pair only needs twenty-four wears to beat it.", "cap": "The black pair only needs 24 wears to beat it." },
+        { "say": "At sixty wears,", "cap": "At 60 wears," },
+        { "say": "that's just over a pound a wear.", "cap": "that's just over £1 a wear." }
+      ]},
+      { "id": "end", "pad": 0.6, "tail": 3.2, "phrases": [
+        { "say": "I'd pick black.", "cap": "I'd pick black." },
+        { "say": "What would you wear?", "cap": "What would you wear?" }
+      ]}
+    ]
+  },
+  "short": {
+    "scenes": [
+      { "id": "intro", "pad": 0.4, "tail": 0.9, "phrases": [
+        { "say": "Would you pay nine pounds more", "cap": "Would you pay £9 more" },
+        { "say": "for the black pair?", "cap": "for the black pair?" }
+      ]},
+      { "id": "look", "pad": 0.4, "tail": 0.7, "phrases": [
+        { "say": "I'm Jye-ah.", "cap": "I'm Jaya." },
+        { "say": "I tried these dungarees with my hoodie and trainers", "cap": "I tried these dungarees with my hoodie and trainers" },
+        { "say": "in juh-JACK.", "cap": "in Jejak." }
+      ]},
+      { "id": "compare", "pad": 0.4, "tail": 0.7, "phrases": [
+        { "say": "Green is cheaper.", "cap": "Green is cheaper." },
+        { "say": "But if I wear green twenty times,", "cap": "But if I wear green 20 times," },
+        { "say": "black wins at twenty-four.", "cap": "black wins at 24." }
+      ]},
+      { "id": "payoff", "pad": 0.4, "tail": 0.7, "phrases": [
+        { "say": "At sixty wears,", "cap": "At 60 wears," },
+        { "say": "black costs just over a pound a wear.", "cap": "black costs just over £1 a wear." }
+      ]},
+      { "id": "end", "pad": 0.5, "tail": 3.4, "phrases": [
+        { "say": "Which would you pick?", "cap": "Which would you pick?" }
+      ]}
+    ]
+  }
+}
