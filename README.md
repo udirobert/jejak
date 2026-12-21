@@ -13,6 +13,8 @@ Built with **Base44**. The frontend, data, auth, AI, automations and hosting all
 
 ## Stellar Hacks: Full Orbit — verifiable decision receipts
 
+**Demo video (54s, live production app):** https://youtu.be/CCPXTlBPa4w
+
 **Try it in one minute, no account:** open the [Price Desk](https://jejak.base44.app/market?piece=lucy-yak-original), change any assumption, then press **Seal this decision**. The exact scenario — prices, your assumptions, the verdict, the dated evidence behind it — freezes into a canonical `jejak.decision.v1` record whose SHA-256 is written to Stellar testnet as a transaction memo hash. Then press **check the fingerprint**: the receipt re-hashes to what the ledger holds. Press **change one penny**: it doesn't. The seal says what you assumed, not what is true — that distinction is the product.
 
 Most anchors on chain prove *transactions*. This one proves *reasoning*: what the evidence said, what you assumed, and when you decided.

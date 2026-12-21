@@ -147,3 +147,8 @@ The one-line version:
 | eBay evidence snapshot | `src/lib/marketSnapshot.js` |
 | OpenUI generation function | `base44/functions/openuiFieldBrief/entry.ts` |
 | Burn the Chat evidence | `docs/evidence/burn-the-chat/` |
+
+
+## 21 Dec 2026 — demo video published
+
+- The 53.5s Full Orbit demo film is live on YouTube, unlisted: https://youtu.be/CCPXTlBPa4w — title "Jejak — verifiable decision receipts | Stellar Hacks: Full Orbit", description carries the app URL, repo, and both proof transactions. Uploaded through the user's own channel via ego browser.
