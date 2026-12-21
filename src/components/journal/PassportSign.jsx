@@ -15,7 +15,7 @@ import MarginNote from "./MarginNote";
 // on the public ledger next to the record.
 //
 // If there's no passport yet, this says so plainly instead of hiding.
-export default function PassportSign({ recordHash, label, kind }) {
+export default function PassportSign({ recordHash, label, kind, onSigned }) {
   const { walletSession, setWalletSession } = useApp();
   const reduce = useReducedMotion();
   const [busy, setBusy] = useState(false);
@@ -30,7 +30,9 @@ export default function PassportSign({ recordHash, label, kind }) {
     try {
       const session = await signTraceRecord({ recordHash, label, kind });
       setWalletSession(session);
-      setResult(session?.passportActions?.[0] || null);
+      const action = session?.passportActions?.[0] || null;
+      setResult(action);
+      onSigned?.(action);
       toast.success("Signed. Your key is on the ledger now.");
     } catch (e) {
       const msg =
@@ -69,7 +71,9 @@ export default function PassportSign({ recordHash, label, kind }) {
       {result ? (
         <div className="mt-2">
           <p className="font-grotesk text-[13px] leading-relaxed text-journal-ink">
-            Signed. Your key is on the public ledger next to the record.
+            Signed. Your passkey&apos;s signature travels inside the receipt itself — anyone can
+            check it against your key, no trust in us required. The moment is journaled on the
+            public ledger too.
           </p>
           {result.explorerUrl && (
             <a
@@ -90,7 +94,7 @@ export default function PassportSign({ recordHash, label, kind }) {
         <>
           <p className="mt-1 font-grotesk text-[13px] leading-relaxed text-journal-ink-soft">
             We anchored this on our account, which proves nobody edited it afterwards. Your passkey
-            proves it is <em>your</em> trace.
+            signs the fingerprint itself — proof it is <em>your</em> record, verifiable offline.
           </p>
           <div className="mt-2.5">
             <JournalButton onClick={sign} disabled={busy} className={busy ? "opacity-60" : ""}>

@@ -208,3 +208,160 @@ export function tamperedCopy(record) {
   }
   return copy;
 }
+
+
+// ---------------------------------------------------------------------------
+// Receipt envelopes and passkey signatures
+//
+// The canonical record is what gets hashed — nothing else. Everything about
+// the seal's life after that moment (where the hash was anchored, who signed
+// it) is chain-of-custody metadata and MUST NOT be mixed into the hashed
+// content. The envelope keeps the two cleanly separated:
+//
+//   { jejak_receipt_format, receipt, chain_of_custody, signatures }
+//
+// The passkey signature block carries everything an independent verifier
+// needs — no trust in jejak required: the public key, the authenticator
+// data, the client data and the signature itself. WebAuthn signs
+// authenticatorData || SHA-256(clientDataJSON); the client data binds the
+// challenge, which is the receipt hash itself in raw bytes.
+// ---------------------------------------------------------------------------
+
+export function bytesToBase64Url(bytes) {
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  const b64 = typeof btoa !== "undefined" ? btoa(bin) : Buffer.from(bytes).toString("base64");
+  return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+export function base64UrlToBytes(str) {
+  const b64 = String(str).replace(/-/g, "+").replace(/_/g, "/");
+  const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+  if (typeof atob !== "undefined") {
+    const bin = atob(padded);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  return new Uint8Array(Buffer.from(padded, "base64"));
+}
+
+export function hexToBytes(hex) {
+  const clean = String(hex).toLowerCase().replace(/[^0-9a-f]/g, "");
+  const out = new Uint8Array(clean.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+  return out;
+}
+
+// WebAuthn authenticators produce DER-encoded ECDSA signatures; WebCrypto
+// verifies the IEEE-P1363 form (r || s, fixed width). Convert or throw.
+export function derToP1363(derBytes, width = 32) {
+  const der = derBytes instanceof Uint8Array ? derBytes : new Uint8Array(derBytes);
+  if (der[0] !== 0x30) throw new Error("Not a DER sequence.");
+  let offset = 2;
+  if (der[1] & 0x80) offset += der[1] & 0x7f; // long-form length (unused in practice)
+  const readInt = () => {
+    if (der[offset] !== 0x02) throw new Error("Expected DER integer.");
+    const len = der[offset + 1];
+    let start = offset + 2;
+    let end = start + len;
+    // strip a leading zero padding byte (sign-bit padding)
+    if (len > width && der[start] === 0) { start += 1; }
+    const bytes = der.slice(start, end);
+    offset = end;
+    return bytes;
+  };
+  const r = readInt();
+  const s = readInt();
+  const out = new Uint8Array(width * 2);
+  if (r.length > width || s.length > width) throw new Error("Integer wider than the curve width.");
+  out.set(r, width - r.length);
+  out.set(s, width * 2 - s.length);
+  return out;
+}
+
+// Build the self-contained receipt envelope. `canonicalJson` is the exact
+// string whose SHA-256 was anchored; it is stored verbatim (as parsed JSON —
+// re-canonicalisation reproduces the string byte for byte).
+export function buildEnvelope({ canonicalJson, hashHex, txHash, ledger, explorerUrl, signatures = [] }) {
+  return {
+    jejak_receipt_format: "jejak.decision.envelope.v1",
+    receipt: JSON.parse(canonicalJson),
+    chain_of_custody: {
+      sha256_hex: hashHex,
+      hash_input: "canonical key-sorted JSON of the receipt member — recompute with any stable-stringify implementation",
+      stellar_testnet: {
+        network: "Stellar Testnet",
+        memo_type: "MEMO_HASH (SHA-256)",
+        tx_hash: txHash,
+        ledger,
+        explorer_url: explorerUrl,
+      },
+    },
+    signatures,
+  };
+}
+
+// Accept every shape a receipt file can honestly arrive in and return the
+// canonical JSON string to hash:
+//   - the envelope (receipt member)
+//   - the legacy download (canonical record with stellar_testnet_proof merged in — strip it)
+//   - a bare canonical record
+export function extractCanonicalJson(parsed) {
+  if (!parsed || typeof parsed !== "object") throw new Error("Not a receipt file.");
+  if (parsed.jejak_receipt_format === "jejak.decision.envelope.v1" && parsed.receipt) {
+    return stableStringify(parsed.receipt);
+  }
+  const copy = JSON.parse(JSON.stringify(parsed));
+  delete copy.stellar_testnet_proof;
+  delete copy.jejak_receipt_format;
+  if (!copy.schema_version) throw new Error("No jejak.decision.v1 record found in this file.");
+  return stableStringify(copy);
+}
+
+// Verify one passkey signature block against a receipt hash. Returns a
+// verdict object — never throws for a merely-invalid signature, only for a
+// malformed companion. Works in the browser and in Node (webcrypto).
+export async function verifyPasskeySignature({ receiptHashHex, companion }) {
+  const fail = (reason) => ({ ok: false, reason });
+  if (!companion || companion.type !== "webauthn-passkey-signature-v1") {
+    return fail("not a passkey signature block");
+  }
+  try {
+    const clientDataBytes = base64UrlToBytes(companion.clientDataJSON);
+    const clientData = JSON.parse(new TextDecoder().decode(clientDataBytes));
+    if (clientData.type !== "webauthn.get") return fail("client data is not an assertion");
+    // The challenge must be the receipt hash itself, raw bytes, base64url —
+    // this is what binds the signature to this exact receipt.
+    const expectedChallenge = bytesToBase64Url(hexToBytes(receiptHashHex));
+    if (clientData.challenge !== expectedChallenge) {
+      return fail("challenge does not match the receipt hash — the passkey signed something else");
+    }
+    const authenticatorData = base64UrlToBytes(companion.authenticatorData);
+    const clientHash = new Uint8Array(await crypto.subtle.digest("SHA-256", clientDataBytes));
+    const signedBytes = new Uint8Array(authenticatorData.length + clientHash.length);
+    signedBytes.set(authenticatorData, 0);
+    signedBytes.set(clientHash, authenticatorData.length);
+
+    const keyBytes = base64UrlToBytes(companion.publicKey);
+    const key = await crypto.subtle.importKey(
+      "raw",
+      keyBytes,
+      { name: "ECDSA", namedCurve: "P-256" },
+      false,
+      ["verify"]
+    );
+    const sigBytes = derToP1363(base64UrlToBytes(companion.signature));
+    const ok = await crypto.subtle.verify(
+      { name: "ECDSA", hash: "SHA-256" },
+      key,
+      sigBytes,
+      signedBytes
+    );
+    return ok
+      ? { ok: true, origin: clientData.origin || null, credentialId: companion.credentialId || null }
+      : fail("signature does not verify against the embedded public key");
+  } catch (e) {
+    return fail(`malformed signature block: ${e?.message || e}`);
+  }
+}

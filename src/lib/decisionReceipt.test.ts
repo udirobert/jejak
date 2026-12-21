@@ -102,3 +102,149 @@ Deno.test("non-finite inputs seal as null rather than corrupting the record", ()
   });
   assertEquals(record.inputs.item_price_minor, null);
 });
+
+import {
+  base64UrlToBytes,
+  buildEnvelope,
+  bytesToBase64Url,
+  derToP1363,
+  extractCanonicalJson,
+  hexToBytes,
+  verifyPasskeySignature,
+} from "./decisionReceipt.js";
+
+Deno.test("envelope round-trips: extractCanonicalJson reproduces the sealed hash exactly", async () => {
+  const { scenario, cost, wear } = buyFixture();
+  const record = buildDecisionRecord({
+    piece, mode: "buy", scenario, cost, wear,
+    timestampISO: "2026-12-21T10:00:00Z",
+  });
+  const canonicalJson = stableStringify(record);
+  const hashHex = await sha256Hex(canonicalJson);
+  const envelope = buildEnvelope({
+    canonicalJson, hashHex, txHash: "abc", ledger: 123, explorerUrl: "https://x",
+  });
+  // serialize and reparse like a downloaded file would
+  const reparsed = JSON.parse(JSON.stringify(envelope));
+  const extracted = extractCanonicalJson(reparsed);
+  assertEquals(extracted, canonicalJson);
+  assertEquals(await sha256Hex(extracted), hashHex);
+});
+
+Deno.test("extractCanonicalJson strips the legacy merged proof block", async () => {
+  const { scenario, cost, wear } = buyFixture();
+  const record = buildDecisionRecord({
+    piece, mode: "buy", scenario, cost, wear,
+    timestampISO: "2026-12-21T10:00:00Z",
+  });
+  const canonicalJson = stableStringify(record);
+  const legacy = { ...JSON.parse(canonicalJson), stellar_testnet_proof: { tx_hash: "x" } };
+  assertEquals(extractCanonicalJson(legacy), canonicalJson);
+  // bare record also works
+  assertEquals(extractCanonicalJson(JSON.parse(canonicalJson)), canonicalJson);
+});
+
+Deno.test("derToP1363 converts DER integers with and without sign padding", () => {
+  // r and s both 32 bytes, r with leading zero padding (33 bytes in DER)
+  const r = new Uint8Array(32); r[31] = 7; r[0] = 0x80; // high bit set -> DER pads
+  const s = new Uint8Array(32); s[31] = 9;
+  const der = new Uint8Array([
+    0x30, 0x44,
+    0x02, 0x21, 0x00, ...r, // 33 bytes with pad
+    0x02, 0x20, ...s,       // 32 bytes
+  ]);
+  const out = derToP1363(der);
+  assertEquals(out.length, 64);
+  assertEquals(out[31], 7);
+  assertEquals(out[0], 0x80);
+  assertEquals(out[63], 9);
+});
+
+async function fabricatePasskeySignature(receiptHashHex: string, { wrongChallenge = false } = {}) {
+  const keyPair = await crypto.subtle.generateKey(
+    { name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"],
+  );
+  const rawKey = new Uint8Array(await crypto.subtle.exportKey("raw", keyPair.publicKey));
+  const challengeBytes = wrongChallenge
+    ? crypto.getRandomValues(new Uint8Array(32))
+    : hexToBytes(receiptHashHex);
+  const clientDataJSON = new TextEncoder().encode(JSON.stringify({
+    type: "webauthn.get",
+    challenge: bytesToBase64Url(challengeBytes),
+    origin: "https://jejak.base44.app",
+  }));
+  const authenticatorData = crypto.getRandomValues(new Uint8Array(37));
+  const clientHash = new Uint8Array(await crypto.subtle.digest("SHA-256", clientDataJSON));
+  const signedBytes = new Uint8Array(authenticatorData.length + clientHash.length);
+  signedBytes.set(authenticatorData, 0);
+  signedBytes.set(clientHash, authenticatorData.length);
+  // sign in P1363 then convert to DER-ish (Deno webcrypto emits P1363; the
+  // verify path expects DER, so produce DER from the raw parts)
+  const p1363 = new Uint8Array(await crypto.subtle.sign(
+    { name: "ECDSA", hash: "SHA-256" }, keyPair.privateKey, signedBytes,
+  ));
+  const toDerInt = (x: Uint8Array) => {
+    let i = 0;
+    while (i < x.length - 1 && x[i] === 0) i++;
+    let v = x.slice(i);
+    const pad = v[0] & 0x80 ? 1 : 0;
+    const out = new Uint8Array(2 + v.length + pad);
+    out[0] = 0x02; out[1] = v.length + pad;
+    if (pad) out[2] = 0;
+    out.set(v, 2 + pad);
+    return out;
+  };
+  const rd = toDerInt(p1363.slice(0, 32));
+  const sd = toDerInt(p1363.slice(32, 64));
+  const der = new Uint8Array(2 + rd.length + sd.length);
+  der[0] = 0x30; der[1] = rd.length + sd.length;
+  der.set(rd, 2); der.set(sd, 2 + rd.length);
+  return {
+    companion: {
+      type: "webauthn-passkey-signature-v1",
+      credentialId: "test-cred",
+      publicKey: bytesToBase64Url(rawKey),
+      authenticatorData: bytesToBase64Url(authenticatorData),
+      clientDataJSON: bytesToBase64Url(clientDataJSON),
+      signature: bytesToBase64Url(der),
+    },
+  };
+}
+
+Deno.test("a genuine passkey signature over the receipt hash verifies", async () => {
+  const { scenario, cost, wear } = buyFixture();
+  const record = buildDecisionRecord({
+    piece, mode: "buy", scenario, cost, wear,
+    timestampISO: "2026-12-21T10:00:00Z",
+  });
+  const hashHex = await sha256Hex(stableStringify(record));
+  const { companion } = await fabricatePasskeySignature(hashHex);
+  const verdict = await verifyPasskeySignature({ receiptHashHex: hashHex, companion });
+  assertEquals(verdict.ok, true);
+});
+
+Deno.test("a signature over a different challenge is rejected — binding is to the exact receipt", async () => {
+  const { scenario, cost, wear } = buyFixture();
+  const record = buildDecisionRecord({
+    piece, mode: "buy", scenario, cost, wear,
+    timestampISO: "2026-12-21T10:00:00Z",
+  });
+  const hashHex = await sha256Hex(stableStringify(record));
+  const { companion } = await fabricatePasskeySignature(hashHex, { wrongChallenge: true });
+  const verdict = await verifyPasskeySignature({ receiptHashHex: hashHex, companion });
+  assertEquals(verdict.ok, false);
+  assertEquals(typeof (verdict as { reason?: string }).reason, "string");
+});
+
+Deno.test("a genuine signature checked against the tampered receipt hash fails — one penny breaks the signature too", async () => {
+  const { scenario, cost, wear } = buyFixture();
+  const record = buildDecisionRecord({
+    piece, mode: "buy", scenario, cost, wear,
+    timestampISO: "2026-12-21T10:00:00Z",
+  });
+  const hashHex = await sha256Hex(stableStringify(record));
+  const { companion } = await fabricatePasskeySignature(hashHex);
+  const tamperedHash = await sha256Hex(stableStringify(tamperedCopy(record)));
+  const verdict = await verifyPasskeySignature({ receiptHashHex: tamperedHash, companion });
+  assertEquals(verdict.ok, false);
+});

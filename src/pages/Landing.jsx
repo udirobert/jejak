@@ -409,6 +409,49 @@ export default function Landing() {
 
       <JournalFilm />
 
+      {/* ── Seal the decision ──────────────────────────────── */}
+      <section className="border-t border-journal-rule bg-journal-card/50">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-10 md:flex-row md:items-center md:gap-12 md:px-10 md:py-14">
+          <div className="md:flex-1">
+            <p className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-stamp">
+              New · the decision, sealed
+            </p>
+            <h2 className="mt-3 font-serif-display text-3xl leading-[1.05] text-journal-ink md:text-5xl" style={displayFont}>
+              Proof of what you knew, <em className="italic text-journal-stamp">when you knew it.</em>
+            </h2>
+            <p className="mt-4 max-w-lg font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
+              When the verdict is yours, press <span className="font-medium text-journal-ink">seal this decision</span>.
+              The exact scenario — the prices, your assumptions, the evidence behind them — freezes into a record
+              whose fingerprint lands on a public ledger nobody can edit. Change one penny afterwards and the
+              fingerprint breaks. Your passport can sign it too, and the receipt carries everything a skeptic
+              needs to check it — no trust in us required.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-5">
+              <JournalButton to="/market?piece=lucy-yak-original">Try it on the dungarees</JournalButton>
+              <Link to="/demo" className="font-grotesk text-sm text-journal-ink underline underline-offset-4 hover:text-journal-stamp">
+                or watch the live demo first
+              </Link>
+            </div>
+          </div>
+          <div className="md:w-80">
+            <div className="border border-journal-rule bg-journal-paper p-4 shadow-[0_10px_24px_-14px_rgba(30,27,22,0.35)]">
+              <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft">A sealed receipt</p>
+              <div className="mt-2 space-y-1 font-mono text-[10px] leading-relaxed text-journal-ink-soft">
+                <p>scenario: dungarees · 60 wears</p>
+                <p>verdict: £3.20 per wear</p>
+                <p className="truncate">fingerprint: 729151067339b919…</p>
+                <p className="truncate">tx: a79f7937e3ec… · ledger 6367163</p>
+                <p className="text-journal-stamp">signed by your passkey</p>
+              </div>
+              <p className="mt-2 border-t border-journal-rule pt-2 font-grotesk text-[12px] leading-relaxed text-journal-ink-soft">
+                It says what you <span className="italic">assumed</span> — not what is true. The ledger is what
+                keeps that honest.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <SocialLoopSection />
 
       {/* ── Follow one hoodie ───────────────────────────────── */}

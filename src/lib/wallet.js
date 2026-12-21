@@ -156,6 +156,9 @@ async function deploySmartAccountSession({
       category: "All categories",
       active: true,
     },
+    passkeyPublicKeyB64: passkeyPublicKey
+      ? bytesToBase64Url(passkeyPublicKey)
+      : null,
     signers: [
       {
         id: credentialId.slice(0, 10),
@@ -543,30 +546,106 @@ export async function signTraceRecord({ recordHash, label, kind = "trace" } = {}
   const session = loadStoredSession();
   if (!session) throw new Error("Create your Jejak passport first.");
 
-  const hash = String(recordHash || "")
+  const fullHash = String(recordHash || "")
     .toLowerCase()
-    .replace(/[^0-9a-f]/g, "")
-    .slice(0, 16);
+    .replace(/[^0-9a-f]/g, "");
+  const hash = fullHash.slice(0, 16);
   if (!hash) throw new Error("No anchored record to sign yet.");
 
-  // The relayer stores a short summary in the transaction's data field.
-  const relayRes = await sign(`${kind}:${hash}`);
+  // The signature itself: the passkey signs the full receipt hash as the
+  // WebAuthn challenge — raw bytes, not a truncation. The assertion is
+  // captured whole, so anyone can verify it later against the passport's
+  // public key without trusting jejak or the relayer.
+  let passkeySignature = null;
+  if (
+    session.provider === "smart-account-kit" &&
+    !session.simulatedPasskey &&
+    isPasskeySupported() &&
+    /^[0-9a-f]{64}$/.test(fullHash)
+  ) {
+    const challengeBytes = new Uint8Array(
+      fullHash.match(/../g).map((b) => parseInt(b, 16))
+    );
+    let assertion;
+    try {
+      assertion = await navigator.credentials.get({
+        publicKey: {
+          challenge: challengeBytes,
+          rpId: getEffectiveRpId(),
+          allowCredentials: session.credentialId
+            ? [{ type: "public-key", id: base64UrlToBytes(session.credentialId) }]
+            : undefined,
+          userVerification: "required",
+          timeout: 60000,
+        },
+      });
+    } catch (e) {
+      const err = new Error(
+        e?.name === "SecurityError"
+          ? "Passkey signing is blocked inside an embedded iframe."
+          : "Biometric signature was cancelled."
+      );
+      err.code = e?.name === "SecurityError" ? "IFRAME_BLOCKED" : "PASSKEY_CANCELLED";
+      throw err;
+    }
+    passkeySignature = {
+      type: "webauthn-passkey-signature-v1",
+      credentialId: session.credentialId,
+      rpId: session.rpId || getEffectiveRpId(),
+      publicKey: session.passkeyPublicKeyB64 || null,
+      authenticatorData: bytesToBase64Url(new Uint8Array(assertion.response.authenticatorData)),
+      clientDataJSON: bytesToBase64Url(new Uint8Array(assertion.response.clientDataJSON)),
+      signature: bytesToBase64Url(new Uint8Array(assertion.response.signature)),
+      signedAt: new Date().toISOString(),
+      challenge_binding: "challenge is the receipt SHA-256 as raw bytes — the signature speaks for exactly this receipt",
+    };
+    if (!passkeySignature.publicKey) {
+      // Passports created before the pubkey was stored locally cannot produce
+      // a verifiable companion — the honest answer is a fresh passport.
+      passkeySignature.unverifiable_reason =
+        "this passport was created before public keys were stored — recreate it for a verifiable signature";
+    }
+  }
+
+  // The relayer journals the co-sign on-chain: a short summary in the data
+  // field, fee sponsored. This transaction is the ledger beat — the
+  // cryptographic proof lives in the captured assertion above.
+  const relayRes = await base44.functions
+    .invoke("stellarFeeRelayer", {
+      action: "sign_session_challenge",
+      contractId: session.address.startsWith("C")
+        ? session.address
+        : `C${session.address.slice(1)}`,
+      targetContract: OZ_SMART_ACCOUNT_TESTNET.spendingLimitPolicyContract,
+      meta: `${kind}:${hash}`.slice(0, 28),
+    })
+    .catch((e) => ({ data: { ok: false, error: e?.message } }));
+
+  if (!relayRes?.data?.ok) {
+    const err = new Error(
+      relayRes?.data?.error || "Relayer failed to sponsor signature."
+    );
+    err.code = relayRes?.data?.code || "RELAYER_FAILURE";
+    throw err;
+  }
+
   const nowIso = new Date().toISOString();
   const actionEntry = {
     id: `act-trace-${Date.now()}`,
     type: kind === "decision" ? "Decision receipt signed" : "Trace record signed",
     detail: label ? `${label} · ${hash.slice(0, 12)}` : `record ${hash.slice(0, 12)}`,
-    hash: relayRes?.hash,
-    ledger: relayRes?.ledger,
-    explorerUrl: relayRes?.explorerUrl,
+    hash: relayRes?.hash || relayRes?.data?.hash,
+    ledger: relayRes?.ledger || relayRes?.data?.ledger,
+    explorerUrl: relayRes?.explorerUrl || relayRes?.data?.explorerUrl,
     createdAt: nowIso,
     simulated: false,
+    passkeySignature,
   };
 
   const updated = {
     ...session,
     passportActions: [actionEntry, ...(session.passportActions || [])],
-    lastSponsoredTx: relayRes,
+    lastSponsoredTx: relayRes?.data || relayRes,
   };
   saveStoredSession(updated);
   return updated;

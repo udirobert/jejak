@@ -990,6 +990,18 @@ function MarketDesk() {
                   </div>
                 </div>
 
+                {/* the verdict below can be sealed — say so before the long sheet, or nobody finds it */}
+                {piece && !evidenceOnly && sealVerdict && (
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById("decision-seal")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" })}
+                    className="mt-2 flex w-full items-center justify-between border border-dashed border-journal-stamp/60 bg-journal-stamp/5 px-3 py-2 text-left font-grotesk text-[13px] text-journal-ink transition hover:bg-journal-stamp/10"
+                  >
+                    <span>The desk has a verdict. When it is yours, you can seal it — fingerprint on a public ledger, signed by your passkey.</span>
+                    <span className="ml-3 shrink-0 font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-stamp">seal it ↓</span>
+                  </button>
+                )}
+
                 {/* OpenUI sheet */}
                 <div className="mt-2" key={`${key}-${mode}-${evidenceOnly}`} style={reduce ? undefined : { animation: "mk-fade-in 0.4s ease-out" }}>
                   <DeskContext.Provider value={desk}>
@@ -1005,6 +1017,7 @@ function MarketDesk() {
 
                 {/* the decision receipt — sealing is the one act that isn't ephemeral */}
                 {piece && !evidenceOnly && sealVerdict && (
+                  <div id="decision-seal">
                   <DecisionSeal
                     key={sealKey}
                     piece={piece}
@@ -1019,6 +1032,7 @@ function MarketDesk() {
                     observed={observed || retailObserved}
                     evidenceKind={sealEvidenceKind}
                   />
+                  </div>
                 )}
 
                 {/* imported rows management — separate from the maths */}

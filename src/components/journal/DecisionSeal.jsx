@@ -4,9 +4,11 @@ import { CheckCircle2, Download, ExternalLink, Fingerprint, Loader2, XCircle } f
 import { base44 } from "@/api/base44Client";
 import {
   buildDecisionRecord,
+  buildEnvelope,
   sha256Hex,
   stableStringify,
   tamperedCopy,
+  verifyPasskeySignature,
 } from "@/lib/decisionReceipt";
 import { vibrate } from "@/lib/haptics";
 import Stamp from "./Stamp";
@@ -43,6 +45,8 @@ export default function DecisionSeal({
   const [verifyResult, setVerifyResult] = useState(null);
   const [tamper, setTamper] = useState(false);
   const [showJson, setShowJson] = useState(false);
+  const [passkeySig, setPasskeySig] = useState(null);
+  const [sigVerdict, setSigVerdict] = useState(null);
 
   const previewRecord = useMemo(
     () =>
@@ -149,6 +153,13 @@ export default function DecisionSeal({
         onChainHashHex: data.onChainHashHex || null,
         tampered,
       });
+      if (passkeySig) {
+        const sv = await verifyPasskeySignature({
+          receiptHashHex: recomputedHex,
+          companion: passkeySig,
+        });
+        setSigVerdict({ ...sv, tampered });
+      }
     } catch {
       setVerifyResult({
         matched: false,
@@ -165,17 +176,14 @@ export default function DecisionSeal({
   const download = () => {
     if (!sealed) return;
     vibrate(6);
-    const payload = {
-      ...JSON.parse(sealed.canonicalJson),
-      stellar_testnet_proof: {
-        network: "Stellar Testnet",
-        memo_type: "MEMO_HASH (SHA-256)",
-        sha256_hex: sealed.hashHex,
-        tx_hash: sealed.txHash,
-        ledger: sealed.ledger,
-        explorer_url: sealed.explorerUrl,
-      },
-    };
+    const payload = buildEnvelope({
+      canonicalJson: sealed.canonicalJson,
+      hashHex: sealed.hashHex,
+      txHash: sealed.txHash,
+      ledger: sealed.ledger,
+      explorerUrl: sealed.explorerUrl,
+      signatures: passkeySig ? [passkeySig] : [],
+    });
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -323,11 +331,46 @@ export default function DecisionSeal({
         </motion.div>
       )}
 
+      {sigVerdict && (
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={`mt-2 border p-2.5 font-grotesk text-[13px] leading-relaxed ${
+            sigVerdict.ok
+              ? "border-journal-rule bg-journal-card text-journal-ink"
+              : "border-journal-stamp bg-journal-card text-journal-ink"
+          }`}
+        >
+          {sigVerdict.ok ? (
+            <p>
+              <CheckCircle2 size={13} className="mr-1 inline text-journal-stamp" />
+              Passport signature verifies — your passkey signed exactly this receipt. Check it
+              yourself: the receipt JSON carries everything needed.
+            </p>
+          ) : (
+            <p>
+              <XCircle size={13} className="mr-1 inline text-journal-stamp" />
+              {sigVerdict.tampered
+                ? "The passport signature breaks too — one penny changed and even your own key no longer speaks for it."
+                : `Passport signature does not verify — ${sigVerdict.reason || "the record changed"}.`}
+            </p>
+          )}
+        </motion.div>
+      )}
+
       <div className="mt-2">
         <MarginNote tone="stamp">what you assumed, kept honest</MarginNote>
       </div>
 
-      <PassportSign recordHash={sealed.hashHex} label={`${mode} decision`} kind="decision" />
+      <PassportSign
+        recordHash={sealed.hashHex}
+        label={`${mode} decision`}
+        kind="decision"
+        onSigned={(action) => {
+          setSigVerdict(null);
+          setPasskeySig(action?.passkeySignature || null);
+        }}
+      />
     </div>
   );
 }
