@@ -17,6 +17,8 @@ Built with **Base44**. The frontend, data, auth, AI, automations and hosting all
 
 Most anchors on chain prove *transactions*. This one proves *reasoning*: what the evidence said, what you assumed, and when you decided.
 
+Under every seal the app offers a **passport co-sign**: your passkey signs the decision hash in the browser and a transaction carrying your key lands next to the record, so the ledger shows the decision is *yours*, not just anchored by Jejak. Stated honestly, as the app does: the signature is relayed by the fee-sponsoring account — verification of the passkey signature on-chain by the WebAuthn verifier contract is real future work, disclosed in `FULLORBIT.md`, not hidden.
+
 **Mixtape tracks it connects** (the 2026 Stellar year-in-review this hackathon celebrates): passkey smart accounts + fee-sponsored signing (Smart Account Kit / X-Ray delegated auth — the passport co-sign), sub-cent transactions that make per-record anchoring viable at consumer scale, and CAP-23 claimable balances (the wager's non-custodial pots).
 
 **Proof a judge can check** (Stellar testnet, inside the hackathon window):

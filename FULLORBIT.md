@@ -105,7 +105,7 @@ equal to the receipt SHA-256, timestamped inside the window:
 - [x] Decision anchor tx (browser-driven, clicked through the real UI): `9d799fff3c201004ac682178553bc7f44bfd4680fa8133b99cb793e399a6d92f` — ledger **6366804**, 2026-12-21T12:54:36Z · [explorer](https://stellar.expert/explorer/testnet/tx/9d799fff3c201004ac682178553bc7f44bfd4680fa8133b99cb793e399a6d92f)
 - [x] Verify round-trip: the sealed receipt re-hashes to the anchored memo — **match**, browser-verified ("exactly what was sealed, down to the penny")
 - [x] Tamper test: one penny added to the sealed price — **mismatch**, browser-verified ("edit anything and the seal no longer speaks for it")
-- [ ] Passport co-sign tx: `_` (UI wired — passkey sign flows through the existing relayer; untested end-to-end)
+- [ ] Passport co-sign tx: `_` (UI wired — passkey sign flows through the existing relayer. Decision 21 Dec: not tested end-to-end — a virtual-authenticator harness is hours of harness work for the most optional demo beat, so the limitation is stated in the README instead, exactly as the honesty rule prefers)
 - [ ] Stretch — field attestation tx: `_` (not started)
 
 **Verified in production the same day** (21 Dec 2026), app-domain invoke path
