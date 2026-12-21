@@ -139,6 +139,7 @@ The one-line version:
 | OpenUI component library + validator | `src/openui/` |
 | Price Desk spec | [`price-desk.md`](./price-desk.md) |
 | Burn the Chat submission + featured demo spec | [`burn-the-chat.md`](./burn-the-chat.md) |
+| Product Hunt GPT-6.3 Astra Challenge kit | [`product-hunt-astra.md`](./product-hunt-astra.md) |
 | Price Desk maths + intake | `src/lib/priceDesk.js` |
 | eBay evidence snapshot | `src/lib/marketSnapshot.js` |
 | OpenUI generation function | `base44/functions/openuiFieldBrief/entry.ts` |
