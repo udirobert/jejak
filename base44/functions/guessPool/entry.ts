@@ -406,6 +406,22 @@ export default async function (req: Request) {
         }
       }
 
+      // A re-resolve moves nothing, but the attestation still belongs to the
+      // round: read back the snapshot stored with the current winner so the
+      // proof is visible every time the field is revealed, not only on the
+      // exact settle that wrote it.
+      if (!attestation && ranked.length && !waiting) {
+        const winnerRow = ranked[0]?.g;
+        if (winnerRow?.attestation_tx) {
+          attestation = {
+            tx: winnerRow.attestation_tx,
+            hash: winnerRow.attestation_hash,
+            explorer: EXPLORER_TX(winnerRow.attestation_tx),
+            canonical: winnerRow.attestation_json || null,
+          };
+        }
+      }
+
       return Response.json({
         ok: true,
         // The whole field, across every round.
