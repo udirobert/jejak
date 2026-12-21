@@ -216,3 +216,4 @@ done with days to spare.
 - [x] Fresh in-window testnet txs cited above with explorer links
 - [x] Run instructions verified from a clean clone — 21 Dec: fresh clone → `npm install` → `.env` with the two public values → `npm run dev` → sealed on testnet, ledger 6367631. Found and fixed: `base44 dev` dead-ends at login for judges; the zero-login path is now documented first
 - [x] Demo video: 53.5s, the four beats captured in the live production app — 21 Dec, `video/fullorbit/` (recipe tracked; published unlisted: https://youtu.be/CCPXTlBPa4w, output gitignored). Needs YouTube upload by the user
+- [x] **Submitted on DoraHacks** — 21 Dec: build page https://dorahacks.io/build/55816 (video auto-embeds at top), status "under review", editable until judging. Contact: user's Telegram/Discord on file with organizers.
