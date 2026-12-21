@@ -215,4 +215,4 @@ done with days to spare.
 - [x] README section: Full Orbit architecture, in-window/prior-work split, tx hashes, run instructions — done 21 Dec
 - [x] Fresh in-window testnet txs cited above with explorer links
 - [x] Run instructions verified from a clean clone — 21 Dec: fresh clone → `npm install` → `.env` with the two public values → `npm run dev` → sealed on testnet, ledger 6367631. Found and fixed: `base44 dev` dead-ends at login for judges; the zero-login path is now documented first
-- [ ] Demo video (60–90s, required-in-practice): the four beats above in the live app
+- [x] Demo video: 53.5s, the four beats captured in the live production app — 21 Dec, `video/fullorbit/` (recipe tracked, output gitignored). Needs YouTube upload by the user

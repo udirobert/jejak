@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; }
+  body {
+    background: #F3EDE2;
+    color: #1E1B16;
+    font-family: "Schibsted Grotesk", sans-serif;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    position: relative;
+  }
+  /* paper grain-ish vignette */
+  body::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(255,255,255,.5), transparent 55%),
+      radial-gradient(ellipse at 85% 90%, rgba(30,27,22,.06), transparent 60%);
+  }
+  .word { font-family: Fraunces, serif; font-style: italic; font-size: 30px; color: #1E1B16; opacity: .75; letter-spacing: .01em; }
+  h1 { font-family: Fraunces, serif; font-weight: 560; font-size: 92px; margin: 18px 0 10px; letter-spacing: -0.015em; }
+  .sub { font-size: 27px; opacity: .82; margin-top: 6px; }
+  .rule { width: 120px; height: 2px; background: #C8442B; margin: 34px 0 26px; transform: rotate(-.6deg); }
+  .mono { font-family: "IBM Plex Mono", monospace; font-size: 15px; letter-spacing: .18em; text-transform: uppercase; opacity: .6; }
+  .stamp {
+    position: absolute; right: 90px; top: 84px;
+    font-family: "IBM Plex Mono", monospace; font-size: 13px; letter-spacing: .14em;
+    color: #C8442B; border: 2px solid #C8442B; border-radius: 4px;
+    padding: 8px 14px; transform: rotate(6deg); opacity: .8; text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+  <div class="stamp">Stellar testnet</div>
+  <div class="word">jejak — a second opinion before you buy</div>
+  <h1>Seal this decision.</h1>
+  <div class="sub">What the evidence said, what you assumed, when you decided — anchored forever.</div>
+  <div class="rule"></div>
+  <div class="mono">Stellar Hacks · Full Orbit · December 2026</div>
+</body>
+</html>
