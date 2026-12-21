@@ -48,6 +48,40 @@ npx base44 --app-id 6ace77fd3de4615d81326900 site deploy --no-build -y
 ```
 
 Use full `npx base44 deploy -y` only when functions or entities actually change.
+
+### Publishing: CLI deploys do not reach production functions (21 Dec 2026)
+
+This app's source is **builder-managed**, and that changes what `deploy` means:
+
+- `npx base44 deploy -y` uploads entity schemas, function source and the site —
+  and the **site does go live**. But **function updates do not reach the
+  production runtime**: invocations keep hitting the last published version
+  even though the source on the platform is correct, the coding-API redeploy
+  compiles clean, and the CLI says "deployed". The tell is a response missing
+  fields the new code always returns (probe with a curl like the one above).
+- Publishing is a separate act over the public API, no dashboard login needed:
+
+```bash
+# 1. Snapshot the current builder state (functions included)
+npx base44 api fetch POST "/api/apps/{app_id}/app-checkpoints" \
+  --body '{"name":"what changed"}'
+# → {"created":true,"checkpoint_id":"…"}
+
+# 2. Publish that checkpoint to production
+npx base44 api fetch POST "/api/apps/{app_id}/deploy" \
+  --body '{"checkpoint_id":"<id from step 1>"}'
+```
+
+  `git_commit_hash` is refused for this app
+  (`git_commit_hash_not_supported` — "source is managed by Base44"); the
+  checkpoint route is the only CLI-path publish. The builder dashboard's own
+  publish button does the same thing.
+- **Consequence for partial deploys:** a site-only deploy can put new UI in
+  front of an unpublished function. If the UI depends on new response fields,
+  it must treat their absence as an honest failure, not a degraded success —
+  the decision-seal card rejects seal responses without `recordHashHex` for
+  exactly this reason (21 Dec 2026, the half-published state was live for
+  about an hour).
 After any site deploy, verify the production HTML references the expected bundle
 and that public settings resolve under the real app id rather than `undefined`.
 

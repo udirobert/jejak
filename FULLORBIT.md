@@ -108,9 +108,17 @@ equal to the receipt SHA-256, timestamped inside the window:
 - [ ] Passport co-sign tx: `_` (UI wired — passkey sign flows through the existing relayer; untested end-to-end)
 - [ ] Stretch — field attestation tx: `_` (not started)
 
-**Not yet deployed to production.** Evidence above is real testnet, driven
-through the local backend — the same function code that deploys. Production
-verification entries belong in `docs/progress.md` after deploy.
+**Verified in production the same day** (21 Dec 2026), app-domain invoke path
+on `jejak.base44.app`, both transactions independently confirmed on Horizon:
+
+- [x] Production anchor tx (CLI round-trip): `b5ae57190776a2f0ca0317547163ce9a384524bf62b54174f101a397be0f0362` — ledger **6367152**, 2026-12-21T13:23:37Z, memo hash `9f51dab6b98812f7154852f8fcdbaccc05db532a2e688d35f39ed3dc664625cd` · [explorer](https://stellar.expert/explorer/testnet/tx/b5ae57190776a2f0ca0317547163ce9a384524bf62b54174f101a397be0f0362)
+- [x] Production anchor tx (clicked through the live UI): `a79f7937e3ec5b1636b0669a97de587f9b268c158869075b80ea88e071a0b711` — ledger **6367163** · [explorer](https://stellar.expert/explorer/testnet/tx/a79f7937e3ec5b1636b0669a97de587f9b268c158869075b80ea88e071a0b711)
+- [x] Production verify round-trip: **match** ("exactly what was sealed, down to the penny") · tamper: **mismatch** ("one penny changed and the fingerprint broke") — both in the live UI
+
+Production deploy note: CLI resource deploys upload function source but do not
+publish it for builder-managed apps. Publishing is a separate act —
+`POST /api/apps/{app_id}/app-checkpoints` then `POST /api/apps/{app_id}/deploy`
+with the checkpoint id (see `docs/deploy.md`).
 
 ## Risks
 
@@ -125,6 +133,6 @@ verification entries belong in `docs/progress.md` after deploy.
 
 - [x] Repo public (`udirobert/jejak`)
 - [ ] README section or this file linked from README: Full Orbit architecture, in-window/prior-work split, contract IDs, run instructions
-- [ ] Fresh in-window testnet txs cited above with explorer links
+- [x] Fresh in-window testnet txs cited above with explorer links
 - [ ] Run instructions verified from a clean clone (`npm install`, `base44 dev`)
 - [ ] Demo video optional but cheap to make: the four beats above are already the product flow
