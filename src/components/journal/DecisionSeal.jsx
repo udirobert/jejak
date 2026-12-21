@@ -1,0 +1,322 @@
+import React, { useMemo, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { CheckCircle2, Download, ExternalLink, Fingerprint, Loader2, XCircle } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import {
+  buildDecisionRecord,
+  sha256Hex,
+  stableStringify,
+  tamperedCopy,
+} from "@/lib/decisionReceipt";
+import { vibrate } from "@/lib/haptics";
+import Stamp from "./Stamp";
+import MarginNote from "./MarginNote";
+import PassportSign from "./PassportSign";
+
+// The decision receipt — sealing a Price Desk scenario.
+//
+// Everything on the desk is editable and ephemeral on purpose. Sealing is the
+// deliberate exception: freeze the inputs, the evidence basis and the verdict
+// into one canonical record, write its fingerprint to the public ledger, and
+// the scenario can be checked later — same record, same fingerprint; one penny
+// different, a different fingerprint. The seal says what was assumed. It is
+// not advice, and it is not the truth about the market.
+
+export default function DecisionSeal({
+  piece,
+  mode,
+  scenario,
+  cost,
+  wear,
+  resell,
+  stock,
+  bench,
+  cited,
+  observed,
+  evidenceKind,
+}) {
+  const reduce = useReducedMotion();
+  const [busy, setBusy] = useState(false);
+  const [sealed, setSealed] = useState(null);
+  const [error, setError] = useState(null);
+  const [verifying, setVerifying] = useState(false);
+  const [verifyResult, setVerifyResult] = useState(null);
+  const [tamper, setTamper] = useState(false);
+  const [showJson, setShowJson] = useState(false);
+
+  const previewRecord = useMemo(
+    () =>
+      buildDecisionRecord({
+        piece,
+        mode,
+        scenario,
+        cost,
+        wear,
+        resell,
+        stock,
+        bench,
+        cited,
+        observed,
+        evidenceKind,
+        timestampISO: "(sealed time goes here)",
+      }),
+    [piece, mode, scenario, cost, wear, resell, stock, bench, cited, observed, evidenceKind]
+  );
+
+  const seal = async () => {
+    vibrate([0, 10, 20, 10]);
+    setBusy(true);
+    setError(null);
+    setVerifyResult(null);
+    setTamper(false);
+    const record = buildDecisionRecord({
+      piece,
+      mode,
+      scenario,
+      cost,
+      wear,
+      resell,
+      stock,
+      bench,
+      cited,
+      observed,
+      evidenceKind,
+      timestampISO: new Date().toISOString(),
+    });
+    const canonicalJson = stableStringify(record);
+    const hashHex = await sha256Hex(canonicalJson);
+    try {
+      const res = await base44.functions.invoke("stellarMakerPayout", {
+        action: "anchor_decision",
+        pieceId: piece.id ?? piece.name,
+        mode,
+        canonicalJson,
+      });
+      const data = res?.data || {};
+      if (!data.ok || !data.hash) {
+        throw new Error(data.error || "The ledger could not be reached.");
+      }
+      setSealed({
+        record,
+        canonicalJson,
+        hashHex: data.recordHashHex || hashHex,
+        txHash: data.hash,
+        ledger: data.ledger,
+        explorerUrl:
+          data.explorerUrl || `https://stellar.expert/explorer/testnet/tx/${data.hash}`,
+      });
+      vibrate([0, 30, 40, 60]);
+    } catch (e) {
+      setError(
+        e?.message ||
+          "Could not seal this right now — nothing was written. The scenario is unchanged."
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verify = async (tampered) => {
+    if (!sealed) return;
+    vibrate(8);
+    setVerifying(true);
+    try {
+      const jsonToHash = tampered
+        ? stableStringify(tamperedCopy(sealed.record))
+        : sealed.canonicalJson;
+      const recomputedHex = await sha256Hex(jsonToHash);
+      const res = await base44.functions.invoke("stellarMakerPayout", {
+        action: "verify_provenance",
+        txHash: sealed.txHash,
+        expectedHashHex: recomputedHex,
+      });
+      const data = res?.data || {};
+      setVerifyResult({
+        matched: tampered ? false : Boolean(data.verified),
+        unverifiable: !tampered && data.verificationStatus === "unverifiable",
+        recomputedHex,
+        onChainHashHex: data.onChainHashHex || null,
+        tampered,
+      });
+    } catch {
+      setVerifyResult({
+        matched: false,
+        unverifiable: !tampered,
+        recomputedHex: null,
+        onChainHashHex: null,
+        tampered,
+      });
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const download = () => {
+    if (!sealed) return;
+    vibrate(6);
+    const payload = {
+      ...JSON.parse(sealed.canonicalJson),
+      stellar_testnet_proof: {
+        network: "Stellar Testnet",
+        memo_type: "MEMO_HASH (SHA-256)",
+        sha256_hex: sealed.hashHex,
+        tx_hash: sealed.txHash,
+        ledger: sealed.ledger,
+        explorer_url: sealed.explorerUrl,
+      },
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `jejak-decision-${piece.id ?? "piece"}-${mode}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  if (!sealed) {
+    return (
+      <div className="mt-3 border border-dashed border-journal-rule bg-journal-card/60 p-3">
+        <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft">
+          Seal this decision
+        </p>
+        <p className="mt-1 font-grotesk text-[13px] leading-relaxed text-journal-ink-soft">
+          Everything on this desk is yours to change — sealing is the one act that isn&apos;t. I
+          freeze this exact scenario — the prices, your assumptions, the verdict — and write its
+          fingerprint to a public ledger nobody can edit. It says what you assumed, not what is
+          true.
+        </p>
+        <div className="mt-2.5 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={seal}
+            disabled={busy}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[2px] border border-journal-stamp px-4 py-2 font-grotesk text-sm font-medium text-journal-stamp transition hover:-translate-y-px hover:bg-journal-stamp hover:text-journal-paper disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
+          >
+            {busy ? <Loader2 size={14} className="animate-spin" /> : <Fingerprint size={14} />}
+            {busy ? "Sealing…" : "Seal this decision"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowJson((v) => !v)}
+            className="min-h-[44px] font-grotesk text-sm text-journal-ink-soft underline underline-offset-4 hover:text-journal-ink"
+          >
+            {showJson ? "Hide the record" : "Read what would be sealed"}
+          </button>
+        </div>
+        {error && (
+          <p className="mt-2 font-grotesk text-sm text-journal-stamp">{error}</p>
+        )}
+        {showJson && (
+          <pre className="mt-2 max-h-44 overflow-auto whitespace-pre-wrap break-all border border-journal-rule bg-journal-paper p-2 font-mono text-[10px] leading-relaxed text-journal-ink-soft">
+            {stableStringify(previewRecord)}
+          </pre>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-3 border border-journal-rule bg-journal-paper p-3">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-stamp">
+            Sealed · this exact scenario
+          </p>
+          <p className="mt-1 font-grotesk text-[13px] leading-relaxed text-journal-ink">
+            The fingerprint is on the public ledger, timestamped. Edit the desk all you like — this
+            seal belongs to the scenario as it was.
+          </p>
+        </div>
+        <Stamp
+          animate
+          shape="circle"
+          country="Sealed"
+          code="XLM"
+          date={sealed.ledger ? `LEDGER ${sealed.ledger}` : "TESTNET"}
+          rotation={-8}
+        />
+      </div>
+
+      <div className="mt-2 space-y-0.5 font-mono text-[10px] text-journal-ink-soft">
+        <p className="truncate">
+          <span className="text-journal-ink-soft/70">fingerprint:</span> {sealed.hashHex}
+        </p>
+        <p className="truncate">
+          <span className="text-journal-ink-soft/70">transaction:</span> {sealed.txHash}
+        </p>
+      </div>
+
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <a
+          href={sealed.explorerUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-[40px] items-center gap-1 font-grotesk text-sm font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp"
+        >
+          Open the transaction <ExternalLink size={13} />
+        </a>
+        <button
+          type="button"
+          disabled={verifying}
+          onClick={() => { setTamper(false); verify(false); }}
+          className="inline-flex min-h-[40px] items-center gap-1.5 font-grotesk text-sm font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp disabled:opacity-50"
+        >
+          {verifying && !tamper ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />}
+          Check the fingerprint
+        </button>
+        <button
+          type="button"
+          disabled={verifying}
+          onClick={() => { const next = !tamper; setTamper(next); verify(next); }}
+          className="inline-flex min-h-[40px] items-center gap-1 font-grotesk text-sm text-journal-ink-soft underline underline-offset-4 hover:text-journal-ink disabled:opacity-50"
+        >
+          {tamper ? "Back to the real record" : "Change one penny"}
+        </button>
+        <button
+          type="button"
+          onClick={download}
+          className="inline-flex min-h-[40px] items-center gap-1 font-grotesk text-sm text-journal-ink-soft underline underline-offset-4 hover:text-journal-ink"
+        >
+          <Download size={13} /> Receipt JSON
+        </button>
+      </div>
+
+      {verifyResult && (
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={`mt-2 border p-2.5 font-grotesk text-[13px] leading-relaxed ${
+            verifyResult.matched
+              ? "border-journal-rule bg-journal-card text-journal-ink"
+              : verifyResult.unverifiable
+                ? "border-dashed border-journal-rule bg-journal-card/60 text-journal-ink-soft"
+                : "border-journal-stamp bg-journal-card text-journal-ink"
+          }`}
+        >
+          {verifyResult.matched ? (
+            <p>
+              <CheckCircle2 size={13} className="mr-1 inline text-journal-stamp" />
+              Match — the record in front of you is exactly what was sealed, down to the penny.
+            </p>
+          ) : verifyResult.unverifiable ? (
+            <p>The ledger couldn&apos;t be reached — the check is indeterminate right now, not failed.</p>
+          ) : (
+            <p>
+              <XCircle size={13} className="mr-1 inline text-journal-stamp" />
+              {verifyResult.tampered
+                ? "No match — one penny changed and the fingerprint broke. That is the whole point: edit anything and the seal no longer speaks for it."
+                : "No match — this record is not what was sealed."}
+            </p>
+          )}
+        </motion.div>
+      )}
+
+      <div className="mt-2">
+        <MarginNote tone="stamp">what you assumed, kept honest</MarginNote>
+      </div>
+
+      <PassportSign recordHash={sealed.hashHex} label={`${mode} decision`} kind="decision" />
+    </div>
+  );
+}

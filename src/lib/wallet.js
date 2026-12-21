@@ -539,7 +539,7 @@ export async function sign(payloadSummary = "verify_context_rule") {
  * Appends to `passportActions` so it shows up under "Your passport" on the
  * Impact page, next to the limit and recovery actions.
  */
-export async function signTraceRecord({ recordHash, label } = {}) {
+export async function signTraceRecord({ recordHash, label, kind = "trace" } = {}) {
   const session = loadStoredSession();
   if (!session) throw new Error("Create your Jejak passport first.");
 
@@ -550,11 +550,11 @@ export async function signTraceRecord({ recordHash, label } = {}) {
   if (!hash) throw new Error("No anchored record to sign yet.");
 
   // The relayer stores a short summary in the transaction's data field.
-  const relayRes = await sign(`trace:${hash}`);
+  const relayRes = await sign(`${kind}:${hash}`);
   const nowIso = new Date().toISOString();
   const actionEntry = {
     id: `act-trace-${Date.now()}`,
-    type: "Trace record signed",
+    type: kind === "decision" ? "Decision receipt signed" : "Trace record signed",
     detail: label ? `${label} · ${hash.slice(0, 12)}` : `record ${hash.slice(0, 12)}`,
     hash: relayRes?.hash,
     ledger: relayRes?.ledger,

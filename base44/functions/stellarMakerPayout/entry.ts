@@ -315,7 +315,7 @@ export default async function (req: Request) {
           memoType,
           onChainHashHex: onChainHex || null,
           expectedHashHex,
-          ledger: txData.ledger_attr || CACHED_FALLBACK_TX.ledger,
+          ledger: txData.ledger_attr ?? txData.ledger ?? CACHED_FALLBACK_TX.ledger,
           createdAt: txData.created_at,
           explorerUrl: `https://stellar.expert/explorer/testnet/tx/${txHash}`,
         });
@@ -332,6 +332,77 @@ export default async function (req: Request) {
           expectedHashHex,
           ledger: null,
           explorerUrl: `https://stellar.expert/explorer/testnet/tx/${txHash}`,
+        });
+      }
+    }
+
+    // Action: Anchor a sealed decision receipt (`jejak.decision.v1`).
+    //
+    // Unlike the provenance anchor there is no cause wallet and no payment —
+    // the record is the point. A single manageData op carries a discoverable
+    // label; the SHA-256 of the canonical JSON is the MEMO_HASH. Failure is
+    // reported honestly: a cached fallback tx cannot prove anything about a
+    // decision it never sealed, so none is offered.
+    if (action === "anchor_decision") {
+      const canonicalStr =
+        typeof body.canonicalJson === "string" ? body.canonicalJson.trim() : "";
+      if (canonicalStr.length < 40 || !canonicalStr.includes("jejak.decision.v1")) {
+        return Response.json(
+          { ok: false, error: "A canonical jejak.decision.v1 JSON record is required." },
+          { status: 400 }
+        );
+      }
+      const recordHashHex = await sha256HexFromString(canonicalStr);
+      if (recordHashHex === EMPTY_STRING_SHA256) {
+        return Response.json({ ok: false, error: "Empty record." }, { status: 400 });
+      }
+      const pieceSlug = String(body.pieceId || "piece")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "")
+        .slice(0, 8) || "piece";
+      const deskMode = String(body.mode || "buy")
+        .toLowerCase()
+        .replace(/[^a-z]/g, "")
+        .slice(0, 6) || "buy";
+
+      try {
+        const signer = await getFundedTestnetSigner(server);
+        const senderAccount = await server.loadAccount(signer.publicKey());
+
+        const tx = new TransactionBuilder(senderAccount, {
+          fee: "100",
+          networkPassphrase: Networks.TESTNET,
+        })
+          .addOperation(
+            Operation.manageData({
+              name: `jejak_dec_${pieceSlug}`.slice(0, 64),
+              value: `${deskMode}:${recordHashHex.slice(0, 48)}`.slice(0, 64),
+            })
+          )
+          .addMemo(Memo.hash(recordHashHex))
+          .setTimeout(25)
+          .build();
+
+        tx.sign(signer);
+        const result = await server.submitTransaction(tx);
+
+        return Response.json({
+          ok: true,
+          network: "Stellar Testnet",
+          hash: result.hash,
+          ledger: result.ledger,
+          memoType: "hash",
+          recordHashHex,
+          canonicalJson: canonicalStr,
+          from: signer.publicKey(),
+          explorerUrl: `https://stellar.expert/explorer/testnet/tx/${result.hash}`,
+        });
+      } catch (err) {
+        return Response.json({
+          ok: false,
+          error:
+            "Could not reach Stellar Testnet right now — nothing was anchored. The scenario is unchanged; try again in a moment.",
+          errorDetail: String(err).slice(0, 300),
         });
       }
     }

@@ -9,9 +9,10 @@ import Specimen from "@/components/journal/Specimen";
 import GarmentStamp from "@/components/journal/GarmentStamp";
 import StampAlbum, { useAlbumRail } from "@/components/journal/StampAlbum";
 import JournalButton from "@/components/journal/JournalButton";
+import DecisionSeal from "@/components/journal/DecisionSeal";
 import { useApp } from "@/lib/AppContext";
 import { useAuth } from "@/lib/AuthContext";
-import { minor, benchmark, deal, basketMix, readComparables, defaultScenario, trueCost, stockScenario } from "@/lib/priceDesk";
+import { minor, benchmark, deal, basketMix, readComparables, defaultScenario, trueCost, stockScenario, wearDecision } from "@/lib/priceDesk";
 import { marketSnapshot } from "@/lib/marketSnapshot";
 import { featuredDungarees, featuredPaths } from "@/data/featuredDungarees";
 import { marketLibrary, inspectMarketProgram, DeskContext, deskMoney } from "@/openui/market";
@@ -347,6 +348,7 @@ function MarketDesk() {
   }) : null;
   const stock = piece ? stockScenario(scenario) : null;
   const cost = piece ? trueCost(scenario) : null;
+  const wear = piece && mode === "buy" ? wearDecision(scenario) : null;
 
   // Stable slider ceiling: piece price and sold benchmark only — never the
   // controlled value, so dragging can't run away.
@@ -520,6 +522,25 @@ function MarketDesk() {
     ? importedRows.find((r) => r.id === scenario.offerId && !excludedIds.has(r.id))
     : null;
   const observed = cited != null && cited.price === scenario.price && (cited.shipping ?? null) === scenario.shipping;
+
+  // The decision receipt's evidence basis. A retail piece pinned to its
+  // brand-published figures counts as observed; once edited it is a scenario.
+  const retailObserved = piece?.source === "retail" && !cited
+    && scenario.price === piece.price && (scenario.shipping ?? null) === (piece.shipping ?? null);
+  const sealEvidenceKind = !piece ? "none"
+    : piece.source === "sample" && !hasRealEvidence ? "sample"
+    : piece.source === "snapshot" ? "snapshot"
+    : piece.source === "retail" ? "retail"
+    : importedRows.length ? "imported"
+    : "none";
+  // Editing any input remounts the seal — a seal belongs to one exact scenario.
+  const sealKey = piece ? `${key}:${mode}:${JSON.stringify([
+    scenario.price, scenario.shipping, scenario.wears, scenario.netResale,
+    scenario.alternativeCost, scenario.alternativeWears, scenario.stage, scenario.offerId,
+    scenario.salePrice, scenario.feePct, scenario.overhead, scenario.cost,
+    scenario.inbound, scenario.markdownPct, scenario.units, scenario.soldUnits, scenario.targetPct,
+  ])}` : "empty";
+  const sealVerdict = mode === "buy" ? cost : mode === "resell" ? resell : stock;
 
   // Headline result per mode — editorial, with the vermilion accent on the
   // price difference only. Evidence-only hides every scenario number.
@@ -981,6 +1002,24 @@ function MarketDesk() {
                     )}
                   </DeskContext.Provider>
                 </div>
+
+                {/* the decision receipt — sealing is the one act that isn't ephemeral */}
+                {piece && !evidenceOnly && sealVerdict && (
+                  <DecisionSeal
+                    key={sealKey}
+                    piece={piece}
+                    mode={mode}
+                    scenario={scenario}
+                    cost={cost}
+                    wear={wear}
+                    resell={resell}
+                    stock={stock}
+                    bench={bench}
+                    cited={cited}
+                    observed={observed || retailObserved}
+                    evidenceKind={sealEvidenceKind}
+                  />
+                )}
 
                 {/* imported rows management — separate from the maths */}
                 {importedRows.length > 0 && (

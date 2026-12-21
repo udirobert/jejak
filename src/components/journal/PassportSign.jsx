@@ -15,7 +15,7 @@ import MarginNote from "./MarginNote";
 // on the public ledger next to the record.
 //
 // If there's no passport yet, this says so plainly instead of hiding.
-export default function PassportSign({ recordHash, label }) {
+export default function PassportSign({ recordHash, label, kind }) {
   const { walletSession, setWalletSession } = useApp();
   const reduce = useReducedMotion();
   const [busy, setBusy] = useState(false);
@@ -28,7 +28,7 @@ export default function PassportSign({ recordHash, label }) {
     setBusy(true);
     setError(null);
     try {
-      const session = await signTraceRecord({ recordHash, label });
+      const session = await signTraceRecord({ recordHash, label, kind });
       setWalletSession(session);
       setResult(session?.passportActions?.[0] || null);
       toast.success("Signed. Your key is on the ledger now.");
