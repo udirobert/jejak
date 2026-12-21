@@ -89,7 +89,7 @@ the core is verified end-to-end.
 | Provenance anchoring (`anchor_provenance`, `jejak.provenance.v1` schema, Memo.hash path) — HackMeridian, Oct | Price Desk itself (`/market`, TrueCost receipt, break-even comparison) — shipped 16 Dec |
 | Wager pools: commit-reveal anchoring, CAP-23 claimable-balance settlement, passkey smart account + fee relayer — HackMeridian/Oct–Nov | **Decision receipts**: `jejak.decision.v1` schema, sealing UI, anchor + verify integration, in-window testnet evidence |
 | `signTraceRecord` / PassportSign co-sign machinery | Passport co-sign applied to decisions |
-| | Stretch: `jejak.field.v1` pool attestations |
+| **in-window 21 Dec** | Stretch shipped: `jejak.field.v1` pool attestations — canonical field snapshot hashed onto the ledger when a pot moves, snapshot stored with the winner, read back on every re-resolve |
 
 The `@ts-nocheck` banner in `stellarMakerPayout`/`stellarFeeRelayer` marks the
 pre-existing Stellar code. New files carry no banner. The commit log timestamps
@@ -106,7 +106,7 @@ equal to the receipt SHA-256, timestamped inside the window:
 - [x] Verify round-trip: the sealed receipt re-hashes to the anchored memo — **match**, browser-verified ("exactly what was sealed, down to the penny")
 - [x] Tamper test: one penny added to the sealed price — **mismatch**, browser-verified ("edit anything and the seal no longer speaks for it")
 - [ ] Passport co-sign tx: `_` (UI wired — passkey sign flows through the existing relayer. Decision 21 Dec: not tested end-to-end — a virtual-authenticator harness is hours of harness work for the most optional demo beat, so the limitation is stated in the README instead, exactly as the honesty rule prefers)
-- [ ] Stretch — field attestation tx: `_` (not started)
+- [x] Stretch — field attestation tx: `2f95ceb903dd0ebda9dba1f2095b1f86d62605bdc5d6aff3b081b0a9ba921af5` — ledger **6369490**, memo hash `9e188b5b…`, manageData `jejak_field` · [explorer](https://stellar.expert/explorer/testnet/tx/2f95ceb903dd0ebda9dba1f2095b1f86d62605bdc5d6aff3b081b0a9ba921af5) — canonical `jejak.field.v1` re-hashes byte-for-byte to the ledger memo (verified 21 Dec)
 
 **Verified in production the same day** (21 Dec 2026), app-domain invoke path
 on `jejak.base44.app`, both transactions independently confirmed on Horizon:

@@ -165,3 +165,10 @@ The one-line version:
 - `scripts/verify-receipt.mjs`: zero-dependency independent verification — recomputes the fingerprint, reads the memo off Horizon, verifies the passkey ECDSA offline. Proven end-to-end against production: fresh seal tx `f5ae4cc50ac3cdf894d972903e86567d90df6a2015b79a26ed39bebe4f5ab40f` (ledger 6369133), one-penny tamper fails all three checks. Crypto verified by 6 new deno tests (64 total in src/lib).
 - Landing page now carries the decision-receipt story ("Proof of what you knew, when you knew it"); the desk points at the seal card when a verdict exists. Both live in production.
 - Remaining confirmation: one real-device passkey end-to-end (capture is implemented and unit-tested; the browser ceremony needs a real biometric — ego's Chromium has no usable virtual authenticator).
+
+
+## 21 Dec 2026 (evening) — pool field attestations, live and ledger-verified
+
+- The wager's settlement now attests its own evidence: when a pot moves, the exact field that produced the outcome freezes into a canonical `jejak.field.v1` record (commit hashes only, never user ids) whose SHA-256 lands on the ledger as memo hash + discoverable `jejak_field` manageData. The canonical snapshot is stored with the winning guess and read back on every re-resolve, so the proof surfaces every time the field is revealed.
+- Production proof: attestation tx `2f95ceb903dd0ebda9dba1f2095b1f86d62605bdc5d6aff3b081b0a9ba921af5` (ledger 6369490) beside settlement tx `26ceb5c75256896a51c1fc6364928ecd368df7e1a364a982f64ac71c22cd715b`. The recompute of the canonical matches the ledger memo byte-for-byte — checked independently against Horizon.
+- Deploy-mechanism correction, now in `docs/deploy.md`: for this builder-managed app, CLI function uploads never reach the builder workspace that checkpoints snapshot. Functions and entities must be written with `npx base44 sandbox write`, then checkpointed and published. The morning's half-published state was this mechanism, not propagation lag.

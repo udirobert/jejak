@@ -59,6 +59,15 @@ This app's source is **builder-managed**, and that changes what `deploy` means:
   even though the source on the platform is correct, the coding-API redeploy
   compiles clean, and the CLI says "deployed". The tell is a response missing
   fields the new code always returns (probe with a curl like the one above).
+- **Sharper, 21 Dec 2026 evening:** for this builder-managed app the CLI
+  function upload does not reach the builder workspace *at all* — checkpoints
+  snapshot the workspace, so a checkpoint created after only a CLI deploy
+  contains the old code and reports `no_changes` forever after. The channel
+  that actually works: write function/entity files into the workspace with
+  `npx base44 sandbox write <path> --overwrite` (verify with
+  `npx base44 sandbox read <path>`), *then* create the checkpoint and publish
+  it. The workspace is the source of truth; the builder bot syncs it back to
+  git as its own commits.
 - Publishing is a separate act over the public API, no dashboard login needed:
 
 ```bash
