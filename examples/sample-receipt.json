@@ -1,0 +1,69 @@
+{
+  "jejak_receipt_format": "jejak.decision.envelope.v1",
+  "receipt": {
+    "desk_mode": "buy",
+    "disclaimer": "Sealed record of a purchase-decision scenario: the inputs, their evidence basis and the computed verdict at seal time. Assumptions are the sealer's own — this is not advice, a prediction, or market data.",
+    "evidence": {
+      "benchmarks": {
+        "ask_count": 0,
+        "ask_median_minor": null,
+        "sold_count": 0,
+        "sold_median_minor": null
+      },
+      "cited_offer": null,
+      "kind": "retail",
+      "price_is_observed": true
+    },
+    "inputs": {
+      "alternative_total_minor": 2500,
+      "alternative_wears": 20,
+      "assumed_net_resale_minor": 0,
+      "assumed_wears": 20,
+      "cost_stage": 1,
+      "delivery_minor": 495,
+      "item_price_minor": 5900,
+      "offer_id": null
+    },
+    "methods": {
+      "comparison": "fractions compared before rounding; the alternative is an editable generic foil, not market data",
+      "evidence": "brand-published price and delivery on the recorded checked date — an independent example, not a live quote",
+      "true_cost": "sticker + delivery − assumed net resale, divided by assumed wears — never a quality or durability score"
+    },
+    "piece": {
+      "brand": "Lucy & Yak",
+      "currency": "GBP",
+      "id": "ORI-BLA-COT-000-12R",
+      "name": "Lucy & Yak Original Dungarees",
+      "retail_checked": "17 Dec 2026",
+      "retail_url": "https://lucyandyak.com/products/original-organic-cotton-dungarees-black?variant=39267551707239",
+      "source": "retail",
+      "ticket_price_minor": 5900
+    },
+    "record_type": "sealed_decision_scenario",
+    "schema_version": "jejak.decision.v1",
+    "sealed_at": "2026-12-21T16:08:39.336Z",
+    "verdict": {
+      "adjusted_minor": 6395,
+      "comparison": {
+        "alternative_per_wear_minor": 125,
+        "break_even_wears": 52,
+        "cheaper": "alternative",
+        "delivered_ceiling_minor": 2500
+      },
+      "delivered_minor": 6395,
+      "per_wear_minor": 320
+    }
+  },
+  "chain_of_custody": {
+    "sha256_hex": "1ba6b05acede36bb93bd2fffd9905c2a7c85c0eb705df916c81e27e6230442ae",
+    "hash_input": "canonical key-sorted JSON of the receipt member — recompute with any stable-stringify implementation",
+    "stellar_testnet": {
+      "network": "Stellar Testnet",
+      "memo_type": "MEMO_HASH (SHA-256)",
+      "tx_hash": "f5ae4cc50ac3cdf894d972903e86567d90df6a2015b79a26ed39bebe4f5ab40f",
+      "ledger": 6369133,
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/f5ae4cc50ac3cdf894d972903e86567d90df6a2015b79a26ed39bebe4f5ab40f"
+    }
+  },
+  "signatures": []
+}

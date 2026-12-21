@@ -19,13 +19,13 @@ Built with **Base44**. The frontend, data, auth, AI, automations and hosting all
 
 Most anchors on chain prove *transactions*. This one proves *reasoning*: what the evidence said, what you assumed, and when you decided.
 
-**Verify a receipt yourself — no trust in us required.** Every seal downloads as a self-contained envelope: the canonical record, its chain-of-custody, and (once signed) the passkey signature with everything needed to check it. One script, no dependencies:
+**Verify a receipt yourself — no trust in us required.** Every seal downloads as a self-contained envelope: the canonical record, its chain-of-custody, and (once signed) the passkey signature with everything needed to check it. One script, no dependencies — and the repo carries a real sealed receipt so you can try it ten seconds after cloning, before even opening the app:
 
 ```bash
-node scripts/verify-receipt.mjs path/to/receipt.json
+node scripts/verify-receipt.mjs examples/sample-receipt.json
 ```
 
-It re-computes the fingerprint, reads the memo straight off Horizon (a public API anyone can run), and verifies the passkey's ECDSA signature offline against the embedded public key. One penny changed anywhere and all three checks fail — hash, ledger, and the signature itself.
+It re-computes the fingerprint, reads the memo straight off Horizon (a public API anyone can run), and verifies the passkey's ECDSA signature offline against the embedded public key. One penny changed anywhere and all three checks fail — hash, ledger, and the signature itself. The bundled sample is platform-anchored and the script says so honestly; seal and sign your own in the live app to watch all three checks pass.
 
 Under every seal the app offers a **passport co-sign**: your passkey signs the full receipt hash as the WebAuthn challenge, and the assertion — public key, authenticator data, signature — travels inside the receipt envelope. Anyone can verify it offline against your key with zero trust in jejak (`node scripts/verify-receipt.mjs` does exactly that). The signing moment is also journaled on-chain by the fee-sponsoring relayer. Stated honestly, as the app does: the on-chain verification of the passkey signature by the smart account's own WebAuthn verifier contract is real future work, disclosed in `FULLORBIT.md`, not hidden — today's proof is offline-cryptographic, and it is complete.
 
