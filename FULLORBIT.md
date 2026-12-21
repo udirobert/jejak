@@ -120,6 +120,62 @@ publish it for builder-managed apps. Publishing is a separate act —
 `POST /api/apps/{app_id}/app-checkpoints` then `POST /api/apps/{app_id}/deploy`
 with the checkpoint id (see `docs/deploy.md`).
 
+## Competition intel (researched 21 Dec)
+
+What past winners of this series did, and what it means for the remaining days.
+
+**The field.** 658 builds from 1,554 hackers as of 21 Dec — nearly 3× the
+Agents hackathon (258 subs), because Full Orbit is wide-open. Submissions are
+**private** this time: competitors can't be scouted, and neither can we be.
+Top-10 of a field this size means marginal polish matters more, not less.
+
+**The repeat winner's playbook.** Ash Francis won three of these hackathons
+(Splicers — Scaffold, Chickenz.io — ZK Gaming, Cards402 — Agents). His stated
+method: **scope 70% of the build in week one**, rely on reproducible code,
+deliver concise demo videos. Applied to us: the core was production-verified
+on day 7 of 15 — ahead of schedule — so the remaining days are for evidence,
+README, video and polish. Not features.
+
+**Winners ship working products, not testnet demos.** Cards402 issues real
+Visa cards; DeFi Quest was live on Vercel with every quest marked Live; every
+Real-World ZK winner had on-chain proof verification a judge could execute.
+Working product is 30 points and the tiebreaker. Jejak's live production app
+with browser-clickable verification is genuinely rare in the field — it is
+our strongest card and the demo must lead with it.
+
+**Consumer passkey products win, but the primitives are table stakes now.**
+DeFi Quest (1st, Swaps & Vaults) is structurally the same pitch as Jejak's
+wallet layer: passkeys kill seed phrases, sponsored gas, chain invisible,
+gamified rest. Validated niche — but "passkey + sponsored fees" alone is no
+longer novel. The differentiator must be what Jejak anchors: *reasoning*, not
+transactions.
+
+**Winner writeups are product narratives.** DeFi Quest's buidl page opens
+"The Problem: DeFi's Great Wall" → solution → how it works. The submission
+text should open with the consumer pain — you can't prove what you knew when
+you bought — then the receipt, then the tech. Problem → solution → how it
+works, in plain language.
+
+**The organizers say what they want.** The hackathon page: *"or something
+that connects two tracks from the mixtape."* The decision receipt is exactly
+a cross-track composition and the submission should say so, naming them:
+smart-account delegation/passkeys (the '26 mixtape's Smart Account Kit and
+X-Ray delegated auth) + sub-cent anchoring at scale + CAP-23 claimable
+balances.
+
+**Honesty is explicitly rewarded.** *"If something is unfinished or mocked,
+say so… anything the judges can't confirm counts as not done."* No other
+entrant will have a prior-work disclosure table — but this also makes the
+in-window split scoring-critical, not housekeeping. Every significant commit
+from here stays inside the window and gets pushed promptly; the disclosure
+table cites the commit log and judges may check it.
+
+**The demo video is required-in-practice.** Officially optional — but every
+winner has one, and DeFi Quest's was a YouTube *Short* (<60s). In an 800-entry
+field the video is what a judge watches before deciding whether to clone
+anything. 60–90 seconds is enough; the four demo beats are already the live
+product flow.
+
 ## Risks
 
 | Risk | Mitigation |
@@ -127,7 +183,31 @@ with the checkpoint id (see `docs/deploy.md`).
 | Testnet slow/down during demo | Existing cached-fallback pattern with clear UI notice |
 | Scope creep into the co-sign protocol work | Explicitly out of scope; the honest limitation is documented, not hidden |
 | "Anchor a hash" reads as a bolt-on to judges | The demo leads with the *decision*, not the hash: the seal only matters because the record is real. Show the mismatch test. |
-| 8 days minus competing deadlines | Core is scoped to 3–4 days of work; the stretch is genuinely optional |
+| The field is 3× past hackathons, submissions private | Win on working product (the tiebreaker): production verification, clean-clone instructions, dense short video — exactly the repeat winner's playbook |
+| 8 days minus competing deadlines | Core is done and production-verified; remaining work is evidence and presentation, ordered below |
+
+## Remaining work, in priority order
+
+Ordered by the competition intel above — evidence and presentation before
+any new feature work. The pool-attestation stretch happens only if 1–4 are
+done with days to spare.
+
+1. **Demo video (60–90s)** — the four beats in the live production app:
+   verdict flips → seal → stellar.expert timestamp → verify match →
+   one-penny mismatch. Required-in-practice; reuse the film infrastructure
+   from the 18 Dec Jaya video.
+2. **Clean-clone verification** — actually clone the repo fresh, `npm install`,
+   `npx base44 dev`, seal one decision. Judges clone and run; this is the
+   highest-leverage half-day left. Fix whatever breaks.
+3. **README slice** — Problem → solution → how it works; the in-window /
+   prior-work split; named mixtape tracks; tx hashes with explorer links;
+   the one command that starts the demo. Link this file.
+4. **Passport co-sign end-to-end** — wire-tested but not passkey-tested;
+   either verify it or restate the limitation honestly in the README.
+5. **Stretch: pool field attestations** — only after 1–4, only with days
+   to spare.
+6. **Submit early** — the submit flow itself (buidl page text, video link,
+   repo link) is work; don't leave it for the final hour.
 
 ## Submission checklist
 
@@ -135,4 +215,4 @@ with the checkpoint id (see `docs/deploy.md`).
 - [ ] README section or this file linked from README: Full Orbit architecture, in-window/prior-work split, contract IDs, run instructions
 - [x] Fresh in-window testnet txs cited above with explorer links
 - [ ] Run instructions verified from a clean clone (`npm install`, `base44 dev`)
-- [ ] Demo video optional but cheap to make: the four beats above are already the product flow
+- [ ] Demo video (60–90s, required-in-practice): the four beats above in the live app
