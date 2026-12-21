@@ -301,6 +301,20 @@ export default function DecisionSeal({
         </button>
       </div>
 
+      <p className="mt-2 font-plexmono text-[11px] leading-relaxed text-journal-ink-soft/80">
+        Don&apos;t take my word for it — the download checks itself. Clone{" "}
+        <a
+          href="https://github.com/udirobert/jejak"
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-2 hover:text-journal-ink"
+        >
+          the repo
+        </a>{" "}
+        and run <span className="text-journal-ink">node scripts/verify-receipt.mjs</span> on it: the
+        fingerprint, the ledger memo and the passkey signature, all without a jejak server in sight.
+      </p>
+
       {verifyResult && (
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 4 }}

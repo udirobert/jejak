@@ -160,3 +160,6 @@
 @media (prefers-reduced-motion: reduce) {
   .gst-enter, .gst-postmark { animation: none !important; }
 }
+
+/* The Base44 editor badge is builder tooling, not product surface — hidden in production */
+#base44-edit-badge { display: none !important; }
