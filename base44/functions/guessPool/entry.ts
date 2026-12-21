@@ -108,6 +108,16 @@ async function ensureFunded(server: Horizon.Server, pk: string) {
   }
 }
 
+// Canonical JSON: keys sorted recursively, no whitespace. The same field
+// snapshot must hash identically wherever it is recomputed — that is what
+// makes the attestation checkable rather than a claim.
+function canonicalJson(value: any): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  const keys = Object.keys(value).sort();
+  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(value[k])}`).join(",")}}`;
+}
+
 // The caller's identity, resolved from the request's auth. Never from the body.
 async function callerId(base44: any) {
   try {
@@ -240,6 +250,7 @@ export default async function (req: Request) {
         : null;
 
       let settlement = null;
+      let attestation = null;
 
       // A pool of one doesn't settle. The pot opens when a second person
       // guesses — otherwise the first person through the door wins a
@@ -322,6 +333,77 @@ export default async function (req: Request) {
           // Was anyone actually competing, or was this a one-person pool?
           contested: eligible.length > 1,
         };
+
+        // ---- field attestation: the settlement's evidence, fingerprinted ----
+        // The moment a pot actually moves, the exact field that produced the
+        // outcome freezes into a canonical jejak.field.v1 record whose
+        // SHA-256 lands on the ledger next to the settlement itself. Entries
+        // are the commit hashes already public from the commit round — never
+        // a user id — so anyone can check the reveal matched the commitments
+        // without learning who held which belief. Re-resolves of an
+        // unchanged winner attest nothing new: the settlement didn't move,
+        // so neither does its evidence.
+        if (winnerChanged && settleTx) {
+          try {
+            const entries = field
+              .map((g: any) => ({
+                commit_hash: String(g.guess_hash || ""),
+                guess_pct: Number(g.guess_pct),
+                eligible: Boolean(g.eligible),
+                error_pct: Math.abs(Number(g.guess_pct) - actual),
+              }))
+              .sort((a: any, b: any) => a.guess_pct - b.guess_pct);
+            const fieldRecord = {
+              schema: "jejak.field.v1",
+              product_id: String(product_id),
+              labour_pct_actual: actual,
+              entries,
+              field_size: field.length,
+              eligible_count: eligible.length,
+              median_guess_pct: median(pcts),
+              winner_commit_hash: String(winner.g.guess_hash || ""),
+              settle_tx: settleTx,
+              attested_at: new Date().toISOString(),
+            };
+            const canonical = canonicalJson(fieldRecord);
+            const attestHash = await sha256(canonical);
+
+            const acct = await ensureFunded(server, poolKp.publicKey());
+            const attestTx = new TransactionBuilder(acct, { fee: "200" })
+              .addOperation(
+                Operation.manageData({
+                  name: "jejak_field",
+                  value: `${String(product_id).replace(/[^a-z0-9]/gi, "").slice(0, 10)}:${attestHash.slice(0, 46)}`.slice(0, 64),
+                })
+              )
+              .addMemo(Memo.hash(attestHash))
+              .setNetworkPassphrase(Networks.TESTNET)
+              .setTimeout(120)
+              .build();
+            attestTx.sign(poolKp);
+            const attestRes = await server.submitTransaction(attestTx);
+
+            attestation = {
+              tx: attestRes.hash,
+              hash: attestHash,
+              explorer: EXPLORER_TX(attestRes.hash),
+              canonical,
+            };
+            // The canonical snapshot is kept with the winning guess — the
+            // field evolves with every new commit, so without the frozen
+            // JSON the attestation could never be recomputed later.
+            await sr.entities.Guess.update(winner.g.id, {
+              attestation_tx: attestRes.hash,
+              attestation_hash: attestHash,
+              attestation_json: canonical,
+            });
+          } catch (err) {
+            // The money path already settled — the proof path must never
+            // break it. A missing attestation is reported as absent, not
+            // faked.
+            console.warn("[guessPool] field attestation failed:", String(err).slice(0, 200));
+          }
+        }
       }
 
       return Response.json({
@@ -343,6 +425,9 @@ export default async function (req: Request) {
         your_rank: myRank,
         guessed_higher: guessedHigher,
         settlement,
+        // The settlement's evidence, fingerprinted on the ledger — null when
+        // no new settlement happened this round, and absent means absent.
+        attestation,
       });
     }
 

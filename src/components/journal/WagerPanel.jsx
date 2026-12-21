@@ -117,6 +117,22 @@ export default function WagerPanel({
         </p>
       )}
 
+      {/* the settlement's evidence — the exact field that produced the pot,
+          fingerprinted next to the settlement itself */}
+      {poolResult?.attestation?.explorer && (
+        <p className="mt-1 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-ink-soft">
+          The field behind the pot is fingerprinted too ·{" "}
+          <a
+            href={poolResult.attestation.explorer}
+            target="_blank"
+            rel="noreferrer"
+            className="underline decoration-journal-stamp/40 underline-offset-2 hover:text-journal-stamp"
+          >
+            open the attestation
+          </a>
+        </p>
+      )}
+
       {/* the field */}
       <div className="mt-4">
         <GuessField

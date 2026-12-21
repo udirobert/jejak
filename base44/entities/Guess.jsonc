@@ -69,6 +69,15 @@
     },
     "claim_explorer": {
       "type": "string"
+    },
+    "attestation_tx": {
+      "type": "string"
+    },
+    "attestation_hash": {
+      "type": "string"
+    },
+    "attestation_json": {
+      "type": "string"
     }
   },
   "rls": {
