@@ -108,7 +108,7 @@ async function ensureFunded(server: Horizon.Server, pk: string) {
   }
 }
 
-// Canonical JSON: keys sorted recursively, no whitespace. The same field
+// Canonical JSON: keys sorted recursively, no whitespace. (v2) The same field
 // snapshot must hash identically wherever it is recomputed — that is what
 // makes the attestation checkable rather than a claim.
 function canonicalJson(value: any): string {
