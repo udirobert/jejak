@@ -51,6 +51,7 @@ Read before changing behaviour — these are the specs, not suggestions.
 | `docs/demo.md` | The four-beat demo script |
 | `docs/deploy.md` | Deploy + testnet runbook, with the symptom table for each failure |
 | `docs/hackmeridian.md` · `HACKMERIDIAN.md` | Hackathon submission and prior-work disclosure |
+| `FULLORBIT.md` | Stellar Hacks: Full Orbit submission plan — decision receipts, in-window vs prior-work disclosure |
 | `docs/hyper-elements-template-challenge.md` | Assessed opportunity: Field Receipt template, with go/no-go gates and honesty constraints |
 
 ## Design system ("field journal")

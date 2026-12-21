@@ -1,0 +1,130 @@
+# Jejak — Stellar Hacks: Full Orbit submission plan
+
+**Event:** [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules) (virtual, SDF × DoraHacks)
+**Submission window:** 14–29 Dec 2026 · **Deadline:** 29 Dec 2026, 20:00 UTC
+**Judging (100 pts):** working product 30 · innovation 25 · market fit 25 · code quality 20. Judges clone and run the project; ties break on the working-product score.
+
+> **The scoring rule that shapes everything below:** only work done during the
+> hackathon window is scored. Pre-existing work is a legitimate base, but
+> anything judges cannot confirm as in-window counts as not done. This document
+> is therefore split into *what already existed* (§ Prior-work disclosure) and
+> *what is being built in-window* (§ The build). Both are stated plainly; the
+> commit log is the evidence.
+
+---
+
+## The pitch in one sentence
+
+> *"Jejak seals your purchase decisions on Stellar — what the evidence said, what you assumed, what the crowd guessed, and when — so the reasoning behind what you buy is verifiable forever, not just the product's journey."*
+
+---
+
+## Why Stellar, and why this is not a bolt-on
+
+Jejak already anchors *supply-chain estimates* on Stellar (`jejak.provenance.v1`).
+The in-window work extends the same primitive to the two things the product
+actually produces now:
+
+1. **Decisions.** The Price Desk (`/market`, shipped 16 Dec — inside the window)
+   produces a buy/wait/walk-away verdict under editable, clearly-labelled
+   assumptions. Today that verdict is ephemeral by design: held in app memory,
+   cleared on reload, nothing stored. Sealing it — freezing the inputs, the
+   evidence citations and the verdict into a canonical record, hashing it, and
+   anchoring the hash — turns a shopping calculator into a verifiable decision
+   receipt. Anyone can later re-hash the receipt JSON and check the ledger
+   timestamp: *this is what you knew, this is when you knew it.*
+2. **Crowd priors.** The wager pools already commit individual guesses on-chain
+   before the reveal. What is *not* anchored today is the field itself — the
+   distribution of what everyone believed. Attesting the settled pool makes the
+   crowd's prior a permanent, falsifiable dataset: the anchor either matches the
+   published distribution or it doesn't.
+
+Neither is a generic "hash on chain" demo. The anchor is only meaningful because
+the product produces real, structured, honestly-labelled records worth sealing —
+and because the ledger is the one place neither Jejak nor the user can edit
+afterwards.
+
+## The build (in-window scope)
+
+### Core — decision receipts (`jejak.decision.v1`)
+
+| Piece | Where | What |
+|---|---|---|
+| Canonical schema + hashing | `src/lib/decisionReceipt.js` (new) — **built, 7 deno tests** | Schema version, piece id, desk mode, the exact inputs (price, delivery, wears, resale), the evidence citations *with their dates* (snapshot rows, brand quote, assumptions labelled as assumptions), the computed verdict and thresholds, timestamp. Canonical JSON serialization → SHA-256. Same honesty rules as `jejak.provenance.v1`: assumptions are labelled assumptions, never market data. |
+| Anchor action | `base44/functions/stellarMakerPayout` — new `anchor_decision` action — **built, testnet-verified** | Reuses the existing Memo.hash anchor path (sha256 fits the 32-byte hash memo exactly). The path is pre-existing infrastructure; the schema, integration and in-window testnet evidence are the new work — disclosed as such. |
+| Verify action | extend `verify_provenance` | Given a tx hash, fetch the memo from Horizon, recompute the receipt hash client-side, report match / mismatch / not-a-hash-memo. Already the established pattern; extended to the decision schema. |
+| Price Desk UI | `/market` — "Seal this decision" — **built, browser-verified** | A stamp interaction in journal style: sealing freezes the current scenario into the receipt, anchors it, renders the explorer link. Unsealed scenarios stay ephemeral exactly as today — sealing is an explicit act, never automatic. Copy follows the first-person honesty rules: the receipt says what was assumed, not what is true. |
+| Passport co-sign | `signTraceRecord` extended with a `kind` param (`decision:<hash>`), PassportSign wired under the seal — **built, untested end-to-end** | The passkey signs the decision hash so the ledger shows the decision is *yours*, not just anchored by Jejak. Reuses the existing relayer + PassportSign machinery on a new object type. Known limitation, disclosed: the relayer journals the transaction on the fee-sponsoring account — the passkey signs a challenge in the browser, the signature itself is not yet verified on-chain by the WebAuthn verifier contract. |
+
+### Stretch — pool field attestations
+
+When a wager pool settles, hash the canonical field distribution (category,
+commits, reveal, median, settlement tx) and anchor it as
+`jejak.field.v1`. Small addition to the `guessPool` resolve path. Only after
+the core is verified end-to-end.
+
+### Out of scope (stated so nobody expects it)
+
+- No mainnet. Testnet only, labelled "Demo wallet (testnet)" everywhere.
+- No true smart-account `__check_auth` invocation for the co-sign (passkey
+  signature verified on-chain by the WebAuthn verifier contract). That is the
+  real protocol-level version of the co-sign and is future work, disclosed.
+- No new markets, tokens or payments. The receipts are records, not financial
+  instruments.
+
+## Demo beats
+
+1. The Price Desk verdict flips live as assumptions change — then **seal**:
+   the scenario freezes, the hash goes to the ledger.
+2. Open stellar.expert: the memo hash is there, timestamped inside the
+   hackathon window.
+3. Re-hash the receipt in the verify panel: match. Change one input by a penny:
+   mismatch. *That* is the whole point, visible in ten seconds.
+4. Passport signs the receipt — "now the decision is yours, not just ours."
+
+## Prior-work disclosure
+
+| Existed before 14 Dec | Built in-window |
+|---|---|
+| Provenance anchoring (`anchor_provenance`, `jejak.provenance.v1` schema, Memo.hash path) — HackMeridian, Oct | Price Desk itself (`/market`, TrueCost receipt, break-even comparison) — shipped 16 Dec |
+| Wager pools: commit-reveal anchoring, CAP-23 claimable-balance settlement, passkey smart account + fee relayer — HackMeridian/Oct–Nov | **Decision receipts**: `jejak.decision.v1` schema, sealing UI, anchor + verify integration, in-window testnet evidence |
+| `signTraceRecord` / PassportSign co-sign machinery | Passport co-sign applied to decisions |
+| | Stretch: `jejak.field.v1` pool attestations |
+
+The `@ts-nocheck` banner in `stellarMakerPayout`/`stellarFeeRelayer` marks the
+pre-existing Stellar code. New files carry no banner. The commit log timestamps
+everything else.
+
+## Verification evidence
+
+Verified 21 Dec 2026 against the local Base44 backend (`npx base44 dev`), both
+transactions independently confirmed on Horizon — memo_type `hash`, memo bytes
+equal to the receipt SHA-256, timestamped inside the window:
+
+- [x] Decision anchor tx (CLI round-trip): `6ffad47e0154a1372b77dbf715fd7c55278056c90b969370c3f7f3f055be9ef4` — ledger **6366790**, 2026-12-21T12:53:26Z · [explorer](https://stellar.expert/explorer/testnet/tx/6ffad47e0154a1372b77dbf715fd7c55278056c90b969370c3f7f3f055be9ef4)
+- [x] Decision anchor tx (browser-driven, clicked through the real UI): `9d799fff3c201004ac682178553bc7f44bfd4680fa8133b99cb793e399a6d92f` — ledger **6366804**, 2026-12-21T12:54:36Z · [explorer](https://stellar.expert/explorer/testnet/tx/9d799fff3c201004ac682178553bc7f44bfd4680fa8133b99cb793e399a6d92f)
+- [x] Verify round-trip: the sealed receipt re-hashes to the anchored memo — **match**, browser-verified ("exactly what was sealed, down to the penny")
+- [x] Tamper test: one penny added to the sealed price — **mismatch**, browser-verified ("edit anything and the seal no longer speaks for it")
+- [ ] Passport co-sign tx: `_` (UI wired — passkey sign flows through the existing relayer; untested end-to-end)
+- [ ] Stretch — field attestation tx: `_` (not started)
+
+**Not yet deployed to production.** Evidence above is real testnet, driven
+through the local backend — the same function code that deploys. Production
+verification entries belong in `docs/progress.md` after deploy.
+
+## Risks
+
+| Risk | Mitigation |
+|---|---|
+| Testnet slow/down during demo | Existing cached-fallback pattern with clear UI notice |
+| Scope creep into the co-sign protocol work | Explicitly out of scope; the honest limitation is documented, not hidden |
+| "Anchor a hash" reads as a bolt-on to judges | The demo leads with the *decision*, not the hash: the seal only matters because the record is real. Show the mismatch test. |
+| 8 days minus competing deadlines | Core is scoped to 3–4 days of work; the stretch is genuinely optional |
+
+## Submission checklist
+
+- [x] Repo public (`udirobert/jejak`)
+- [ ] README section or this file linked from README: Full Orbit architecture, in-window/prior-work split, contract IDs, run instructions
+- [ ] Fresh in-window testnet txs cited above with explorer links
+- [ ] Run instructions verified from a clean clone (`npm install`, `base44 dev`)
+- [ ] Demo video optional but cheap to make: the four beats above are already the product flow
