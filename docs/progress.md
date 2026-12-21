@@ -157,3 +157,11 @@ The one-line version:
 ## 21 Dec 2026 — submitted to Stellar Hacks: Full Orbit
 
 - Build page live: https://dorahacks.io/build/55816 — problem/solution/how-it-works narrative, proof table, disclosure split, demo video auto-embedded. Status: submitted, under review; editable until judging. Submission confirmed in the DoraHacks UI ("Build Submitted! … now under review").
+
+
+## 21 Dec 2026 — the co-sign becomes real, and independently verifiable
+
+- The passkey signature is no longer ceremonial: the assertion is captured whole over the full 32-byte receipt hash as the WebAuthn challenge, and the receipt download is now a self-contained envelope (canonical record · chain of custody · signatures) — the earlier merge of proof metadata into the hashed record is gone.
+- `scripts/verify-receipt.mjs`: zero-dependency independent verification — recomputes the fingerprint, reads the memo off Horizon, verifies the passkey ECDSA offline. Proven end-to-end against production: fresh seal tx `f5ae4cc50ac3cdf894d972903e86567d90df6a2015b79a26ed39bebe4f5ab40f` (ledger 6369133), one-penny tamper fails all three checks. Crypto verified by 6 new deno tests (64 total in src/lib).
+- Landing page now carries the decision-receipt story ("Proof of what you knew, when you knew it"); the desk points at the seal card when a verdict exists. Both live in production.
+- Remaining confirmation: one real-device passkey end-to-end (capture is implemented and unit-tested; the browser ceremony needs a real biometric — ego's Chromium has no usable virtual authenticator).

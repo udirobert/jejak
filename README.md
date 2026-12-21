@@ -19,7 +19,15 @@ Built with **Base44**. The frontend, data, auth, AI, automations and hosting all
 
 Most anchors on chain prove *transactions*. This one proves *reasoning*: what the evidence said, what you assumed, and when you decided.
 
-Under every seal the app offers a **passport co-sign**: your passkey signs the decision hash in the browser and a transaction carrying your key lands next to the record, so the ledger shows the decision is *yours*, not just anchored by Jejak. Stated honestly, as the app does: the signature is relayed by the fee-sponsoring account — verification of the passkey signature on-chain by the WebAuthn verifier contract is real future work, disclosed in `FULLORBIT.md`, not hidden.
+**Verify a receipt yourself — no trust in us required.** Every seal downloads as a self-contained envelope: the canonical record, its chain-of-custody, and (once signed) the passkey signature with everything needed to check it. One script, no dependencies:
+
+```bash
+node scripts/verify-receipt.mjs path/to/receipt.json
+```
+
+It re-computes the fingerprint, reads the memo straight off Horizon (a public API anyone can run), and verifies the passkey's ECDSA signature offline against the embedded public key. One penny changed anywhere and all three checks fail — hash, ledger, and the signature itself.
+
+Under every seal the app offers a **passport co-sign**: your passkey signs the full receipt hash as the WebAuthn challenge, and the assertion — public key, authenticator data, signature — travels inside the receipt envelope. Anyone can verify it offline against your key with zero trust in jejak (`node scripts/verify-receipt.mjs` does exactly that). The signing moment is also journaled on-chain by the fee-sponsoring relayer. Stated honestly, as the app does: the on-chain verification of the passkey signature by the smart account's own WebAuthn verifier contract is real future work, disclosed in `FULLORBIT.md`, not hidden — today's proof is offline-cryptographic, and it is complete.
 
 **Mixtape tracks it connects** (the 2026 Stellar year-in-review this hackathon celebrates): passkey smart accounts + fee-sponsored signing (Smart Account Kit / X-Ray delegated auth — the passport co-sign), sub-cent transactions that make per-record anchoring viable at consumer scale, and CAP-23 claimable balances (the wager's non-custodial pots).
 
