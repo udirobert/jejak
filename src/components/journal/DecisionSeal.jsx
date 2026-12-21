@@ -93,8 +93,19 @@ export default function DecisionSeal({
         canonicalJson,
       });
       const data = res?.data || {};
-      if (!data.ok || !data.hash) {
-        throw new Error(data.error || "The ledger could not be reached.");
+      // Never accept a malformed seal: the response must carry the hash memo
+      // type and the server's own recomputed fingerprint, identical to the
+      // local one. Anything less means the record was not anchored — whatever
+      // else the backend did instead. Better an honest failure than a false seal.
+      const serverHash = typeof data.recordHashHex === "string" ? data.recordHashHex : "";
+      if (
+        !data.ok ||
+        !data.hash ||
+        data.memoType !== "hash" ||
+        !/^[0-9a-f]{64}$/.test(serverHash) ||
+        serverHash !== hashHex
+      ) {
+        throw new Error(data.error || "The ledger could not seal this right now — nothing was anchored.");
       }
       setSealed({
         record,
