@@ -212,7 +212,7 @@ done with days to spare.
 ## Submission checklist
 
 - [x] Repo public (`udirobert/jejak`)
-- [ ] README section or this file linked from README: Full Orbit architecture, in-window/prior-work split, contract IDs, run instructions
+- [x] README section: Full Orbit architecture, in-window/prior-work split, tx hashes, run instructions — done 21 Dec
 - [x] Fresh in-window testnet txs cited above with explorer links
-- [ ] Run instructions verified from a clean clone (`npm install`, `base44 dev`)
+- [x] Run instructions verified from a clean clone — 21 Dec: fresh clone → `npm install` → `.env` with the two public values → `npm run dev` → sealed on testnet, ledger 6367631. Found and fixed: `base44 dev` dead-ends at login for judges; the zero-login path is now documented first
 - [ ] Demo video (60–90s, required-in-practice): the four beats above in the live app

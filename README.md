@@ -11,6 +11,25 @@ Built with **Base44**. The frontend, data, auth, AI, automations and hosting all
 
 **Live app:** https://jejak.base44.app · **Featured OpenUI demo:** [How many wears make it worth it?](https://jejak.base44.app/trace?sample=lucy-yak-original) · **Project status:** [`docs/progress.md`](./docs/progress.md)
 
+## Stellar Hacks: Full Orbit — verifiable decision receipts
+
+**Try it in one minute, no account:** open the [Price Desk](https://jejak.base44.app/market?piece=lucy-yak-original), change any assumption, then press **Seal this decision**. The exact scenario — prices, your assumptions, the verdict, the dated evidence behind it — freezes into a canonical `jejak.decision.v1` record whose SHA-256 is written to Stellar testnet as a transaction memo hash. Then press **check the fingerprint**: the receipt re-hashes to what the ledger holds. Press **change one penny**: it doesn't. The seal says what you assumed, not what is true — that distinction is the product.
+
+Most anchors on chain prove *transactions*. This one proves *reasoning*: what the evidence said, what you assumed, and when you decided.
+
+**Mixtape tracks it connects** (the 2026 Stellar year-in-review this hackathon celebrates): passkey smart accounts + fee-sponsored signing (Smart Account Kit / X-Ray delegated auth — the passport co-sign), sub-cent transactions that make per-record anchoring viable at consumer scale, and CAP-23 claimable balances (the wager's non-custodial pots).
+
+**Proof a judge can check** (Stellar testnet, inside the hackathon window):
+
+| What | Transaction | Ledger |
+|---|---|---|
+| Decision anchor, CLI round-trip | [`b5ae5719…`](https://stellar.expert/explorer/testnet/tx/b5ae57190776a2f0ca0317547163ce9a384524bf62b54174f101a397be0f0362) | 6367152 |
+| Decision anchor, clicked in the live UI | [`a79f7937…`](https://stellar.expert/explorer/testnet/tx/a79f7937e3ec5b1636b0669a97de587f9b268c158869075b80ea88e071a0b711) | 6367163 |
+
+Open either transaction on the explorer: memo type `hash`, timestamped 21 Dec 2026. The memo bytes are the receipt's SHA-256 — the verify panel in the app recomputes it from the receipt JSON you can download.
+
+**In-window vs prior work, plainly:** the Price Desk (`/market`) and everything about decision receipts — the `jejak.decision.v1` schema, the seal UI, the anchor/verify integration, all evidence above — was built inside the window (from 14 Dec). The underlying anchor *path* (Memo.hash machinery), the wager pools, and the passkey/passport machinery predate the window (HackMeridian, Oct–Nov) and are disclosed as such. Full disclosure table, schema spec and evidence log: [`FULLORBIT.md`](./FULLORBIT.md).
+
 ## Why
 
 A cheaper garment can be the better choice. A lower cost per wear can still exceed today's budget. A popular piece can be exactly what one shopper wants and what another wants to avoid. Start with the person's question, not a moral verdict or a universal ranking.
@@ -256,18 +275,45 @@ Stellar is a **first-class provenance and settlement primitive** in Jejak:
 
 ## How to Run Locally
 
+**Fastest path — no Base44 account needed.** The frontend runs standalone
+against the live production backend; the dev server proxies `/api` calls to it.
+This is enough to try everything a judge needs, including sealing a decision on
+testnet:
+
+```bash
+npm install
+cat > .env <<'EOF'
+VITE_BASE44_APP_ID=6ace77fd3de4615d81326900
+VITE_BASE44_APP_BASE_URL=https://jejak.base44.app
+EOF
+npm run dev
+# open http://localhost:5173/market?piece=lucy-yak-original and press "Seal this decision"
+```
+
+(The app id and base URL are public identifiers of the published app, not
+secrets. Verified end-to-end from a clean clone on 21 Dec 2026: fresh clone →
+the three commands above → a decision sealed on testnet, ledger 6367631.)
+
+**Full local backend — needs a Base44 account.** `npx base44 dev` runs the
+backend functions locally with throwaway data, but requires `base44 login` and
+a linked app of your own — the functions don't depend on this app's data, so a
+fresh Base44 project works:
+
 ```bash
 npm install                  # also installs git hooks (husky): pre-commit runs lint-staged + secretlint
-base44 dev                   # Recommended: runs the Base44 backend + frontend together
-# or, frontend only against a hosted Base44 app:
-cp .env.example .env         # fill in VITE_BASE44_APP_ID / VITE_BASE44_APP_BASE_URL
-npm run dev                  # Start Vite dev server
+npx base44 login             # one-time, browser-based
+npx base44 link              # create or link your own app — NOT this one
+npx base44 dev               # backend + frontend together
+```
 
-npm run build                # Production build check
+**Checks:**
+
+```bash
+npm run build                # Production build check (for deploys use `npx base44 build` — see docs/deploy.md)
 npm run lint                 # ESLint
 node scripts/validate-data.mjs   # Asserts every product split sums to 100%
 deno test base44/shared/         # Tests for the AI trace engine's normalisation rules
-deno test src/lib/               # Tests for the delegation lifecycle + observations
+deno test src/lib/               # Tests for the delegation lifecycle + observations + decision receipts
 deno test base44/shared/ src/lib/  # Both suites
 node scripts/test-wager-claim.mjs  # End-to-end claim check against the DEPLOYED pool function (testnet; run after every deploy)
 ```
