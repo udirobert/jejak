@@ -185,3 +185,24 @@ The verdict is the two per-wear figures, the chart, the break-even
 headline and one plain sentence. Measured first-viewport text: 213 -> 187
 words (benchmarks: Wise 100, StockX 129); total visible 446 -> 351. The
 stamp album stays in the first viewport by explicit product decision.
+
+## Desk visual primitives + mobile pass (22 Dec 2026, live)
+
+Second restructure round, user-directed: the right column was chrome-heavy
+and visually flat against the specimen column. Now live:
+
+- The two per-wear figures render as paper tickets (eyelet punch, counter-
+  rotation, hard shadow) echoing the PriceTag motif — the spread's two
+  sides rhyme. Winner carries the "Lower" rubber stamp.
+- Cost-stages stepper + price/delivery/resale slip merged into one sheet
+  door, "The maths — price, delivery & resale" (stagePanel crosses the
+  shell/sheet boundary via `desk.stagePanel`; the shell's ModeSwitch box
+  is tabs-only in featured buy mode).
+- Chart legend is colour keys only; chart max-height raised to 240px.
+- Measured: first viewport 213 -> 178 words, total visible 446 -> 347.
+
+Mobile (390px emulation): adjust teaser no longer orphans mid-phrase
+(drops to its own line under 720px), fd-chip min-height 44px, range
+inputs 32px hit height. Verdict-first hierarchy holds on phones; the
+shell has always been mobile-first (bottom tab bar). Untested on a
+physical device as of this note — slider feel is the open question.
