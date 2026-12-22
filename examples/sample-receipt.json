@@ -41,7 +41,7 @@
     },
     "record_type": "sealed_decision_scenario",
     "schema_version": "jejak.decision.v1",
-    "sealed_at": "2026-12-21T16:08:39.336Z",
+    "sealed_at": "2026-12-22T22:17:57.241Z",
     "verdict": {
       "adjusted_minor": 6395,
       "comparison": {
@@ -55,15 +55,27 @@
     }
   },
   "chain_of_custody": {
-    "sha256_hex": "1ba6b05acede36bb93bd2fffd9905c2a7c85c0eb705df916c81e27e6230442ae",
+    "sha256_hex": "c777461440b019d297c2491527c16d2aefd88d1a56bfdf935e3d04f1913c812c",
     "hash_input": "canonical key-sorted JSON of the receipt member — recompute with any stable-stringify implementation",
     "stellar_testnet": {
       "network": "Stellar Testnet",
       "memo_type": "MEMO_HASH (SHA-256)",
-      "tx_hash": "f5ae4cc50ac3cdf894d972903e86567d90df6a2015b79a26ed39bebe4f5ab40f",
-      "ledger": 6369133,
-      "explorer_url": "https://stellar.expert/explorer/testnet/tx/f5ae4cc50ac3cdf894d972903e86567d90df6a2015b79a26ed39bebe4f5ab40f"
+      "tx_hash": "4a641304b84845abd15c6ba1a35228220e90be23eb3f2105dfc1e0c62ce1dbc2",
+      "ledger": 6390845,
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/4a641304b84845abd15c6ba1a35228220e90be23eb3f2105dfc1e0c62ce1dbc2"
     }
   },
-  "signatures": []
+  "signatures": [
+    {
+      "type": "webauthn-passkey-signature-v1",
+      "credentialId": "mWVJIpPTSMexD7xsVmSgwgyEUO4",
+      "rpId": "jejak.base44.app",
+      "publicKey": "BKTWqBSys6eF2tPmHizOux6Y86raVuhMUymWQrUVSL0JNt728e0vpSPheVlJ_jflkDUxuvM0QE3mb29WStBzlIQ",
+      "authenticatorData": "TpZtT5ugPO5aWOXBml71_pD4Ky33Qz_B-bgOrXOuW8AdAAAAAA",
+      "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoieDNkR0ZFQ3dHZEtYd2trVko4RnRLdV9ZalJwV3Y5LVRYajBFOFpFOGdTdyIsIm9yaWdpbiI6Imh0dHBzOi8vamVqYWsuYmFzZTQ0LmFwcCIsImNyb3NzT3JpZ2luIjpmYWxzZSwib3RoZXJfa2V5c19jYW5fYmVfYWRkZWRfaGVyZSI6ImRvIG5vdCBjb21wYXJlIGNsaWVudERhdGFKU09OIGFnYWluc3QgYSB0ZW1wbGF0ZS4gU2VlIGh0dHBzOi8vZ29vLmdsL3lhYlBleCJ9",
+      "signature": "MEUCIAmNvGF4uYOyD4_fEKWMvkZ5m8Ap1K-DxI28Cl7w8fogAiEAxQvZCkLJgQOKihQRqE0UlCZZtwCIyh2NzgUIaHbktcU",
+      "signedAt": "2026-12-22T22:18:14.977Z",
+      "challenge_binding": "challenge is the receipt SHA-256 as raw bytes — the signature speaks for exactly this receipt"
+    }
+  ]
 }

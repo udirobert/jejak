@@ -19,7 +19,7 @@ Built with **Base44**. The frontend, data, auth, AI, automations and hosting all
 
 Most anchors on chain prove *transactions*. This one proves *reasoning*: what the evidence said, what you assumed, and when you decided.
 
-**Verify a receipt yourself — no trust in us required.** Every seal downloads as a self-contained envelope: the canonical record, its chain-of-custody, and (once signed) the passkey signature with everything needed to check it. One script, no dependencies — and the repo carries a real sealed receipt so you can try it ten seconds after cloning, before even opening the app:
+**Verify a receipt yourself — no trust in us required.** Every seal downloads as a self-contained envelope: the canonical record, its chain-of-custody, and (once signed) the passkey signature with everything needed to check it. One script, no dependencies — and the repo carries a real **passkey-signed** receipt so all three checks — hash, ledger memo, and the biometric signature itself — pass ten seconds after cloning, before even opening the app:
 
 ```bash
 node scripts/verify-receipt.mjs examples/sample-receipt.json
@@ -37,6 +37,7 @@ Under every seal the app offers a **passport co-sign**: your passkey signs the f
 |---|---|---|
 | Decision anchor, CLI round-trip | [`b5ae5719…`](https://stellar.expert/explorer/testnet/tx/b5ae57190776a2f0ca0317547163ce9a384524bf62b54174f101a397be0f0362) | 6367152 |
 | Decision anchor, clicked in the live UI | [`a79f7937…`](https://stellar.expert/explorer/testnet/tx/a79f7937e3ec5b1636b0669a97de587f9b268c158869075b80ea88e071a0b711) | 6367163 |
+| **Passkey-signed decision receipt** — the exact file in `examples/` | [`4a641304…`](https://stellar.expert/explorer/testnet/tx/4a641304b84845abd15c6ba1a35228220e90be23eb3f2105dfc1e0c62ce1dbc2) | 6390845 |
 
 Open either transaction on the explorer: memo type `hash`, timestamped 21 Dec 2026. The memo bytes are the receipt's SHA-256 — the verify panel in the app recomputes it from the receipt JSON you can download.
 
