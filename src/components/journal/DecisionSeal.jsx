@@ -73,6 +73,10 @@ export default function DecisionSeal({
     setError(null);
     setVerifyResult(null);
     setTamper(false);
+    // A new seal is a new record — the previous seal's signature speaks for
+    // the old hash only and must never leak into this one's envelope.
+    setPasskeySig(null);
+    setSigVerdict(null);
     const record = buildDecisionRecord({
       piece,
       mode,
@@ -377,6 +381,7 @@ export default function DecisionSeal({
       </div>
 
       <PassportSign
+        key={sealed.hashHex}
         recordHash={sealed.hashHex}
         label={`${mode} decision`}
         kind="decision"

@@ -261,7 +261,8 @@ export default function Landing() {
   const [heroProgress, setHeroProgress] = useState(reduce ? 1 : 0);
   const [storyProgress, setStoryProgress] = useState(0);
   const labour = split.find((s) => s.key === "labour");
-  const labourNote = `£${Math.round(labour.amount)} to the people who sewed it`;
+  const labourNote = `${formatMoney(labour.amount, market.currency)} to the people who sewed it`;
+  const hoodieStory = `Your hoodie probably began as cotton in India, then crossed to China to be spun and dyed. The label says it was sewn in Bangladesh — that part we know. From there it likely sailed via Singapore and the Netherlands before reaching a UK high street, about 21,000 km later. Of your ${formatMoney(market.price, market.currency, { minDigits: 0, maxDigits: 0 })}, I estimate ${formatMoney(labour.amount, market.currency)} for the people who made it — somewhere between ${formatMoney(labour.amountLow, market.currency)} and ${formatMoney(labour.amountHigh, market.currency)}.`;
 
   useEffect(() => {
     if (reduce) return;
@@ -557,7 +558,7 @@ export default function Landing() {
               <div className="flex-1 border border-journal-rule bg-journal-paper p-4">
                 <p className="font-serif-display text-lg italic text-journal-ink" style={displayFont}><TypeOnView text="Six countries in one hoodie" speed={45} /></p>
                 <p className="mt-2 font-grotesk text-[13px] leading-relaxed text-journal-ink-soft">
-                  <TypeOnView delay={900} speed={12} text="Your hoodie probably began as cotton in India, then crossed to China to be spun and dyed. The label says it was sewn in Bangladesh — that part we know. From there it likely sailed via Singapore and the Netherlands before reaching a UK high street, about 21,000 km later. Of your £120, roughly £9 reached the people who made it." />
+                  <TypeOnView delay={900} speed={12} text={hoodieStory} />
                 </p>
               </div>
               <p className="mt-4 font-serif-display text-xl text-journal-ink" style={displayFont}>A story, written for every entry.</p>
