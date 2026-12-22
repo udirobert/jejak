@@ -249,8 +249,8 @@ export default function DecisionSeal({
             Sealed · this exact scenario
           </p>
           <p className="mt-1 font-grotesk text-[13px] leading-relaxed text-journal-ink">
-            The fingerprint is on the public ledger, timestamped. Edit the desk all you like — this
-            seal belongs to the scenario as it was.
+            Edit the desk all you like — this seal belongs to the scenario as it was. Three steps
+            make it yours:
           </p>
         </div>
         <Stamp
@@ -263,7 +263,93 @@ export default function DecisionSeal({
         />
       </div>
 
-      <details className="mt-2 font-mono text-[10px] text-journal-ink-soft">
+      <div className="mt-3 space-y-3 border-t border-journal-rule pt-3">
+        {/* step 1 — sealed (always done in this state) */}
+        <div className="flex items-start gap-2.5">
+          <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-journal-stamp" />
+          <div className="min-w-0">
+            <p className="font-grotesk text-[13px] font-medium leading-snug text-journal-ink">
+              Sealed — the fingerprint is on the ledger
+              {sealed.ledger ? <span className="text-journal-ink-soft"> · ledger {sealed.ledger}</span> : null}
+            </p>
+            <a
+              href={sealed.explorerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-0.5 inline-flex items-center gap-1 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-stamp underline decoration-journal-stamp/40 underline-offset-2 no-tap hover:text-journal-ink"
+            >
+              open the transaction <ExternalLink size={11} />
+            </a>
+          </div>
+        </div>
+
+        {/* step 2 — sign it */}
+        <div className="flex items-start gap-2.5">
+          {passkeySig ? (
+            <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-journal-stamp" />
+          ) : (
+            <span className="mt-0.5 flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full border border-journal-stamp font-plexmono text-[9px] font-bold text-journal-stamp">
+              2
+            </span>
+          )}
+          <div className="min-w-0 flex-1">
+            <p className={`font-grotesk text-[13px] font-medium leading-snug ${passkeySig ? "text-journal-ink" : "text-journal-ink"}`}>
+              {passkeySig ? "Signed — it's yours, not just ours" : "Sign it with your passport — then it's yours, not just ours"}
+            </p>
+            <div className="mt-1.5">
+              <PassportSign
+                embedded
+                key={sealed.hashHex}
+                recordHash={sealed.hashHex}
+                label={`${mode} decision`}
+                kind="decision"
+                onSigned={(action) => {
+                  setSigVerdict(null);
+                  setPasskeySig(action?.passkeySignature || null);
+                }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* step 3 — keep the receipt */}
+        <div className="flex items-start gap-2.5">
+          {passkeySig ? (
+            <span className="mt-0.5 flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full border border-journal-ink/50 font-plexmono text-[9px] font-bold text-journal-ink">
+              3
+            </span>
+          ) : (
+            <span className="mt-0.5 flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full border border-journal-ink/25 font-plexmono text-[9px] text-journal-ink-soft/70">
+              3
+            </span>
+          )}
+          <div className="min-w-0">
+            <button
+              type="button"
+              onClick={download}
+              className="inline-flex min-h-[40px] items-center gap-1 font-grotesk text-sm font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp"
+            >
+              <Download size={13} />
+              {passkeySig ? "Receipt JSON — signed by your passport" : "Receipt JSON — unsigned yet"}
+            </button>
+            <p className="font-plexmono text-[11px] leading-relaxed text-journal-ink-soft/80">
+              The download checks itself:{" "}
+              <a
+                href="https://github.com/udirobert/jejak"
+                target="_blank"
+                rel="noreferrer"
+                className="underline underline-offset-2 hover:text-journal-ink"
+              >
+                clone the repo
+              </a>
+              , run <span className="text-journal-ink">node scripts/verify-receipt.mjs</span> — no
+              jejak server involved.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <details className="mt-3 font-mono text-[10px] text-journal-ink-soft">
         <summary className="cursor-pointer select-none font-plexmono uppercase tracking-[0.12em] text-journal-ink-soft/80 hover:text-journal-ink">
           the proof, in full
         </summary>
@@ -277,54 +363,30 @@ export default function DecisionSeal({
         </div>
       </details>
 
-      <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <a
-          href={sealed.explorerUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-[40px] items-center gap-1 font-grotesk text-sm font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp"
-        >
-          Open the transaction <ExternalLink size={13} />
-        </a>
-        <button
-          type="button"
-          disabled={verifying}
-          onClick={() => { setTamper(false); verify(false); }}
-          className="inline-flex min-h-[40px] items-center gap-1.5 font-grotesk text-sm font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp disabled:opacity-50"
-        >
-          {verifying && !tamper ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />}
-          Check the fingerprint
-        </button>
-        <button
-          type="button"
-          disabled={verifying}
-          onClick={() => { const next = !tamper; setTamper(next); verify(next); }}
-          className="inline-flex min-h-[40px] items-center gap-1 font-grotesk text-sm text-journal-ink-soft underline underline-offset-4 hover:text-journal-ink disabled:opacity-50"
-        >
-          {tamper ? "Back to the real record" : "Change one penny"}
-        </button>
-        <button
-          type="button"
-          onClick={download}
-          className="inline-flex min-h-[40px] items-center gap-1 font-grotesk text-sm text-journal-ink-soft underline underline-offset-4 hover:text-journal-ink"
-        >
-          <Download size={13} /> Receipt JSON
-        </button>
+      <div className="mt-3 border-t border-dashed border-journal-rule pt-2.5">
+        <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft/80">
+          now try to break it
+        </p>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <button
+            type="button"
+            disabled={verifying}
+            onClick={() => { setTamper(false); verify(false); }}
+            className="inline-flex min-h-[40px] items-center gap-1.5 font-grotesk text-sm font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp disabled:opacity-50"
+          >
+            {verifying && !tamper ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />}
+            Check the fingerprint
+          </button>
+          <button
+            type="button"
+            disabled={verifying}
+            onClick={() => { const next = !tamper; setTamper(next); verify(next); }}
+            className="inline-flex min-h-[40px] items-center gap-1 font-grotesk text-sm text-journal-ink-soft underline underline-offset-4 hover:text-journal-ink disabled:opacity-50"
+          >
+            {tamper ? "Back to the real record" : "Change one penny"}
+          </button>
+        </div>
       </div>
-
-      <p className="mt-2 font-plexmono text-[11px] leading-relaxed text-journal-ink-soft/80">
-        The download checks itself:{" "}
-        <a
-          href="https://github.com/udirobert/jejak"
-          target="_blank"
-          rel="noreferrer"
-          className="underline underline-offset-2 hover:text-journal-ink"
-        >
-          clone the repo
-        </a>
-        , run <span className="text-journal-ink">node scripts/verify-receipt.mjs</span> on it — no
-        jejak server involved.
-      </p>
 
       {verifyResult && (
         <motion.div
@@ -386,17 +448,6 @@ export default function DecisionSeal({
       <div className="mt-2">
         <MarginNote tone="stamp">what you assumed, kept honest</MarginNote>
       </div>
-
-      <PassportSign
-        key={sealed.hashHex}
-        recordHash={sealed.hashHex}
-        label={`${mode} decision`}
-        kind="decision"
-        onSigned={(action) => {
-          setSigVerdict(null);
-          setPasskeySig(action?.passkeySignature || null);
-        }}
-      />
     </div>
   );
 }

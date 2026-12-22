@@ -166,7 +166,115 @@ export default function ImpactOnChainView({ traceRecords = [], reduce = false })
       transition={reduce ? { duration: 0 } : { duration: 0.2 }}
       className="space-y-3"
     >
-      {/* SECTION 1: Trace records (anchored by Jejak's server account) */}
+      {/* passport first: the persistent record, before the session's traces */}
+      <div className="rounded-3xl frosted-strong border border-white/85 p-3.5 shadow-sm">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-jejak-navy">
+              Your passport
+            </h2>
+            <p className="text-[10px] font-semibold text-jejak-navy/60">
+              signed by your key — yours, not just ours
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              vibrate(5);
+              setPassportOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full bg-jejak-navy px-2.5 py-1 text-[10px] font-extrabold text-amber-300 no-tap"
+          >
+            {walletSession ? (
+              <>
+                <span className="font-mono">
+                  {formatShortWalletAddress(walletSession.address)}
+                </span>
+                <Check size={11} className="text-emerald-400" strokeWidth={3} />
+              </>
+            ) : (
+              <>
+                <Fingerprint size={12} />
+                <span>Set up</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {passportActions.length === 0 ? (
+          <div className="mt-2.5 rounded-2xl bg-white/75 border border-jejak-navy/10 p-3 text-xs">
+            <p className="font-bold text-jejak-navy">
+              No passport actions signed yet.
+            </p>
+            <p className="mt-0.5 text-[11px] font-medium text-jejak-navy/70">
+              Create your passport and everything you sign lands here.
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  vibrate(6);
+                  setPassportOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-jejak-navy px-3 py-1.5 text-[11px] font-extrabold text-amber-300 no-tap"
+              >
+                <Fingerprint size={12} /> Create passport
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  vibrate(6);
+                  navigate("/embedded");
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-jejak-navy/10 hover:bg-jejak-navy/15 px-3 py-1.5 text-[11px] font-extrabold text-jejak-navy no-tap"
+              >
+                <Sliders size={12} /> Set limit in Bank
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-2.5 space-y-1.5">
+            {passportActions.map((act) => (
+              <div
+                key={act.id || act.hash}
+                className="flex items-center justify-between gap-2 rounded-2xl bg-white/85 border border-jejak-navy/10 px-3 py-2 text-xs"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="font-extrabold text-jejak-navy truncate">
+                    {act.type}
+                    {act.detail ? (
+                      <span className="font-semibold text-jejak-navy/70">
+                        {" "}
+                        · {act.detail}
+                      </span>
+                    ) : null}
+                  </p>
+                  <div className="mt-0.5 flex items-center gap-2 text-[10px] font-semibold text-jejak-navy/60">
+                    <span>{relativeTime(act.createdAt)}</span>
+                    <span>·</span>
+                    <span className="font-mono">{shortHash(act.hash)}</span>
+                  </div>
+                </div>
+
+                {act.explorerUrl && (
+                  <a
+                    href={act.explorerUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 inline-flex items-center gap-0.5 rounded-lg bg-jejak-freight/10 hover:bg-jejak-freight/15 px-2 py-1 text-[10px] font-extrabold text-jejak-freight no-tap"
+                  >
+                    <span>View</span>
+                    <ExternalLink size={10} />
+                  </a>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* trace records: session-scoped, anchored by Jejak's server account */}
       <div className="rounded-3xl frosted-strong border border-white/85 p-3.5 shadow-sm">
         <div className="flex items-center justify-between gap-2">
           <div>
@@ -174,7 +282,7 @@ export default function ImpactOnChainView({ traceRecords = [], reduce = false })
               Trace records
             </h2>
             <p className="text-[10px] font-semibold text-jejak-navy/60">
-              Anchored by Jejak’s server account (SHA-256 MEMO_HASH)
+              written down by jejak — permanent, checkable by anyone
             </p>
           </div>
           <span className="rounded-full bg-jejak-navy/10 px-2 py-0.5 text-[10px] font-extrabold text-jejak-navy tabular-nums">
@@ -185,12 +293,8 @@ export default function ImpactOnChainView({ traceRecords = [], reduce = false })
         {traceRecords.length === 0 ? (
           <div className="mt-2.5 rounded-2xl bg-white/75 border border-jejak-navy/10 p-3 text-xs">
             <p className="font-bold text-jejak-navy">
-              No trace records anchored yet in this session.
-            </p>
-            <p className="mt-0.5 text-[11px] font-medium text-jejak-navy/70">
-              When you trace a product, Jejak hashes the canonical estimate
-              (origin, label facts, cost split) and anchors the SHA-256
-              fingerprint here.
+              Nothing traced yet this session — trace a product and its
+              fingerprint lands here.
             </p>
             <button
               type="button"
@@ -316,115 +420,6 @@ export default function ImpactOnChainView({ traceRecords = [], reduce = false })
                 </div>
               );
             })}
-          </div>
-        )}
-      </div>
-
-      {/* SECTION 2: Your passport (actions signed by the user's passkey wallet) */}
-      <div className="rounded-3xl frosted-strong border border-white/85 p-3.5 shadow-sm">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-jejak-navy">
-              Your passport
-            </h2>
-            <p className="text-[10px] font-semibold text-jejak-navy/60">
-              Signed by your passkey smart account (created, limit set, recovery)
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              vibrate(5);
-              setPassportOpen(true);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-full bg-jejak-navy px-2.5 py-1 text-[10px] font-extrabold text-amber-300 no-tap"
-          >
-            {walletSession ? (
-              <>
-                <span className="font-mono">
-                  {formatShortWalletAddress(walletSession.address)}
-                </span>
-                <Check size={11} className="text-emerald-400" strokeWidth={3} />
-              </>
-            ) : (
-              <>
-                <Fingerprint size={12} />
-                <span>Set up</span>
-              </>
-            )}
-          </button>
-        </div>
-
-        {passportActions.length === 0 ? (
-          <div className="mt-2.5 rounded-2xl bg-white/75 border border-jejak-navy/10 p-3 text-xs">
-            <p className="font-bold text-jejak-navy">
-              No passport actions signed yet.
-            </p>
-            <p className="mt-0.5 text-[11px] font-medium text-jejak-navy/70">
-              Create your passkey smart account, set a daily spending limit in
-              Bank, or add a recovery signer to see your signed actions here.
-            </p>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  vibrate(6);
-                  setPassportOpen(true);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-jejak-navy px-3 py-1.5 text-[11px] font-extrabold text-amber-300 no-tap"
-              >
-                <Fingerprint size={12} /> Create passport
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  vibrate(6);
-                  navigate("/embedded");
-                }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-jejak-navy/10 hover:bg-jejak-navy/15 px-3 py-1.5 text-[11px] font-extrabold text-jejak-navy no-tap"
-              >
-                <Sliders size={12} /> Set limit in Bank
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="mt-2.5 space-y-1.5">
-            {passportActions.map((act) => (
-              <div
-                key={act.id || act.hash}
-                className="flex items-center justify-between gap-2 rounded-2xl bg-white/85 border border-jejak-navy/10 px-3 py-2 text-xs"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="font-extrabold text-jejak-navy truncate">
-                    {act.type}
-                    {act.detail ? (
-                      <span className="font-semibold text-jejak-navy/70">
-                        {" "}
-                        · {act.detail}
-                      </span>
-                    ) : null}
-                  </p>
-                  <div className="mt-0.5 flex items-center gap-2 text-[10px] font-semibold text-jejak-navy/60">
-                    <span>{relativeTime(act.createdAt)}</span>
-                    <span>·</span>
-                    <span className="font-mono">{shortHash(act.hash)}</span>
-                  </div>
-                </div>
-
-                {act.explorerUrl && (
-                  <a
-                    href={act.explorerUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="shrink-0 inline-flex items-center gap-0.5 rounded-lg bg-jejak-freight/10 hover:bg-jejak-freight/15 px-2 py-1 text-[10px] font-extrabold text-jejak-freight no-tap"
-                  >
-                    <span>View</span>
-                    <ExternalLink size={10} />
-                  </a>
-                )}
-              </div>
-            ))}
           </div>
         )}
       </div>

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ExternalLink, Fingerprint, Loader2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useApp } from "@/lib/AppContext";
 import { signTraceRecord } from "@/lib/wallet";
 import { toast } from "sonner";
@@ -15,7 +16,7 @@ import MarginNote from "./MarginNote";
 // on the public ledger next to the record.
 //
 // If there's no passport yet, this says so plainly instead of hiding.
-export default function PassportSign({ recordHash, label, kind, onSigned }) {
+export default function PassportSign({ recordHash, label, kind, onSigned, embedded = false }) {
   const { walletSession, setWalletSession } = useApp();
   const reduce = useReducedMotion();
   const [busy, setBusy] = useState(false);
@@ -49,6 +50,20 @@ export default function PassportSign({ recordHash, label, kind, onSigned }) {
   };
 
   if (!walletSession) {
+    if (embedded) {
+      return (
+        <p className="font-grotesk text-[13px] leading-relaxed text-journal-ink-soft">
+          You need a passport first — one minute, on{" "}
+          <Link
+            to="/impact"
+            className="font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp"
+          >
+            the record page
+          </Link>
+          . Then come back and sign.
+        </p>
+      );
+    }
     return (
       <div className="mt-3 border border-dashed border-journal-rule bg-journal-paper p-3">
         <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft">
@@ -62,57 +77,64 @@ export default function PassportSign({ recordHash, label, kind, onSigned }) {
     );
   }
 
+  const body = result ? (
+    <div className={embedded ? "" : "mt-2"}>
+      <p className="font-grotesk text-[13px] leading-relaxed text-journal-ink">
+        {embedded
+          ? "Signed — the signature travels inside the receipt, checkable against your key by anyone."
+          : "Signed. Your passkey's signature travels inside the receipt itself — anyone can check it against your key, no trust in us required. The moment is journaled on the public ledger too."}
+      </p>
+      {result.explorerUrl && (
+        <a
+          href={result.explorerUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-1 inline-flex items-center gap-1 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-stamp underline decoration-journal-stamp/40 underline-offset-2 no-tap hover:text-journal-ink"
+        >
+          the signing, on the ledger
+          <ExternalLink size={11} />
+        </a>
+      )}
+      {!embedded && (
+        <div className="mt-2">
+          <MarginNote tone="stamp">now the record is yours, not just ours</MarginNote>
+        </div>
+      )}
+    </div>
+  ) : (
+    <>
+      {!embedded && (
+        <p className="mt-1 font-grotesk text-[13px] leading-relaxed text-journal-ink-soft">
+          We anchored this on our account, which proves nobody edited it afterwards. Your passkey
+          signs the fingerprint itself — proof it is <em>your</em> record, verifiable offline.
+        </p>
+      )}
+      <div className={embedded ? "" : "mt-2.5"}>
+        <JournalButton onClick={sign} disabled={busy} className={busy ? "opacity-60" : ""}>
+          {busy ? <Loader2 size={13} className="animate-spin" /> : <Fingerprint size={13} />}
+          {busy ? "Waiting for your fingerprint…" : "Sign this record with my passport"}
+        </JournalButton>
+      </div>
+      {error && (
+        <motion.p
+          initial={reduce ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="mt-2 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-stamp"
+        >
+          {error}
+        </motion.p>
+      )}
+    </>
+  );
+
+  if (embedded) return body;
+
   return (
     <div className="mt-3 border border-journal-rule bg-journal-paper p-3">
       <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft">
         Your passport signs this too
       </p>
-
-      {result ? (
-        <div className="mt-2">
-          <p className="font-grotesk text-[13px] leading-relaxed text-journal-ink">
-            Signed. Your passkey&apos;s signature travels inside the receipt itself — anyone can
-            check it against your key, no trust in us required. The moment is journaled on the
-            public ledger too.
-          </p>
-          {result.explorerUrl && (
-            <a
-              href={result.explorerUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-1 inline-flex items-center gap-1 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-stamp underline decoration-journal-stamp/40 underline-offset-2 no-tap hover:text-journal-ink"
-            >
-              open the transaction
-              <ExternalLink size={11} />
-            </a>
-          )}
-          <div className="mt-2">
-            <MarginNote tone="stamp">now the record is yours, not just ours</MarginNote>
-          </div>
-        </div>
-      ) : (
-        <>
-          <p className="mt-1 font-grotesk text-[13px] leading-relaxed text-journal-ink-soft">
-            We anchored this on our account, which proves nobody edited it afterwards. Your passkey
-            signs the fingerprint itself — proof it is <em>your</em> record, verifiable offline.
-          </p>
-          <div className="mt-2.5">
-            <JournalButton onClick={sign} disabled={busy} className={busy ? "opacity-60" : ""}>
-              {busy ? <Loader2 size={13} className="animate-spin" /> : <Fingerprint size={13} />}
-              {busy ? "Waiting for your fingerprint…" : "Sign this record with my passport"}
-            </JournalButton>
-          </div>
-          {error && (
-            <motion.p
-              initial={reduce ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="mt-2 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-stamp"
-            >
-              {error}
-            </motion.p>
-          )}
-        </>
-      )}
+      {body}
     </div>
   );
 }

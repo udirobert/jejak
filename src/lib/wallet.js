@@ -633,7 +633,7 @@ export async function signTraceRecord({ recordHash, label, kind = "trace" } = {}
   const actionEntry = {
     id: `act-trace-${Date.now()}`,
     type: kind === "decision" ? "Decision receipt signed" : "Trace record signed",
-    detail: label ? `${label} · ${hash.slice(0, 12)}` : `record ${hash.slice(0, 12)}`,
+    detail: label || "sealed record",
     hash: relayRes?.hash || relayRes?.data?.hash,
     ledger: relayRes?.ledger || relayRes?.data?.ledger,
     explorerUrl: relayRes?.explorerUrl || relayRes?.data?.explorerUrl,
