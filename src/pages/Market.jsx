@@ -1000,9 +1000,9 @@ function MarketDesk() {
                     className="mt-2 flex w-full items-center justify-between border border-dashed border-journal-stamp/60 bg-journal-stamp/5 px-3 py-2 text-left font-grotesk text-[13px] text-journal-ink transition hover:bg-journal-stamp/10"
                   >
                     {sealedOnce ? (
-                      <span>Sealed — the fingerprint is on the ledger. Check it, or change one penny and watch it break.</span>
+                      <span>Sealed — check it, or change one penny and watch it break.</span>
                     ) : (
-                      <span>The desk has a verdict. When it is yours, you can seal it — fingerprint on a public ledger, signed by your passkey.</span>
+                      <span>Seal this verdict — fingerprint on a public ledger, signed by your passkey.</span>
                     )}
                     <span className="ml-3 shrink-0 font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-stamp">{sealedOnce ? "the proof ↓" : "seal it ↓"}</span>
                   </button>

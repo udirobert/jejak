@@ -639,11 +639,10 @@ function FeaturedDecision({ desk }) {
             </p>
             <p className="fd-verdict-text">
               {d.cheaper === "tie"
-                ? `At ${s.wears} wears both cost the same per wear.`
+                ? "At your wears they cost exactly the same — one more either way decides it."
                 : d.cheaper === "piece"
-                ? `At ${s.wears} wears this pair costs less per wear — ${diff} wear${diff === 1 ? "" : "s"} past break-even.`
-                : `The alternative costs less per wear — ${Math.abs(diff)} more wear${Math.abs(diff) === 1 ? "" : "s"} needed to match or beat it.`}
-              {" "}Compared before rounding.
+                ? "This pair already wins — you're past the break-even."
+                : "Below that, the other pair wins."}
             </p>
           </>
         ) : (
@@ -656,6 +655,25 @@ function FeaturedDecision({ desk }) {
           </p>
         )}
       </div>
+
+      <details className="fd-adjust">
+        <summary className="fd-adjust-summary">
+          <span>
+            What would change my mind?{" "}
+            <span className="fd-adjust-teaser">
+              {canTryDelivered
+                ? `${deskMoney(d.ceiling, cur)} delivered would flip it`
+                : flipMore
+                ? `${flipMore} more wears of the other pair would flip it`
+                : "wears, price, delivery — try your own"}
+            </span>
+          </span>
+          <span className="fd-brief-adjust">adjust</span>
+        </summary>
+
+      <p className="fd-adjust-note">
+        Compared before rounding — the maths uses exact pennies, the figures above are rounded for display.
+      </p>
 
       <div className="fd-controls">
         <div className="fd-slider-grid">
@@ -800,6 +818,7 @@ function FeaturedDecision({ desk }) {
           )}
           <button type="button" className="fd-chip" onClick={resetAll}>Clear brief &amp; reset</button>
         </div>
+      </details>
       </details>
     </div>
   );
