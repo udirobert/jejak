@@ -36,6 +36,7 @@ npx skills add base44/skills
 ## Checks before finishing
 
 - `npm run lint` and `npm run build`
+- Before ANY site deploy: build with `npx base44 build` (never plain `npm run build` — it bakes `appId: undefined` into the bundle and silently breaks every SDK call in production; incident happened twice, 16 Dec and 22 Dec 2026) and verify the bundle carries the id before deploying. Deploy frontend-only changes with `npx base44 site deploy --no-build -y`.
 - `deno test base44/shared/` (trace normalisation tests)
 - `DENO_NO_PACKAGE_JSON=1 deno check base44/functions/*/entry.ts base44/shared/*.ts`. The env var lets Deno resolve the functions' exact `npm:` specifiers into its own cache instead of requiring those exact versions in `node_modules`; plain `deno check` can fail locally even when the function is valid. Never vendor node_modules into a function dir (deploy uploads every file in it).
 
@@ -77,6 +78,7 @@ Read before changing behaviour — these are the specs, not suggestions.
 ## Checks before finishing
 
 - `npm run lint` and `npm run build`
+- Before ANY site deploy: build with `npx base44 build` (never plain `npm run build` — it bakes `appId: undefined` into the bundle and silently breaks every SDK call in production; incident happened twice, 16 Dec and 22 Dec 2026) and verify the bundle carries the id before deploying. Deploy frontend-only changes with `npx base44 site deploy --no-build -y`.
 - `deno test base44/shared/` (trace normalisation + the wager's field maths)
 - `deno test src/lib/` (delegation lifecycle, observations, corroboration)
 - `DENO_NO_PACKAGE_JSON=1 deno check base44/functions/*/entry.ts base44/shared/*.ts`. The env var lets Deno resolve the functions' exact `npm:` specifiers into its own cache instead of requiring those exact versions in `node_modules`; plain `deno check` can fail locally even when the function is valid. Never vendor node_modules into a function dir (deploy uploads every file in it).
