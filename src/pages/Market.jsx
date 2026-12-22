@@ -540,6 +540,8 @@ function MarketDesk() {
     scenario.salePrice, scenario.feePct, scenario.overhead, scenario.cost,
     scenario.inbound, scenario.markdownPct, scenario.units, scenario.soldUnits, scenario.targetPct,
   ])}` : "empty";
+  const [sealedOnce, setSealedOnce] = useState(false);
+  useEffect(() => setSealedOnce(false), [sealKey]);
   const sealVerdict = mode === "buy" ? cost : mode === "resell" ? resell : stock;
 
   // Headline result per mode — editorial, with the vermilion accent on the
@@ -997,8 +999,12 @@ function MarketDesk() {
                     onClick={() => document.getElementById("decision-seal")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" })}
                     className="mt-2 flex w-full items-center justify-between border border-dashed border-journal-stamp/60 bg-journal-stamp/5 px-3 py-2 text-left font-grotesk text-[13px] text-journal-ink transition hover:bg-journal-stamp/10"
                   >
-                    <span>The desk has a verdict. When it is yours, you can seal it — fingerprint on a public ledger, signed by your passkey.</span>
-                    <span className="ml-3 shrink-0 font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-stamp">seal it ↓</span>
+                    {sealedOnce ? (
+                      <span>Sealed — the fingerprint is on the ledger. Check it, or change one penny and watch it break.</span>
+                    ) : (
+                      <span>The desk has a verdict. When it is yours, you can seal it — fingerprint on a public ledger, signed by your passkey.</span>
+                    )}
+                    <span className="ml-3 shrink-0 font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-stamp">{sealedOnce ? "the proof ↓" : "seal it ↓"}</span>
                   </button>
                 )}
 
@@ -1031,6 +1037,7 @@ function MarketDesk() {
                     cited={cited}
                     observed={observed || retailObserved}
                     evidenceKind={sealEvidenceKind}
+                    onSealChange={setSealedOnce}
                   />
                   </div>
                 )}

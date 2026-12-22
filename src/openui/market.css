@@ -905,3 +905,23 @@
 .fd-controls .mk-field { padding: 0.15rem 0; }
 .mk-panel:has(.fd-decision) .mk-panel-head { margin-bottom: 0.3rem; padding-bottom: 0.3rem; }
 .fd-controls .mk-range { height: 16px; margin: 0; }
+
+/* brief collapsed: the summary line carries the state, the panel opens to adjust */
+summary.fd-brief-summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+summary.fd-brief-summary::-webkit-details-marker { display: none; }
+summary.fd-brief-summary .fd-brief-adjust {
+  margin-left: auto;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--j-stamp);
+  border-bottom: 1px dashed var(--j-stamp);
+}
+details.fd-brief:not([open]) { padding-bottom: 6px; }
+details.fd-brief:not([open]) summary.fd-brief-summary { margin-bottom: 0; }

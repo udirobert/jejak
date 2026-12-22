@@ -269,7 +269,7 @@ function GapPanel() {
       </p>
       <button type="button" className="mk-cta" onClick={desk.openImport}>Add comparisons</button>
       {!desk.evidenceOnly && (
-        <p className="mk-note">You can still work the resell and stock scenarios on your own price.</p>
+        <p className="mk-note mk-note-dim">Resell and stock scenarios still work on your own price.</p>
       )}
     </section>
   );
@@ -733,8 +733,12 @@ function FeaturedDecision({ desk }) {
       ) : null}
 
 
-      <div className="fd-brief">
-        <p className="fd-ticket">Shopping brief · in memory until refresh</p>
+      <details className="fd-brief">
+        <summary className="fd-ticket fd-brief-summary">
+          Shopping brief — {s.wears} wear{s.wears === 1 ? "" : "s"} · alt {deskMoney(s.alternativeCost, cur)} · {deliveryKnown ? `${deskMoney(cost.delivered, cur)} delivered` : "delivery unknown"}
+          {s.intent ? ` · ${s.intent.toLowerCase()}` : ""}
+          <span className="fd-brief-adjust">adjust</span>
+        </summary>
         <dl className="fd-brief-rows">
           <div><dt>Variant</dt><dd>{s.requireSize ? "UK 12 Regular — required" : "UK 12 Regular · example"}</dd></div>
           <div><dt>Use</dt><dd>{s.wears} wear{s.wears === 1 ? "" : "s"}{s.occasion ? ` · ${s.occasion}` : ""} · estimate</dd></div>
@@ -796,7 +800,7 @@ function FeaturedDecision({ desk }) {
           )}
           <button type="button" className="fd-chip" onClick={resetAll}>Clear brief &amp; reset</button>
         </div>
-      </div>
+      </details>
     </div>
   );
 }

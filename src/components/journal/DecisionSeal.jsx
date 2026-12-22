@@ -36,6 +36,7 @@ export default function DecisionSeal({
   cited,
   observed,
   evidenceKind,
+  onSealChange,
 }) {
   const reduce = useReducedMotion();
   const [busy, setBusy] = useState(false);
@@ -125,6 +126,7 @@ export default function DecisionSeal({
           data.explorerUrl || `https://stellar.expert/explorer/testnet/tx/${data.hash}`,
       });
       vibrate([0, 30, 40, 60]);
+      onSealChange?.(true);
     } catch (e) {
       setError(
         e?.message ||
@@ -261,14 +263,19 @@ export default function DecisionSeal({
         />
       </div>
 
-      <div className="mt-2 space-y-0.5 font-mono text-[10px] text-journal-ink-soft">
-        <p className="truncate">
-          <span className="text-journal-ink-soft/70">fingerprint:</span> {sealed.hashHex}
-        </p>
-        <p className="truncate">
-          <span className="text-journal-ink-soft/70">transaction:</span> {sealed.txHash}
-        </p>
-      </div>
+      <details className="mt-2 font-mono text-[10px] text-journal-ink-soft">
+        <summary className="cursor-pointer select-none font-plexmono uppercase tracking-[0.12em] text-journal-ink-soft/80 hover:text-journal-ink">
+          the proof, in full
+        </summary>
+        <div className="mt-1 space-y-0.5">
+          <p className="break-all">
+            <span className="text-journal-ink-soft/70">fingerprint:</span> {sealed.hashHex}
+          </p>
+          <p className="break-all">
+            <span className="text-journal-ink-soft/70">transaction:</span> {sealed.txHash}
+          </p>
+        </div>
+      </details>
 
       <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2">
         <a
@@ -306,17 +313,17 @@ export default function DecisionSeal({
       </div>
 
       <p className="mt-2 font-plexmono text-[11px] leading-relaxed text-journal-ink-soft/80">
-        Don&apos;t take my word for it — the download checks itself. Clone{" "}
+        The download checks itself:{" "}
         <a
           href="https://github.com/udirobert/jejak"
           target="_blank"
           rel="noreferrer"
           className="underline underline-offset-2 hover:text-journal-ink"
         >
-          the repo
-        </a>{" "}
-        and run <span className="text-journal-ink">node scripts/verify-receipt.mjs</span> on it: the
-        fingerprint, the ledger memo and the passkey signature, all without a jejak server in sight.
+          clone the repo
+        </a>
+        , run <span className="text-journal-ink">node scripts/verify-receipt.mjs</span> on it — no
+        jejak server involved.
       </p>
 
       {verifyResult && (
