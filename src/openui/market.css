@@ -851,6 +851,16 @@
 }
 .fd-adjust[open] .fd-adjust-summary { border-bottom-color: transparent; }
 
+/* mobile: the teaser drops to its own line instead of orphaning mid-phrase,
+   and touch targets reach the 44px finger guideline */
+@media (max-width: 720px) {
+  .fd-adjust-summary { flex-wrap: wrap; row-gap: 2px; }
+  .fd-adjust-teaser { display: block; margin-top: 1px; }
+  .fd-chip { min-height: 44px; padding-top: 6px; padding-bottom: 6px; }
+  .fd-slider-grid input[type="range"],
+  .mk-range { height: 32px; }
+}
+
 .fd-brief {
   margin-top: 14px;
   border: 1px dashed var(--j-rule);
