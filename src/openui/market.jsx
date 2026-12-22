@@ -444,7 +444,8 @@ function CostReceipt() {
         <>
           <FeaturedDecision desk={desk} />
           <details className="mk-receipt-details" id="fd-receipt-details">
-            <summary>Price, delivery &amp; resale</summary>
+            <summary>The maths — price, delivery &amp; resale</summary>
+            {desk.stagePanel}
             {slip}
           </details>
         </>

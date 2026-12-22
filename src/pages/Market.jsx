@@ -630,6 +630,8 @@ function MarketDesk() {
     scenario, updateScenario, resetScenario, hasOverrides, saleIsDefault,
     resell, stock, mix, sliderMax,
     hasRealEvidence, evidenceOnly, featuredBuyMode, openImport, lastEdit,
+    // filled in below once built — the cost-maths panel rides into the sheet
+    stagePanel: null,
   };
 
   const inputCls = "w-full border border-journal-rule bg-journal-paper px-3 py-2 font-grotesk text-sm text-journal-ink outline-none focus:border-journal-stamp";
@@ -736,6 +738,7 @@ function MarketDesk() {
 
     </>
   ) : null;
+  desk.stagePanel = stagePanel;
 
   return (
     <ScreenShell section="Price desk" showCurrency={false} showHelp={false}>
@@ -985,11 +988,7 @@ function MarketDesk() {
                 )}
                 <div className="mt-2 border border-journal-rule bg-journal-paper">
                   <ModeSwitch mode={mode} setMode={(m) => { setMode(m); invalidate(); }} />
-                  <div className={`${focusBuy ? "px-4 py-1.5" : "px-4 py-3"}`}>
-                    {focusBuy ? (
-                      <details className="mk-stages"><summary>Cost stages</summary>{stagePanel}</details>
-                    ) : stagePanel}
-                  </div>
+                  {!focusBuy && <div className="px-4 py-3">{stagePanel}</div>}
                 </div>
 
                 {/* the verdict below can be sealed — say so before the long sheet, or nobody finds it */}

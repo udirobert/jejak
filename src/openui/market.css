@@ -658,18 +658,40 @@
 .fd-sides {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0;
-  border: 1px solid var(--j-rule);
-  background: var(--j-card);
+  gap: 16px;
+  padding: 4px 2px 8px;
 }
+/* each figure is a paper ticket, echoing the specimen's price tag across the spread */
 .fd-side {
+  position: relative;
   min-width: 0;
   overflow-wrap: anywhere;
-  padding: 7px 12px;
+  padding: 14px 12px 8px;
   display: flex;
   flex-direction: column;
+  background: var(--j-paper);
+  border: 1px solid var(--j-rule);
+  box-shadow: 3px 4px 0 0 rgba(30, 27, 22, 0.12);
+  transform: rotate(-0.7deg);
 }
-.fd-side + .fd-side { border-left: 1px solid var(--j-rule); }
+.fd-side + .fd-side { transform: rotate(0.6deg); }
+/* the punched eyelet, same motif as the price tag's */
+.fd-side::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  border: 1.5px solid var(--j-ink);
+  background: var(--j-paper-deep);
+}
+.fd-winner {
+  border-color: var(--j-ink);
+  box-shadow: 4px 5px 0 0 rgba(30, 27, 22, 0.16);
+}
 .fd-ticket {
   font-family: var(--font-mono, "IBM Plex Mono", monospace);
   font-size: 9px;
@@ -925,7 +947,7 @@
 }
 
 /* first-fold compression: chart letterboxes above 200px, tighter stack */
-.fd-chart svg { display: block; width: 100%; height: auto; max-height: 180px; }
+.fd-chart svg { display: block; width: 100%; height: auto; max-height: 240px; }
 .fd-chart { margin: 8px 0 0; }
 .fd-chart .fd-legend { margin-top: 2px; }
 .fd-verdict { margin-top: 6px; }
