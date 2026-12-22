@@ -695,7 +695,6 @@ function FeaturedDecision({ desk }) {
 
       {d && (flipMore || d.cheaper === "alternative" || (d.flip != null && d.flip > 200)) && (
         <div className="fd-mind">
-          <p className="fd-mind-q">What would change my mind?</p>
           {flipMore != null && (
             <p>
               If I wear the other pair {flipMore} more {flipMore === 1 ? "time" : "times"}, it costs less per wear.
@@ -876,9 +875,9 @@ function WearChart({ s, cost, d, rate, cur, clipId }) {
         )}
       </svg>
       <figcaption className="fd-legend">
-        <span><i className="fd-key fd-key-piece" /> this pair · {deskMoney(cost.perWear, cur)}/wear</span>
-        <span><i className="fd-key fd-key-alt" /> alternative · {deskMoney(Math.round(rate), cur)}/wear</span>
-        <span><i className="fd-key fd-key-th" /> break-even {d.threshold}{d.threshold > 200 ? " — beyond this scale" : ""}</span>
+        <span><i className="fd-key fd-key-piece" /> this pair</span>
+        <span><i className="fd-key fd-key-alt" /> alternative</span>
+        <span><i className="fd-key fd-key-th" /> break-even{d.threshold > 200 ? " — beyond this scale" : ""}</span>
       </figcaption>
     </figure>
   );

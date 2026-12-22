@@ -174,3 +174,14 @@ The one-line version:
 - The wager's settlement now attests its own evidence: when a pot moves, the exact field that produced the outcome freezes into a canonical `jejak.field.v1` record (commit hashes only, never user ids) whose SHA-256 lands on the ledger as memo hash + discoverable `jejak_field` manageData. The canonical snapshot is stored with the winning guess and read back on every re-resolve, so the proof surfaces every time the field is revealed.
 - Production proof: attestation tx `2f95ceb903dd0ebda9dba1f2095b1f86d62605bdc5d6aff3b081b0a9ba921af5` (ledger 6369490) beside settlement tx `26ceb5c75256896a51c1fc6364928ecd368df7e1a364a982f64ac71c22cd715b`. The recompute of the canonical matches the ledger memo byte-for-byte — checked independently against Horizon.
 - Deploy-mechanism correction, now in `docs/deploy.md`: for this builder-managed app, CLI function uploads never reach the builder workspace that checkpoints snapshot. Functions and entities must be written with `npx base44 sandbox write`, then checkpointed and published. The morning's half-published state was this mechanism, not propagation lag.
+
+## Desk verdict restructure (22 Dec 2026, live)
+
+The Price Desk first screen is restructured around verdict isolation: the
+worksheet (wear sliders, shortcuts, change-my-mind, alternative cost,
+delivery, returns, shopping brief) sits behind one "What would change my
+mind? — adjust" drawer with a dynamic teaser naming the flip condition.
+The verdict is the two per-wear figures, the chart, the break-even
+headline and one plain sentence. Measured first-viewport text: 213 -> 187
+words (benchmarks: Wise 100, StockX 129); total visible 446 -> 351. The
+stamp album stays in the first viewport by explicit product decision.
