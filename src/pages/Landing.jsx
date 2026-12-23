@@ -5,7 +5,6 @@ import { PaperGrain, Stamp, MarginNote, JournalButton, RouteMap, Receipt } from 
 import Specimen from "@/components/journal/Specimen";
 import SocialLoopSection from "@/components/journal/SocialLoopSection";
 import { hoodie } from "@/data/hoodie";
-import { featuredPaths } from "@/data/featuredDungarees";
 import { PRODUCTS } from "@/data";
 import { getRoute, computeSplit, formatMoney } from "@/lib/money";
 import { haversine } from "@/lib/metrics";
@@ -332,14 +331,14 @@ export default function Landing() {
             <motion.em {...reveal(0.5)} className="inline-block italic text-journal-stamp">worth?</motion.em>
           </h1>
           <motion.p {...reveal(0.65)} className="mt-6 max-w-md font-grotesk text-lg leading-relaxed text-journal-ink-soft">
-            Bring a product link. Try a look, compare delivered prices and see how often you&rsquo;d need to wear it.
+            Open the price desk. Change how often you&rsquo;d wear it, watch the answer flip, then seal exactly what you assumed.
           </motion.p>
-          {/* One primary door (docs/consumer-feel.md §1): paste a link and get
-              a decision. Everything else is a quiet text link, not a button. */}
+          {/* One primary door (docs/consumer-feel.md §1): reach the decision
+              and its proof. Everything else is a quiet text link, not a button. */}
           <motion.div {...reveal(0.8)} className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <JournalButton to="/verdict">Paste a product link</JournalButton>
-            <Link to={featuredPaths.trace} className="font-grotesk text-sm text-journal-ink-soft underline decoration-journal-stamp underline-offset-4 hover:text-journal-ink">
-              or try the dungarees
+            <JournalButton to="/market?piece=lucy-yak-original">Try the price desk</JournalButton>
+            <Link to="/verdict" className="font-grotesk text-sm text-journal-ink-soft underline decoration-journal-stamp underline-offset-4 hover:text-journal-ink">
+              or paste an Amazon link
             </Link>
             <Link to="/trace" className="font-grotesk text-sm text-journal-ink-soft underline decoration-journal-stamp underline-offset-4 hover:text-journal-ink">
               scan a piece
