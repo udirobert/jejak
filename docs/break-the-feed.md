@@ -1,14 +1,14 @@
 # Break the Feed — Mindcase contest assessment and entry plan
 
-> Status: **verdict slice deployed and live-verified 23 Dec 2026**, not yet a submitted entry; Gate 1 data and Gate 2 speed passed on 23 Dec; a nine-product shelf across six categories is live with a verdict-card share CTA and crawler previews verified for all nine. This file owns the contest-specific wedge, scope, gates, distribution and operations. Operational status stays in [`progress.md`](./progress.md); consumer behaviour stays in [`consumer-feel.md`](./consumer-feel.md); social boundaries stay in [`social.md`](./social.md).
+> Status: **committed sole candidate 23 Dec 2026; verdict slice deployed and live-verified**, not yet submitted because the submission window opens 26 Dec. Gate 1 data and Gate 2 speed passed on 23 Dec; a nine-product shelf across six categories is live with a verdict-card share CTA, first-party completion measurement and crawler previews verified for all nine. This file owns the contest-specific wedge, scope, gates, distribution and operations. Operational status stays in [`progress.md`](./progress.md); consumer behaviour stays in [`consumer-feel.md`](./consumer-feel.md); social boundaries stay in [`social.md`](./social.md).
 
 Contest: <https://mindcase.co/break-the-feed>. Official timeline: **register from 22 Dec 2026**, submit the tool link **26 Dec 2026 → 17 Jan 2027 11:59 PM PT**, winners announced **25 Jan 2027**, and the public tool must stay live until winners are announced. Ranking is by **verified real users** — Mindcase verifies counts, and bots, fake accounts and paid or rewarded sign-ups are disqualified. One tool per person; teams enter once and share the prize. Registration includes **$20 in Mindcase API credits**. Posting on X or elsewhere is optional; only users count. Owners keep 100% of their work. **Live page re-read 23 Dec 2026:** 321 participants; FAQ defines a user as “A real person who uses your tool. We check counts with you before winners are announced.” Direct confirmation of the verification method is still pending with @mindcase_co.
 
 ## Verdict
 
-Jejak is the **best pure Mindcase-data fit** in the current portfolio. The product question — **is it worth it for me?** — is universal, and the missing ingredient is exactly the kind of live product, price and review data Mindcase exposes.
+Jejak is the **best pure Mindcase-data fit** in the current portfolio and, as of 23 Dec, the committed sole candidate. The product question — **is it worth it for me?** — is universal, and the missing ingredient is exactly the kind of live product, price and review data Mindcase exposes.
 
-It is not the safest viral candidate. OnPoint has the stronger consumer game loop and measurement foundation; Plotwist has the faster comic hook. Jejak can still win if the entry is reframed around a simple, evidence-backed shopping verdict rather than the full provenance/wager/receipt surface — and only if the data access, share preview and organic distribution are proven in the first timebox.
+Plotwist still has the faster comic hook, but it has no equivalent Mindcase implementation. Jejak now has the lower execution risk: a signed-out live loop, cached real product data, measurement, verdict-specific share cards, a cost guard and a public X unfurl. The remaining contest risk is not whether the tool can be built; it is whether strangers understand it and whether the user-owned distribution calendar is executed honestly.
 
 ## Recommended entry concept: Should you buy the viral product?
 
@@ -70,7 +70,15 @@ Define a user conservatively before submitting, and keep analytics privacy-respe
 | `shared_arrival` | A different person opens the shared verdict |
 | `shared_activation` | That recipient completes a verdict or meaningfully tests the shared one |
 
-The count to discuss with Mindcase should be unique real people reaching `verdict_complete` (and act on it), not scans started, pageviews or social impressions. If Base44 analytics are insufficient, add a small first-party event table or privacy-respecting external analytics before acquisition begins. Build event tracking before the first acquisition post, not after.
+The count to discuss with Mindcase should be unique real people reaching `verdict_complete` (and act on it), not scans started, pageviews or social impressions. The first-party `VerdictEvent` table now records the contract above. Build event tracking before the first acquisition post, not after.
+
+Operational count:
+
+```sh
+cat scripts/breakfeed-metrics.mjs | npx base44 exec --privileged
+```
+
+The script counts only events from **26 Dec 2026 00:00 UTC**, so pre-launch agent testing cannot inflate the contest metric. It reports unique visitors, verdict-start and verdict-complete visitors, completion rate, shares, shared arrivals/activations, and breakdowns by `ref` and product. Live verification on 23 Dec: production wrote all six event types, including a featured Roku `verdict_complete` at 17:25 UTC; the metrics script read those 15 rows and correctly counted **0 contest-window users** because all were pre-launch tests.
 
 ## Validation gates
 
@@ -97,6 +105,59 @@ Run with 10 people who have not seen the page. Do not explain the product before
 6. Thank them and do not coach an answer mid-task.
 
 Score each tester pass/fail and keep raw notes privately; do not publish tester identities. Current score: **0/10**.
+
+### Gate 3 recruitment plan — owner: Buffy
+
+**Objective:** recruit and score 10 first-time testers; pass at 7/10. A tester counts only after opening the page and answering both core questions without coaching.
+
+**Rules for every recruitment post**
+
+- Link the neutral `/verdict` shelf, not a verdict preview page, so a Reddit link card cannot reveal the call. Ask the tester to choose JBL Vibe Beam.
+- State the ask plainly: about 5 minutes, one page, no sign-up, no email, no personal data, no reward or incentive. Never offer an incentive; rewarded sign-ups are disqualifying and would contaminate the test.
+- Do not name the verdict or the assumption in the public ask. Ask testers not to read other replies before answering.
+- Read each community's rules before posting; use the required title tags and format; one post per community; do not cross-post the same link in a burst.
+- Keep identities private: log only a tester ID (T1–T10), channel, date, call, assumption quote and pass/fail.
+
+**Live recruitment posts — 23 Dec 2026**
+
+| Community | Post | Status |
+|---|---|---|
+| r/alphaandbetausers | https://www.reddit.com/r/alphaandbetausers/comments/1ys0nmd/web_beta_need_10_people_to_blindtest_a_5minute/ | Live; 0 replies |
+| r/SideProject | https://www.reddit.com/r/SideProject/comments/1ys0obg/jejak_i_need_10_people_to_blindtest_a_5minute/ | Live; 0 replies |
+| r/betatests | https://www.reddit.com/r/betatests/comments/1ys0ocb/opportunity_blindtest_a_5minute_buywaitpass/ | Live; AutoModerator guide reply only |
+
+**Public ask**
+
+> I built a free web tool that reads the current price and owner reviews for an Amazon product, then calls it Buy, Wait or Pass and shows what would change the answer. I need 10 people who have not seen it before to try one page for about 5 minutes. No sign-up, no email, no personal data, no reward or incentive. Open the verdict page and choose JBL Vibe Beam from the featured shelf, then reply with: (1) What is this page telling you to do with this product — Buy, Wait or Pass? (2) What would have to be true for that answer to change? (3) Optional: move one slider or change one value. Did the answer change, and why?
+
+**Follow-up cadence**
+
+- Check Reddit comments and DMs at least twice daily while recruiting; answer clarifying questions without revealing the call or coaching the answer.
+- Thank each tester; do not argue with their reading.
+- If fewer than 5 completed testers by 24 Dec, add one more rule-checked community and a tester ask from @persidiandotcom; do not duplicate-spam the same link.
+- If a tester has already seen the page or read the call, record them as excluded, not as a pass.
+- Stop at 10 scored testers and publish only the aggregate pass rate; raw notes stay private.
+
+**Tracker:** use the private scoring sheet below (T1–T10); log the channel and date for each tester. Recruitment status: **0/10 completed**; three Reddit posts live, awaiting first replies (23 Dec 2026).
+
+Copy-paste recruitment note:
+
+> I am testing a five-minute shopping page, not you. Could you open this page as if you had found it online, choose **JBL Vibe Beam** from the featured shelf, and use it without asking me anything first? https://jejak.base44.app/verdict?ref=gate3 — afterwards I will ask two quick questions. The shelf link is deliberate so the chat preview cannot reveal the call.
+
+Private scoring sheet:
+
+| Tester | Call correctly named? | Assumption named? | Moved a control? | Pass? | Exact confusing words |
+|---|---|---|---|---|---|
+| 1 | Buy / Wait / Pass / unsure | | | yes/no | |
+| 2 | Buy / Wait / Pass / unsure | | | yes/no | |
+| 3 | Buy / Wait / Pass / unsure | | | yes/no | |
+| 4 | Buy / Wait / Pass / unsure | | | yes/no | |
+| 5 | Buy / Wait / Pass / unsure | | | yes/no | |
+| 6 | Buy / Wait / Pass / unsure | | | yes/no | |
+| 7 | Buy / Wait / Pass / unsure | | | yes/no | |
+| 8 | Buy / Wait / Pass / unsure | | | yes/no | |
+| 9 | Buy / Wait / Pass / unsure | | | yes/no | |
+| 10 | Buy / Wait / Pass / unsure | | | yes/no | |
 
 ## Distribution and organic-user plan
 
@@ -128,6 +189,43 @@ X, TikTok and YouTube are logged in via ego-browser. The X launch post below wen
 > A 30-second look at Jejak's Break the Feed check: one Amazon product, current price, owner evidence, and one assumption that can flip the verdict. Try the Roku Streaming Stick HD check: https://jejak.base44.app/verdict/roku-streaming-stick-hd.html?uses=20&cap=200&s=1&ref=youtube
 > What would you need to know before buying it?
 
+### Submission package and 26 Dec–17 Jan calendar
+
+**Owner:** the user, confirmed through 17 Jan. The agent can prepare copy, screenshots, measurement reads and reconciliation, but the user owns account posting and replies.
+
+Submission package to copy when the window opens:
+
+- **Tool URL:** `https://jejak.base44.app/verdict`
+- **Best first artifact for channel posts:** `https://jejak.base44.app/verdict/roku-streaming-stick-hd.html?uses=20&cap=200&ref=submission`
+- **Short description:** “Paste an Amazon link or open a featured product. Jejak reads the current price and owner-review evidence through Mindcase, calls it Buy, Wait or Pass, and shows the use or price assumption that can change the answer.”
+- **Measurement statement:** “We count privacy-preserving unique device-local visitors who reach `verdict_complete`; channel/product breakdowns use non-personal `ref` codes. We do not count pageviews, shares, bots, paid sign-ups or rewarded sign-ups as users.”
+- **Question to send Mindcase before/at submission:** “Can you confirm how you want verified user counts reported? We count privacy-preserving unique device-local visitors who reach `verdict_complete`, with channel/product `ref` breakdowns. Is that sufficient, and do you need a raw event export or live dashboard access?” Do not send this as a public post; use the organiser's preferred contact channel.
+
+Calendar — 3–5 useful posts or distribution actions per week, not random volume. Every post uses one product, one assumption and one channel-specific `ref`; no incentives, fake counts or urgency.
+
+| Date | Action | Product / ref | Success check |
+|---|---|---|---|
+| Fri 26 Dec | Submit the tool link; publish the held TikTok and YouTube drafts; post the X follow-up rather than reposting the same Roku card | TikTok JBL `ref=tiktok-jbl`; YouTube Roku `ref=yt-roku`; X AirPods `ref=x-airpods` | submission receipt saved; each post opens the correct verdict; first contest-window events visible |
+| Sat 27–Sun 28 Dec | light replies only while SmartSpectra/Full Orbit deadlines finish | existing posts | no new feature work; answer real questions |
+| Mon 29 Dec | after the Full Orbit deadline, post one slider-flip clip/screenshot | JBL `ref=x-jbl-flip` | clip shows Wait → Pass assumption flip |
+| Wed 31 Dec | TikTok/Short post | Echo Dot `ref=tiktok-echo` | completion events arrive with that ref |
+| Fri 2 Jan | X post | AirTag `ref=x-airtag` | compare completion rate with Roku/AirPods posts |
+| Mon 5 Jan | YouTube Community/Short | iPad Pass example `ref=yt-ipad` | shared arrivals and activations measured |
+| Wed 7 Jan | TikTok post | EarPods `ref=tiktok-earpods` | completion events arrive with that ref |
+| Fri 9 Jan | X post | Soundcore `ref=x-soundcore` | compare product/channel performance |
+| Mon 12 Jan | reply where people are already asking “is this worth it?”; do not spray links into unrelated threads | best-performing product `ref=community` | shared activations, not just clicks |
+| Wed 14 Jan | repeat the best-performing product/channel format with a fresh assumption question | winner `ref=best-followup` | completion rate equal or better than first post |
+| Fri 16 Jan | final comparison post: one Buy, one Wait, one Pass | Roku/JBL/iPad `ref=x-final` | final-week activation push |
+| Sat 17 Jan | verify submission link, public availability, balance, cached shelf and final metrics before 11:59 PM PT | no new feature | final evidence snapshot recorded |
+
+Daily ten-minute operations check during the window:
+
+```sh
+cat scripts/breakfeed-metrics.mjs | npx base44 exec --privileged
+```
+
+Also check the Mindcase console balance/run history, open `/verdict` signed out, and scan Base44 function errors. Record anomalies in `docs/progress.md`; do not inflate the count with the owner's own test events after launch.
+
 ## Operations through 25 Jan
 
 The tool must stay live and public until winners are announced. Define who watches it and what happens when upstream breaks:
@@ -148,7 +246,7 @@ Already live-verified: `not_found` (`B08N5WRWNW`), unsupported input, missing-ev
 
 ## Current build slice — deployed and live-verified 23 Dec 2026
 
-- **Access:** `MINDCASE_API_KEY` is configured in Base44 secrets (never in the client; the Mindcase console showed the account wallet with $20.00 credits). The function fails closed when the secret or upstream is unavailable.
+- **Access:** `MINDCASE_API_KEY` is configured in Base44 secrets (never in the client). The Mindcase console was rechecked on 23 Dec: **$18.73 available, $1.27 used (6%) of the $20.00 credit**. The function fails closed when the secret or upstream is unavailable.
 - **Deployed:** backend/entities published via sandbox writes and checkpoint `6b2b3f747734bdf4e83d96d5` (`POST /api/apps/…/deploy`, 23 Dec 2026); site built with `npx base44 --app-id 6ace77fd3de4615d81326900 build` (bundle carries the app id) and deployed with `site deploy --no-build -y`.
 - **What is live:**
   - `base44/shared/verdict.ts` — pure BUY / WAIT / PASS / INSUFFICIENT engine + Amazon and Google Shopping row normalisation, observed/reported/assumed/unknown tiers, cost-per-use flip, 16 tests.
@@ -180,15 +278,15 @@ Already live-verified: `not_found` (`B08N5WRWNW`), unsupported input, missing-ev
 | Amazon Echo Dot (5th gen) | `B09B8V1LZ3` | Smart speaker | $39.99 · 4.7★ · 203,853 ratings · 50 sampled · 22% ≤2★ | Wait |
 
 - **Gate status after smoke test:**
-  - Gate 0 access: passed (key in Base44 secrets, $20 credits visible; contest terms recorded above; live FAQ defines a user as “A real person who uses your tool. We check counts with you before winners are announced.” Direct confirmation of the verification method from @mindcase_co is still pending).
+  - Gate 0 access: passed (key in Base44 secrets; console reconciled 23 Dec at **$18.73 available / $1.27 used**; contest terms recorded above; live FAQ defines a user as “A real person who uses your tool. We check counts with you before winners are announced.” Direct confirmation of the verification method from @mindcase_co is still pending).
   - Gate 1 data: **passed on 23 Dec 2026** — 10 live products across two Mindcase sources (5 Amazon via product + review stages, 5 Google Shopping via the allowlisted `gate1Proof` action), **9/10 clean ingestion (90%, gate ≥80%)**. Every row flowed to a verdict without manual repair; the one failure (Google `Apple AirPods Pro 3`, no rating/review count) rendered INSUFFICIENT instead of a guessed call. Full table below. Google Shopping is proof-only and not exposed in the UI yet.
-  - Gate 2 speed: **passed on the 23 Dec sample** — 15s cold-lookup deadline + still-checking state deployed via checkpoint `6b2bdf182ec745ab9e275b7b` (git hash `a3536e820917d4b5701b88253977765322fdf421`, `deployed_at` `2026-12-23T14:48:18.097637Z`). `stage:"product"` now starts the `amazon/products` job and polls it server-side within a 14s budget; if still queued/running it returns `still_checking: true` and stores a pending-job marker so the next call resumes the same job (no duplicate charge). Live Mindcase cold sample of 14 fresh ASINs: first response p50 **9.48s**, p95 **14.20s** (all ≤15s); 3/14 returned the honest still-checking state at 14.10–14.20s and resumed to the product row 1.28–2.49s later on the same job; the other 11 returned a product row on the first call (8.71–11.17s). Cached product rows measured **0.30s, 0.34s, 1.23s**; cached full verdict `B09B8V1LZ3` **0.56s** (cached p50 well inside ≤5s). Earlier browser check on `B0D1XD1ZV3` still stands for provisional call (2.5s) and review firm-up (28.7s). Not yet exercised in a real browser: the new still-checking card (API state verified live; UI branch built and linted). Two fresh rows from the earlier sample (Echo Dot 3rd gen, MacBook Air M3) returned no price and would render INSUFFICIENT — kept as data-quality observations; the formal Gate 1 proof below passes.
-  - Gate 3 comprehension: not run (needs 7/10 testers).
+  - Gate 2 speed: **passed on the 23 Dec sample** — 15s cold-lookup deadline + still-checking state deployed via checkpoint `6b2bdf182ec745ab9e275b7b` (git hash `a3536e820917d4b5701b88253977765322fdf421`, `deployed_at` `2026-12-23T14:48:18.097637Z`). `stage:"product"` now starts the `amazon/products` job and polls it server-side within a 14s budget; if still queued/running it returns `still_checking: true` and stores a pending-job marker so the next call resumes the same job (no duplicate charge). Live Mindcase cold sample of 14 fresh ASINs: first response p50 **9.48s**, p95 **14.20s** (all ≤15s); 3/14 returned the honest still-checking state at 14.10–14.20s and resumed to the product row 1.28–2.49s later on the same job; the other 11 returned a product row on the first call (8.71–11.17s). Cached product rows measured **0.30s, 0.34s, 1.23s**; cached full verdict `B09B8V1LZ3` **0.56s** (cached p50 well inside ≤5s). Earlier browser check on `B0D1XD1ZV3` still stands for provisional call (2.5s) and review firm-up (28.7s). A fresh Ninja BlendPro browser run later on 23 Dec exercised the provisional “review sample loading” state: the product row rendered by ~14.5s and the 50-review sample firmed the card by ~42s. The upstream `still_checking` branch itself remains unexercised in a real browser because this product row arrived just inside the deadline. Two fresh rows from the earlier sample (Echo Dot 3rd gen, MacBook Air M3) returned no price and would render INSUFFICIENT — kept as data-quality observations; the formal Gate 1 proof below passes.
+  - Gate 3 comprehension: recruitment started 23 Dec 2026 — three rule-checked Reddit posts live; **0/10 completed** (needs 7/10 testers).
   - Gate 4 share: **passed on X 23 Dec 2026** — all nine featured `.html` URLs serve verdict-specific title/OG metadata and `twitter:card=summary_large_image`, the share CTA is inside the verdict card, and a live post from @persidiandotcom (https://x.com/persidiandotcom/status/2135781717457973702) rendered the Roku Streaming Stick HD card with title “Jejak — Roku Streaming Stick HD: should you buy it?” and source “From jejak.base44.app”. X, TikTok and YouTube are logged in via ego-browser; TikTok/YouTube launch copy is drafted and held for 26 Dec. Other chat clients (iMessage/WhatsApp/Discord/LinkedIn) are untested; non-featured pasted links fall back to generic site OG metadata with the verdict headline/per-use in the share text.
   - Gate 5 honesty: not-found and insufficient-evidence states verified live; partial/stale, API failure/rate-limit/quota and `budget_capped`/`budget_unavailable` states are implemented but not yet exercised live.
-  - Gate 6 cost: **guard and spike calculation in place; actual wallet reconciliation still open** — 24h cache, 50-review cap and the $2.00 balance floor hard stop are deployed; with 9 featured products, worst-case daily shelf refresh is $23.41 (above the $18 ceiling, so the floor stops late paid runs and cached/stale snapshots serve), the 100-unique-product spike is $7.65, and testing to date is ~$0.65; confirm actual Mindcase billing/wallet. Full calculation below.
+  - Gate 6 cost: **guard implemented and wallet reconciled 23 Dec** — 24h cache, 50-review cap and the $2.00 balance floor hard stop are deployed; console shows **$18.73 available / $1.27 used**. With 9 featured products, worst-case daily shelf refresh is $23.41, the 100-unique-product spike is $7.65, and the remaining additional spend available before the floor is **$16.73**. Full reconciliation and an important shared-wallet limitation are below.
   - Gate 7 failure: `not_found` and the missing-evidence INSUFFICIENT path verified; outage/quota/rate-limit and budget-refusal states still need live fault tests (the balance check itself ran successfully on live cold/proof calls).
-- **Still pending:** comprehension test, cross-client share check beyond X, live outage/quota/rate-limit fault tests, actual Mindcase billing reconciliation, organic distribution owner/calendar (X launch post is live; TikTok/YouTube drafts are ready), and submission.
+- **Still pending:** comprehension test (**0/10 scored; three Reddit tester posts live and awaiting replies**), cross-client share check beyond X, live outage/quota/rate-limit fault tests, direct Mindcase verification-method confirmation, owner execution of the distribution calendar, and submission. Wallet reconciliation and the measurement script are now in place.
 
 ### Gate 1 data proof — 23 Dec 2026
 
@@ -221,8 +319,9 @@ Deployed in checkpoint `6b2be8268360010c591eb212` (git hash `561b91ec6a0b713b581
 - Worst-case daily refresh of all nine featured products for 34 days: 9 × $0.0765 × 34 = **$23.41** — above the $18.00 cap and the $20 credits, so if every featured product were refreshed every day the $2.00 balance floor would stop new paid runs before 25 Jan (cached/stale snapshots still serve; no overspend).
 - Realistic shelf cost depends on which featured checks people open: one full day of all nine is **$0.69**; one hot product refresh is **$0.0765**. Featured product rows already cached today are $0.
 - 100-user spike where every user pastes a unique cold Amazon product: 100 × $0.0765 = **$7.65**.
-- Live testing to date: roughly **$0.65** at list rates (unchanged; shelf rows were cached).
-- Combined worst-case shelf + 100 unique cold products: **$31.71**, which the $2.00 floor caps at $18.00 of spend; the function returns the labelled capped/stale state rather than overspending. Monitor usage and consider trimming/aging the shelf if refresh spend runs hot before 25 Jan.
+- **Console reconciliation, 23 Dec 2026:** available balance **$18.73**; **$1.27 used (6%)** of the $20 credits. The exported first 50 run rows before the final browser test (03:28–15:27 UTC) totalled **$1.112**: Amazon products+reviews **$0.708**, Google Shopping **$0.108**, TikTok posts **$0.096**, Twitter trends **$0.200**. The remaining roughly $0.078 is consistent with one earlier full Amazon product+review run outside the first-50 export. A subsequent fresh Ninja BlendPro browser validation cost about $0.08 (product row plus 50 reviews), bringing the wallet from $18.81/$1.19 used to **$18.73/$1.27 used**; treat the export as reconciliation evidence, not exact per-feature attribution.
+- Important limitation: the Jejak function's balance floor guards only runs started through `breakTheFeed`. Mindcase keys on the account share one wallet, so console/playground or other agents using the same account can still spend outside that guard. Daily reconciliation is therefore required; if the balance approaches the floor, stop non-contest Mindcase use and let cached/stale featured snapshots serve.
+- Combined worst-case shelf + 100 unique cold products: **$31.06** (corrected arithmetic: $23.41 + $7.65), which the $2.00 floor caps at $18.00 of total spend from the original $20 credit. Because **$1.19 is already used**, only **$16.73** of additional spend remains before that floor; the function returns the labelled capped/stale state rather than overspending. Monitor usage and consider trimming/aging the shelf if refresh spend runs hot before 25 Jan.
 
 ## Main risks
 
@@ -237,6 +336,6 @@ Deployed in checkpoint `6b2be8268360010c591eb212` (git hash `561b91ec6a0b713b581
 ## Timebox and decision rule
 
 - **23 Dec (done):** key configured and wallet/terms recorded; Gate 1 data proof passed (10 products across Amazon + Google Shopping, 90% clean) and Gate 2 speed passed (cold first response p95 14.2s, cached p50 sub-second); one-loop verdict page, cached transport, share link and featured crawler previews live.
-- **24–26 Dec:** browser-exercise the still-checking state, start the comprehension test, run honesty/fault and cost gates; name a distribution owner; submit on 26 Dec if remaining gates pass or have a dated bounded plan. Real X share card verified 23 Dec; TikTok/YouTube posts hold for 26 Dec.
-- **26 Dec:** go/no-go. **Go** only if gates 0–7 pass or have a dated, bounded plan for the remaining gap, a curated shelf works end to end, and a named owner has the posting calendar. Then submit the link and start organic distribution.
-- **No-go:** if Mindcase access, link ingestion, share previews or honest failure handling are still unresolved by the timebox, do not force the entry. Choose OnPoint or Plotwist if the primary objective is maximum feed-native sharing; the contest rewards verified users, not the completeness of the existing product vision.
+- **24–26 Dec:** run the comprehension test, finish any bounded fault/share-client checks that do not endanger production, and prepare the submission. The provisional review-loading path is browser-verified; only the rarer upstream `still_checking` card remains unexercised. Real X share card verified 23 Dec; wallet and measurement are reconciled; TikTok/YouTube posts hold for 26 Dec.
+- **26 Dec:** go/no-go. **Go** if the curated shelf works end to end, comprehension is at least directionally strong with a dated plan to reach 7/10, the named owner is ready to execute the posting calendar, and no unresolved honesty/cost failure is active. Then submit `https://jejak.base44.app/verdict` and start organic distribution.
+- **No-go:** if Mindcase access, link ingestion, share previews or honest failure handling regresses, do not force the entry. Jejak is now the sole candidate; do not reopen OnPoint or Plotwist inside the submission window unless this entry is explicitly abandoned.
