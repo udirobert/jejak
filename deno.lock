@@ -2,6 +2,7 @@
   "version": "5",
   "specifiers": {
     "jsr:@std/assert@*": "1.0.19",
+    "jsr:@std/assert@1": "1.0.19",
     "jsr:@std/internal@^1.0.12": "1.0.14"
   },
   "jsr": {
@@ -18,7 +19,7 @@
   "workspace": {
     "packageJson": {
       "dependencies": [
-        "npm:@base44/sdk@~0.8.70",
+        "npm:@base44/sdk@~0.8.71",
         "npm:@base44/vite-plugin@^1.0.56",
         "npm:@eslint/js@^9.19.0",
         "npm:@hello-pangea/dnd@17",
