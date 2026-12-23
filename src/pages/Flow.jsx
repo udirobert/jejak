@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useApp } from "@/lib/AppContext";
@@ -67,17 +67,35 @@ export default function Flow() {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [screen, featuredTrace]);
 
+  // Same directional, overlapping transition as route changes (AppLayout,
+  // docs/consumer-feel.md §3): screen order decides forward/back, exit and
+  // enter overlap instead of blinking serially.
+  const SCREEN_ORDER = { home: 0, identifying: 1, journey: 2, split: 3 };
+  const prevScreen = useRef(screen);
+  const [[dir], setDir] = useState([1]);
+  if (prevScreen.current !== screen) {
+    const next = (SCREEN_ORDER[screen] ?? 0) < (SCREEN_ORDER[prevScreen.current] ?? 0) ? -1 : 1;
+    if (next !== dir) setDir([next]);
+    prevScreen.current = screen;
+  }
+
   if (featuredTrace) return <FeaturedTrace />;
 
   return (
     <>
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="popLayout" custom={dir} initial={false}>
         <motion.div
           key={screen}
-          initial={reduce ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={reduce ? false : { opacity: 0, y: -10 }}
-          transition={{ duration: 0.22, ease: "easeOut" }}
+          custom={dir}
+          variants={{
+            enter: (d) => ({ opacity: 0, x: d * 28 }),
+            center: { opacity: 1, x: 0 },
+            exit: (d) => ({ opacity: 0, x: d * -28 }),
+          }}
+          initial={reduce ? false : "enter"}
+          animate="center"
+          exit={reduce ? undefined : "exit"}
+          transition={{ type: "spring", stiffness: 300, damping: 32, mass: 0.9 }}
           className="w-full flex-1 flex flex-col"
         >
           <Current />

@@ -519,3 +519,11 @@
 .sh-fig, .sh-mini { overflow-wrap: anywhere; min-width: 0; }
 .sh-idstrip { overflow-wrap: anywhere; }
 .sh-manual-cost input[type=text] { max-width: 9ch; }
+
+/* Shared press feel for shop buttons (docs/consumer-feel.md §3). */
+.sh-primary, .sh-mini, .sh-ticket { transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.sh-primary:active, .sh-mini:active, .sh-ticket:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  .sh-primary, .sh-mini, .sh-ticket { transition: none; }
+  .sh-primary:active, .sh-mini:active, .sh-ticket:active { transform: none; }
+}

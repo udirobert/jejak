@@ -5,12 +5,13 @@ import CurrencySwitch from "./CurrencySwitch";
 import PaperGrain from "./journal/PaperGrain";
 import { HelpCircle } from "lucide-react";
 
+// Consumer jobs only (docs/consumer-feel.md §1): /demo and /field keep their
+// routes but leave primary nav — an event surface and a proof surface are not
+// tabs a shopper opens.
 const NAV = [
-  { to: "/market", label: "Price desk" },
-  { to: "/trace", label: "Trace" },
+  { to: "/market", label: "Prices" },
+  { to: "/trace", label: "Scan" },
   { to: "/atlas", label: "Atlas" },
-  { to: "/field", label: "Field brief" },
-  { to: "/demo", label: "Live demo", live: true },
   { to: "/journal", label: "Journal" },
 ];
 
@@ -84,7 +85,7 @@ export default function ScreenShell({
                   <Link
                     key={n.to}
                     to={n.to}
-                    className="inline-flex items-center gap-1.5 font-plexmono text-[11px] uppercase tracking-[0.12em] text-journal-ink-soft underline-offset-4 hover:text-journal-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
+                    className="pressable inline-flex items-center gap-1.5 font-plexmono text-[11px] uppercase tracking-[0.12em] text-journal-ink-soft underline-offset-4 hover:text-journal-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
                   >
                     {n.label}
                     {n.live && (

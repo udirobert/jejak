@@ -346,13 +346,19 @@ export default function Landing() {
           <motion.p {...reveal(0.65)} className="mt-6 max-w-md font-grotesk text-lg leading-relaxed text-journal-ink-soft">
             Bring a product link. Try a look, compare delivered prices and see how often you&rsquo;d need to wear it.
           </motion.p>
-          <motion.div {...reveal(0.8)} className="mt-8 flex flex-wrap items-center gap-6">
+          {/* One primary door (docs/consumer-feel.md §1): paste a link and get
+              a decision. Everything else is a quiet text link, not a button. */}
+          <motion.div {...reveal(0.8)} className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
             <JournalButton to="/shop">Paste a product link</JournalButton>
-            <JournalButton to={featuredPaths.trace} variant="secondary">Try the dungarees</JournalButton>
-            <JournalButton to="/trace" variant="secondary">Scan a piece</JournalButton>
-            <JournalButton href="#follow" variant="secondary" onClick={scrollToFollow}>
-              Follow one hoodie
-            </JournalButton>
+            <Link to={featuredPaths.trace} className="font-grotesk text-sm text-journal-ink-soft underline decoration-journal-stamp underline-offset-4 hover:text-journal-ink">
+              or try the dungarees
+            </Link>
+            <Link to="/trace" className="font-grotesk text-sm text-journal-ink-soft underline decoration-journal-stamp underline-offset-4 hover:text-journal-ink">
+              scan a piece
+            </Link>
+            <a href="#follow" onClick={scrollToFollow} className="font-grotesk text-sm text-journal-ink-soft underline decoration-journal-stamp underline-offset-4 hover:text-journal-ink">
+              follow one hoodie
+            </a>
           </motion.div>
           <motion.div {...reveal(1.0)} className="mt-auto pt-12">
             <p className="max-w-xs font-grotesk text-[13px] leading-relaxed text-journal-ink-soft">

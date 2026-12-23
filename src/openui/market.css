@@ -765,6 +765,12 @@
 }
 .fd-chip:hover:not(:disabled) { border-color: var(--j-ink); }
 .fd-chip:disabled { opacity: 0.45; cursor: not-allowed; }
+.fd-chip { transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.fd-chip:active:not(:disabled) { transform: scale(0.96); }
+@media (prefers-reduced-motion: reduce) {
+  .fd-chip { transition: none; }
+  .fd-chip:active:not(:disabled) { transform: none; }
+}
 .fd-chip-on, .fd-chip[aria-pressed="true"] {
   background: var(--j-ink);
   color: var(--j-paper);

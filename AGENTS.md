@@ -49,6 +49,7 @@ Read before changing behaviour — these are the specs, not suggestions.
 | `docs/progress.md` | Where the project is: what's live, what's verified against production, what isn't |
 | `docs/agentic.md` | The agentic layer — trace steps, first-person voice, confidence shift, delegated letters, observations |
 | `docs/social.md` | The social layer — the wager, the field, corroboration, and where it deliberately stops |
+| `docs/consumer-feel.md` | Consumer feel — one loop (capture → verdict → flip → proof), copy budget, motion language, haptic vocabulary |
 | `docs/demo.md` | The four-beat demo script |
 | `docs/deploy.md` | Deploy + testnet runbook, with the symptom table for each failure |
 | `docs/hackmeridian.md` · `HACKMERIDIAN.md` | Hackathon submission and prior-work disclosure |

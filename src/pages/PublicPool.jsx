@@ -11,6 +11,7 @@ import { getAnonId } from "@/lib/anonId";
 import { poolUrl, setPageMeta, resetPageMeta } from "@/lib/share";
 import { useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
+import { useSliderTick } from "@/hooks/useSliderTick";
 
 const displayFont = { fontVariationSettings: '"opsz" 144, "SOFT" 50, "WONK" 1' };
 
@@ -65,6 +66,7 @@ export default function PublicPool() {
   const [poolResult, setPoolResult] = useState(null);
   const [claimState, setClaimState] = useState({ status: "idle" });
   const [guess, setGuess] = useState(8);
+  const tickGuess = useSliderTick(5);
   const [committing, setCommitting] = useState(false);
   const [pulse, setPulse] = useState(null);
   const [shared, setShared] = useState(false);
@@ -261,7 +263,7 @@ export default function PublicPool() {
               max={40}
               step={1}
               value={guess}
-              onChange={(e) => setGuess(Number(e.target.value))}
+              onChange={(e) => { const v = Number(e.target.value); tickGuess(v); setGuess(v); }}
               aria-label="Guess the maker share percent"
               className="mt-4 w-full cursor-pointer accent-journal-stamp"
             />

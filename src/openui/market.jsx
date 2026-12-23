@@ -1,4 +1,7 @@
-import React, { createContext, useContext, useId, useState } from "react";
+import React, { createContext, useContext, useEffect, useId, useRef, useState } from "react";
+import { coinClink, successHaptic } from "@/lib/haptics";
+import { useSliderTick } from "@/hooks/useSliderTick";
+import AnimatedFigure from "@/components/journal/AnimatedFigure";
 import {
   createLibrary,
   defineComponent,
@@ -107,15 +110,24 @@ function Rail({ kind }) {
   );
 }
 
-function Slider({ label, min, max, step = 1, value, onChange }) {
+function Slider({ label, min, max, step = 1, value, onChange, tickStep = null }) {
+  const tick = useSliderTick(tickStep ?? 10);
   return (
     <label className="mk-field">
       <span>{label}</span>
       <input className="mk-range" type="range" min={min} max={max} step={step} value={value}
-        onChange={(e) => onChange(Number(e.target.value))} />
+        onChange={(e) => {
+          const next = Number(e.target.value);
+          // Detent ticks only on boundary crossings (docs/consumer-feel.md §4);
+          // on iOS this no-ops and the spring figure below carries the feel.
+          if (tickStep) tick(next);
+          onChange(next);
+        }} />
     </label>
   );
 }
+
+// (Spring per-wear figures: shared AnimatedFigure, imported above.)
 
 // Resale / stocking assumptions — every control edits the scenario in place.
 function Ticket({ kind }) {
@@ -546,6 +558,19 @@ function FeaturedDecision({ desk }) {
   const d = wearDecision(s);
   const clipId = useId().replace(/[:]/g, "");
   const [previous, setPrevious] = useState(null);
+  // The flip moment: when the cheaper side changes under a drag, the stamp
+  // re-thuds (CSS) and we add the success haptic + clink. First render and
+  // tie transitions never fire it — only a real change of winner.
+  const prevCheaper = useRef(undefined);
+  useEffect(() => {
+    const cur = d?.cheaper ?? null;
+    const prev = prevCheaper.current;
+    prevCheaper.current = cur;
+    if (prev === undefined || prev === cur) return;
+    if (cur === "tie" || prev === "tie" || cur == null || prev == null) return;
+    successHaptic();
+    coinClink();
+  }, [d?.cheaper]);
   // Undo is only honoured while no other edit has landed since it was made.
   const undo = previous && previous.patch === desk.lastEdit ? previous.prev : null;
 
@@ -594,7 +619,7 @@ function FeaturedDecision({ desk }) {
         <div className={`fd-side${d?.cheaper === "piece" && !surplus ? " fd-winner" : ""}`}>
           <span className="fd-ticket">This pair</span>
           <strong className="fd-figure">
-            {cost?.perWear == null ? "—" : deskMoney(cost.perWear, cur)}
+            <AnimatedFigure value={cost?.perWear} format={(v) => deskMoney(Math.round(v), cur)} />
           </strong>
           <span className="fd-figure-sub">per wear</span>
           <p className="fd-assumption">
@@ -608,7 +633,7 @@ function FeaturedDecision({ desk }) {
         </div>
         <div className={`fd-side${d?.cheaper === "alternative" ? " fd-winner" : ""}`}>
           <span className="fd-ticket">Illustrative alternative</span>
-          <strong className="fd-figure">{rate == null ? "—" : deskMoney(Math.round(rate), cur)}</strong>
+          <strong className="fd-figure"><AnimatedFigure value={rate == null ? null : Math.round(rate)} format={(v) => deskMoney(Math.round(v), cur)} /></strong>
           <span className="fd-figure-sub">per wear</span>
           <p className="fd-assumption">
             {deskMoney(s.alternativeCost, cur)} total · {s.alternativeWears} wear{s.alternativeWears === 1 ? "" : "s"}
@@ -678,8 +703,8 @@ function FeaturedDecision({ desk }) {
 
       <div className="fd-controls">
         <div className="fd-slider-grid">
-          <Slider label={`This pair · ${s.wears} ${s.wears === 1 ? "wear" : "wears"}`} min={1} max={200} value={s.wears} onChange={setWears} />
-          <Slider label={`Other pair · ${deskMoney(s.alternativeCost, cur)} · ${s.alternativeWears} ${s.alternativeWears === 1 ? "wear" : "wears"}`} min={1} max={200} value={s.alternativeWears} onChange={setAltWears} />
+          <Slider label={`This pair · ${s.wears} ${s.wears === 1 ? "wear" : "wears"}`} min={1} max={200} value={s.wears} onChange={setWears} tickStep={10} />
+          <Slider label={`Other pair · ${deskMoney(s.alternativeCost, cur)} · ${s.alternativeWears} ${s.alternativeWears === 1 ? "wear" : "wears"}`} min={1} max={200} value={s.alternativeWears} onChange={setAltWears} tickStep={10} />
         </div>
         <div className="fd-shortcuts" role="group" aria-label="Shortcuts">
           <button type="button" className="fd-chip" onClick={() => setWears(60)} disabled={s.wears === 60}>60 wears</button>

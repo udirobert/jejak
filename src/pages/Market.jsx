@@ -17,6 +17,7 @@ import { marketSnapshot } from "@/lib/marketSnapshot";
 import { featuredDungarees, featuredPaths } from "@/data/featuredDungarees";
 import { marketLibrary, inspectMarketProgram, DeskContext, deskMoney } from "@/openui/market";
 import { modulesFor, sheet, validateSheet } from "../../base44/shared/marketSheet";
+import { useSliderTick } from "@/hooks/useSliderTick";
 
 const displayFont = { fontVariationSettings: '"opsz" 144, "SOFT" 50, "WONK" 1' };
 
@@ -211,6 +212,8 @@ function MarketDesk() {
   const location = useLocation();
   const albumRail = useAlbumRail();
   const reduce = useReducedMotion();
+  const tickStage = useSliderTick(1);
+  const tickPrice = useSliderTick(500); // £5 detents on the price slider
   const { product, market, photo, customPrice, featuredBuy, setFeaturedBuy, reset } = useApp();
   const { isAuthenticated } = useAuth();
   const deskState = location.state || {};
@@ -693,7 +696,7 @@ function MarketDesk() {
             max={3}
             step={1}
             value={scenario.stage}
-            onChange={(e) => updateScenario({ stage: Number(e.target.value) })}
+            onChange={(e) => { const v = Number(e.target.value); tickStage(v); updateScenario({ stage: v }); }}
             className="mk-range mt-1 w-full"
             aria-label="True cost stage"
             aria-valuetext={["sticker", "delivered", "resale", "per wear"][scenario.stage]}
@@ -720,7 +723,7 @@ function MarketDesk() {
             max={sliderMax}
             step={1}
             value={scenario.price}
-            onChange={(e) => updateScenario({ price: Number(e.target.value) })}
+            onChange={(e) => { const v = Number(e.target.value); tickPrice(v); updateScenario({ price: v }); }}
             className="mk-range mt-1 w-full"
             aria-label={`${mainSliderLabel}, ${money(scenario.price, piece.currency)}`}
           />

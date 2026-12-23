@@ -337,6 +337,16 @@
 .wb-chip:disabled {
   opacity: 0.45;
 }
+.wb-chip {
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.wb-chip:active:not(:disabled) {
+  transform: scale(0.96);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-chip { transition: none; }
+  .wb-chip:active:not(:disabled) { transform: none; }
+}
 
 .wb-evidence {
   font-family: var(--font-plexmono, monospace);

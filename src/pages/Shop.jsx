@@ -15,6 +15,7 @@ import {
 import { pieces, matchProduct, parseMinor, parseShipping, costFor, comparePieces } from "@/lib/shop";
 import { useApp } from "@/lib/AppContext";
 import { formatMoney } from "@/lib/money";
+import { useSliderTick } from "@/hooks/useSliderTick";
 import "@/components/journal/shop.css";
 
 const displayFont = { fontVariationSettings: '"opsz" 144, "SOFT" 50, "WONK" 1' };
@@ -642,6 +643,7 @@ function ManualForm({ draft, setDraft, onDone, onCancel }) {
 
 // Manual stamp: shopper's own numbers, editable delivery, wears slider.
 function ManualCost({ active, setStamps, wears, setWears }) {
+  const tickWears = useSliderTick(10);
   const [ship, setShip] = useState(active.shipping == null ? "" : (active.shipping / 100).toFixed(2));
   const [err, setErr] = useState("");
   const w = wears ?? 20;
@@ -667,7 +669,7 @@ function ManualCost({ active, setStamps, wears, setWears }) {
       </label>
       {err ? <p className="sh-err" role="alert">{err}</p> : null}
       <label className="sh-wears">How often would you wear it? <strong>{wears ?? "—"}</strong>
-        <input type="range" min="1" max="200" step="1" aria-label="Wears" value={w} onChange={(e) => setWears(e.target.value)} />
+        <input type="range" min="1" max="200" step="1" aria-label="Wears" value={w} onChange={(e) => { tickWears(Number(e.target.value)); setWears(e.target.value); }} />
       </label>
       <p className="sh-total">
         {wears == null ? "Choose a whole wear count."

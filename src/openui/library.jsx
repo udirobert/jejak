@@ -10,6 +10,7 @@ import {
 } from "@openuidev/react-lang";
 import { z } from "zod/v4";
 import { featuredDungarees } from "@/data/featuredDungarees";
+import { useSliderTick } from "@/hooks/useSliderTick";
 import "./openui.css";
 
 // Featured-only: the page provides {revealed, skipped, skip, price, facts,
@@ -187,9 +188,11 @@ function GuessChallengeView({ props, hideReveal = false }) {
   const reveal = useContext(FeaturedReveal);
   const [guess, setGuess] = useState(Math.round(props.initialPct));
   const [locked, setLocked] = useState(false);
+  const tickGuess = useSliderTick(5);
 
   const changeGuess = (event) => {
     const next = Number(event.target.value);
+    tickGuess(next);
     setGuess(next);
     if (reveal == null) setLocked(false); // featured locks stay locked
     setFieldValue("jejakGuess", "GuessChallenge", "pct", next, false);

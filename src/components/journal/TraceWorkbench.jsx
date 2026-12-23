@@ -3,6 +3,7 @@ import { Tag, Truck, Factory } from "lucide-react";
 import { useApp } from "@/lib/AppContext";
 import { formatMoney } from "@/lib/money";
 import { featuredDungarees as item } from "@/data/featuredDungarees";
+import { useSliderTick } from "@/hooks/useSliderTick";
 
 const OCCASIONS = ["Everyday", "Work", "Weekends", "One event"];
 const FREQUENCIES = [
@@ -39,6 +40,7 @@ export function WearPlanner() {
   const setWears = (w) =>
     update({ wears: w, frequency: null, years: null, ...(w !== 1 && occasion === "One event" ? { occasion: null } : {}) });
 
+  const tickWears = useSliderTick(10);
   const derived = frequency ? `${frequency} per year × ${years || 1}y` : null;
 
   return (
@@ -75,7 +77,7 @@ export function WearPlanner() {
           min="1"
           max="200"
           value={wears}
-          onChange={(e) => setWears(Number(e.target.value))}
+          onChange={(e) => { const v = Number(e.target.value); tickWears(v); setWears(v); }}
           className="fjt-range min-w-[180px] flex-1"
           aria-label="Expected wears, 1 to 200"
         />

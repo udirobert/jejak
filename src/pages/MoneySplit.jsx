@@ -21,7 +21,8 @@ import { getAnonId } from "@/lib/anonId";
 import { useSaveTrace } from "@/lib/saveTrace";
 import { useAuth } from "@/lib/AuthContext";
 import { celebrate } from "@/lib/celebrate";
-import { vibrate, coinClink } from "@/lib/haptics";
+import { vibrate, coinClink, successHaptic } from "@/lib/haptics";
+import { useSliderTick } from "@/hooks/useSliderTick";
 import { ChevronLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -64,6 +65,8 @@ export default function MoneySplit() {
     reset,
   } = useApp();
   const [guess, setGuess] = useState(15);
+  const tickGuess = useSliderTick(5); // % detents, not a continuous buzz
+  const tickPrice = useSliderTick(10); // £10 detents on the price adjuster
   const [guessProof, setGuessProof] = useState(null);
   const [poolResult, setPoolResult] = useState(null);
   const [poolSize, setPoolSize] = useState(0); // how many people have guessed this one
@@ -98,7 +101,7 @@ export default function MoneySplit() {
     if (celebrated.current || !product) return;
     celebrated.current = true;
     addTrace(labour.amount, routeDistance(product, market), originCountry);
-    vibrate([0, 12, 30, 12]);
+    successHaptic();
     coinClink();
     if (!reduce) {
       const t = setTimeout(celebrate, 350);
@@ -415,7 +418,7 @@ export default function MoneySplit() {
                   max={40}
                   step={1}
                   value={guess}
-                  onChange={(e) => { vibrate(4); setGuess(Number(e.target.value)); }}
+                  onChange={(e) => { const v = Number(e.target.value); tickGuess(v); setGuess(v); }}
                   aria-label="Guess the maker share percent"
                   className="mt-4 w-full cursor-pointer accent-journal-stamp"
                 />
@@ -464,7 +467,7 @@ export default function MoneySplit() {
                   type="button"
                   onClick={() => { vibrate(6); setCompareMode(t.id); }}
                   aria-pressed={compareMode === t.id}
-                  className={`min-h-[44px] px-4 py-2 font-grotesk text-sm no-tap focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp ${
+                  className={`pressable min-h-[44px] px-4 py-2 font-grotesk text-sm no-tap focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp ${
                     compareMode === t.id
                       ? "bg-journal-ink font-medium text-journal-paper"
                       : "text-journal-ink-soft hover:text-journal-ink"
@@ -513,7 +516,7 @@ export default function MoneySplit() {
                   max={maxPrice}
                   step={basePrice < 10 ? 0.25 : 1}
                   value={price}
-                  onChange={(e) => setCustomPrice(parseFloat(e.target.value))}
+                  onChange={(e) => { const v = parseFloat(e.target.value); tickPrice(v); setCustomPrice(v); }}
                   aria-label="Adjust the price you paid"
                   className="w-full cursor-pointer accent-journal-stamp"
                 />

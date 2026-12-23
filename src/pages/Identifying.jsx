@@ -10,6 +10,7 @@ import Specimen from "@/components/journal/Specimen";
 import MarginNote from "@/components/journal/MarginNote";
 import TraceSteps from "@/components/journal/TraceSteps";
 import { vibrate } from "@/lib/haptics";
+import { useSliderTick } from "@/hooks/useSliderTick";
 
 // The vision-at-work reveal: the photo/specimen stays put while
 // attributes type in one by one in Plex Mono, then a postmark stamps IDENTIFIED.
@@ -59,6 +60,7 @@ export default function Identifying() {
     reset,
   } = useApp();
   const reduce = useReducedMotion();
+  const tickGuess = useSliderTick(5);
   const [scanDone, setScanDone] = useState(false);
   const [msgIdx, setMsgIdx] = useState(0);
   const [phase, setPhase] = useState("scanning"); // scanning | attributes | tracing | matched | launching
@@ -283,7 +285,7 @@ export default function Identifying() {
 
         {/* Status / streaming attributes */}
         <div className="mt-6 flex w-full max-w-[340px] flex-1 flex-col items-center">
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="popLayout" initial={false}>
             {phase === "scanning" && (
               <motion.div key="scan" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-center">
                 <p className="font-grotesk text-lg font-medium text-journal-ink">{scanMsgs[msgIdx]}</p>
@@ -382,8 +384,9 @@ export default function Identifying() {
                 step={1}
                 value={guessedLabourPct ?? 15}
                 onChange={(e) => {
-                  vibrate(4);
-                  setGuessedLabourPct(Number(e.target.value));
+                  const v = Number(e.target.value);
+                  tickGuess(v);
+                  setGuessedLabourPct(v);
                 }}
                 aria-label="Guess the maker share percent"
                 className="mt-2 w-full cursor-pointer accent-journal-stamp"

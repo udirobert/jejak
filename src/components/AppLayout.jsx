@@ -1,25 +1,50 @@
-import React from "react";
+import React, { useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useApp } from "@/lib/AppContext";
 import TabBar from "@/components/TabBar";
 
 // Persistent layout for the tabbed routes — keeps the TabBar mounted across
-// route changes and provides smooth editorial page transitions.
+// route changes. Transitions are directional (tab order decides forward/back)
+// and overlapping (popLayout): serial exit-then-enter read as a blank beat.
+// See docs/consumer-feel.md §3.
+const TAB_ORDER = ["/trace", "/market", "/atlas", "/journal", "/field", "/demo", "/impact", "/embedded"];
+const tabIndex = (path) =>
+  TAB_ORDER.findIndex((t) => path === t || path.startsWith(`${t}/`));
+
+const pageVariants = {
+  enter: (dir) => ({ opacity: 0, x: dir * 28 }),
+  center: { opacity: 1, x: 0 },
+  exit: (dir) => ({ opacity: 0, x: dir * -28 }),
+};
+
 export default function AppLayout() {
   const { immersive } = useApp();
   const location = useLocation();
   const reduce = useReducedMotion();
+  const prevPath = useRef(location.pathname);
+  const [[dir], setDir] = useState([1]);
+  if (prevPath.current !== location.pathname) {
+    const from = tabIndex(prevPath.current);
+    const to = tabIndex(location.pathname);
+    // Compute during render (idempotent per path change) so the exiting page
+    // gets the same custom value as the entering one.
+    const next = from >= 0 && to >= 0 && to < from ? -1 : 1;
+    if (next !== dir) setDir([next]);
+    prevPath.current = location.pathname;
+  }
 
   return (
     <>
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="popLayout" custom={dir} initial={false}>
         <motion.div
           key={location.pathname}
-          initial={reduce ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={reduce ? false : { opacity: 0, y: -8 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
+          custom={dir}
+          variants={reduce ? undefined : pageVariants}
+          initial={reduce ? false : "enter"}
+          animate="center"
+          exit={reduce ? undefined : "exit"}
+          transition={{ type: "spring", stiffness: 300, damping: 32, mass: 0.9 }}
           onAnimationStart={() => {
             window.scrollTo({ top: 0, left: 0, behavior: "instant" });
           }}

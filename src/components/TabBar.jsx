@@ -1,17 +1,18 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Crosshair, Compass, NotebookPen, Radio, Tag } from "lucide-react";
-import { vibrate } from "@/lib/haptics";
+import { Crosshair, Compass, NotebookPen, Tag } from "lucide-react";
+import { tapHaptic } from "@/lib/haptics";
 import { TAP, SPRING } from "@/lib/motion";
 
 // Bottom tab bar — paper card with a top rule, thin ink icons, Plex Mono labels.
 // Hidden on >=lg where the header nav takes over.
+// Consumer verbs only (docs/consumer-feel.md §1). /demo keeps its route for
+// events but is not a tab — "Demo" is not a job a shopper has.
 const TABS = [
-  { to: "/trace", label: "Trace", icon: Crosshair },
+  { to: "/trace", label: "Scan", icon: Crosshair },
   { to: "/market", label: "Prices", icon: Tag },
   { to: "/atlas", label: "Atlas", icon: Compass },
-  { to: "/demo", label: "Demo", icon: Radio, live: true },
   { to: "/journal", label: "Journal", icon: NotebookPen },
 ];
 
@@ -34,7 +35,7 @@ export default function TabBar() {
               key={to}
               to={to}
               onMouseDown={(e) => e.preventDefault()}
-              onClick={() => vibrate(6)}
+              onClick={() => tapHaptic()}
               className={({ isActive }) =>
                 `group relative flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 no-tap focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp ${
                   isActive ? "text-journal-ink" : "text-journal-ink-soft hover:text-journal-ink"

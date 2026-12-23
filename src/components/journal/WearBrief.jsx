@@ -1,4 +1,8 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { coinClink, successHaptic } from "@/lib/haptics";
+import { useSliderTick } from "@/hooks/useSliderTick";
+import AnimatedFigure from "@/components/journal/AnimatedFigure";
 import { Renderer } from "@openuidev/react-lang";
 import { Stamp } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -217,12 +221,26 @@ export default function WearBrief() {
 // The interactive half of the sheet — rendered inside the OpenUI TrueCost
 // node. Same featuredBuy scenario as the desk, so edits carry over.
 function WearComparison({ s, cost }) {
+  const reduce = useReducedMotion();
   const { setFeaturedBuy } = useApp();
   const d = cost?.adjusted != null && cost.adjusted >= 0 ? wearDecision(s) : null;
   const change = (patch) => setFeaturedBuy((prev) => ({ ...prev, ...patch, stage: 3 }));
   const setWears = (wears) =>
     change({ wears, frequency: null, years: null, ...(wears !== 1 && s.occasion === "One event" ? { occasion: null } : {}) });
   const setAltWears = (alternativeWears) => change({ alternativeWears });
+
+  // Flip moment, same contract as the Price Desk (openui/market.jsx):
+  // success haptic + clink when the cheaper side actually changes.
+  const prevCheaper = useRef(undefined);
+  useEffect(() => {
+    const cur = d?.cheaper ?? null;
+    const prev = prevCheaper.current;
+    prevCheaper.current = cur;
+    if (prev === undefined || prev === cur) return;
+    if (cur === "tie" || prev === "tie" || cur == null || prev == null) return;
+    successHaptic();
+    coinClink();
+  }, [d?.cheaper]);
 
   const otherTotal = deskMoney(s.alternativeCost, item.currency);
   const ambiguous =
@@ -258,7 +276,19 @@ function WearComparison({ s, cost }) {
       />
 
       <div className="wb-verdict" aria-live="polite" aria-atomic="true">
-        {d ? verdict : "Check delivery and resale on the Price Desk before comparing."}
+        {d ? (
+          <motion.span
+            key={verdict}
+            className="inline-block"
+            initial={reduce ? false : { opacity: 0, scale: 1.25, rotate: -4 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ type: "spring", stiffness: 420, damping: 22 }}
+          >
+            {verdict}
+          </motion.span>
+        ) : (
+          "Check delivery and resale on the Price Desk before comparing."
+        )}
       </div>
 
       {d && (s.netResale > 0 || s.price !== item.price || s.shipping !== item.shipping) && (
@@ -285,6 +315,7 @@ function WearComparison({ s, cost }) {
 }
 
 function WearRow({ label, value, perWear, onChange, tone }) {
+  const tick = useSliderTick(10);
   const progress = `${(100 * (value - 1)) / 199}%`;
   return (
     <div className="wb-row">
@@ -304,9 +335,15 @@ function WearRow({ label, value, perWear, onChange, tone }) {
         style={{ "--progress": progress }}
         aria-label={label}
         aria-valuetext={`${value} ${value === 1 ? "time" : "times"}`}
-        onChange={(e) => onChange(Number(e.target.value))}
+        onChange={(e) => {
+          const next = Number(e.target.value);
+          tick(next);
+          onChange(next);
+        }}
       />
-      <span className="wb-row-rate">{perWear == null ? "—" : `${deskMoney(perWear, item.currency)} / wear`}</span>
+      <span className="wb-row-rate">
+        <AnimatedFigure value={perWear} format={(v) => `${deskMoney(Math.round(v), item.currency)} / wear`} />
+      </span>
     </div>
   );
 }
