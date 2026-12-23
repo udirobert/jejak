@@ -231,6 +231,7 @@ export default function Identifying() {
           <div className="relative aspect-square w-full overflow-hidden border border-journal-rule bg-journal-paper">
             {photo && (
               <motion.img
+                layoutId="trace-photo"
                 src={photo}
                 alt="Your scan"
                 className="absolute inset-0 h-full w-full object-cover"

@@ -13,7 +13,9 @@ import WashiTape from "@/components/journal/WashiTape";
 import { formatMoney } from "@/lib/money";
 import { originCountry } from "@/lib/provenance";
 import { startTour, markSeen, tourSeen } from "@/lib/tour";
-import { vibrate } from "@/lib/haptics";
+import { vibrate, selectHaptic } from "@/lib/haptics";
+import CameraCapture from "@/components/journal/CameraCapture";
+import { pieces } from "@/lib/shop";
 import { useAuth } from "@/lib/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -49,6 +51,28 @@ export default function Home() {
   const [, setUploading] = useState(false);
   const [describeOpen, setDescribeOpen] = useState(false);
   const [tourBanner, setTourBanner] = useState(() => !tourSeen());
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [handoff, setHandoff] = useState(false); // photo preview shown while the screen morphs to Identifying
+
+  const openCamera = () => setCameraOpen(true);
+
+  const handleBarcode = (code) => {
+    setCameraOpen(false);
+    const hit = pieces.find((p) => p.id === code || p.sku === code || p.url?.includes(code));
+    if (hit?.id === "cotton") {
+      toast.success(`Barcode read — ${hit.name}. This is the featured pair.`);
+      navigate(featuredPaths.market);
+      return;
+    }
+    if (hit) {
+      toast.success(`Barcode read — ${hit.name}. It's ticketed in the shop.`);
+      navigate("/shop");
+      return;
+    }
+    setDescribeOpen(true);
+    setDescribe((d) => ({ ...d, description: `Barcode ${code}` }));
+    toast.success(`Barcode ${code} read — describe the piece and trace it.`);
+  };
 
   const beginTour = () => {
     setTourBanner(false);
@@ -73,7 +97,15 @@ export default function Home() {
     setLowConfidence(false);
     setCustomPrice(null);
     setMakerTip(0);
-    setScreen("identifying");
+    // Brief preview + shared-element morph into Identifying's polaroid
+    // (layoutId="trace-photo" on both sides; Flow's popLayout keeps this
+    // screen mounted during the handoff so the photo can fly across).
+    if (reduce) {
+      setScreen("identifying");
+    } else {
+      setHandoff(true);
+      setTimeout(() => setScreen("identifying"), 280);
+    }
     try {
       setUploading(true);
       const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
@@ -221,6 +253,19 @@ export default function Home() {
       <input ref={libraryRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleFiles(e.target.files)} />
       <input ref={receiptRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleReceiptFile(e.target.files)} />
 
+      <CameraCapture
+        open={cameraOpen}
+        onOpenChange={setCameraOpen}
+        onCapture={(f) => { setCameraOpen(false); handleFiles([f]); }}
+        onBarcode={handleBarcode}
+        onFallback={() => cameraRef.current?.click()}
+      />
+      {handoff && photo && (
+        <div className="pointer-events-none fixed inset-x-0 top-[16%] z-40 flex justify-center" aria-hidden="true">
+          <motion.img layoutId="trace-photo" src={photo} alt="" className="h-28 w-28 rotate-[-3deg] border border-journal-rule object-cover shadow-[0_18px_40px_-18px_rgba(30,27,22,0.5)]" />
+        </div>
+      )}
+
       {/* ===== Mobile layout (below md) ===== */}
       <div className="flex flex-1 flex-col px-5 pb-28 pt-6 md:hidden">
         <p className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-stamp">New entry</p>
@@ -252,8 +297,8 @@ export default function Home() {
             type="button"
             whileTap={reduce ? undefined : { scale: 0.92 }}
             onClick={() => {
-              vibrate(12);
-              cameraRef.current?.click();
+              selectHaptic();
+              openCamera();
             }}
             aria-label="Snap a photo to trace"
             className="flex h-28 w-28 rotate-[-4deg] flex-col items-center justify-center rounded-full border-[2px] border-journal-stamp text-journal-stamp no-tap shadow-[inset_0_0_0_3px_var(--j-card),inset_0_0_0_5px_var(--j-stamp)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
@@ -353,7 +398,7 @@ export default function Home() {
                 </p>
               </div>
               <div className="mt-4 flex flex-wrap items-center gap-4">
-                <JournalButton onClick={() => cameraRef.current?.click()}>Snap a photo</JournalButton>
+                <JournalButton onClick={openCamera}>Snap a photo</JournalButton>
                 <JournalButton variant="secondary" onClick={() => libraryRef.current?.click()}>
                   Upload one
                 </JournalButton>

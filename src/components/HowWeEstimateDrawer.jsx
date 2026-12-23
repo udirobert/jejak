@@ -1,23 +1,15 @@
 import React from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { useApp } from "@/lib/AppContext";
 import { BASIS_LABELS } from "@/lib/tokens";
+import JournalSheet from "@/components/journal/JournalSheet";
 
 // "How we work it out" — methodology drawer, accessible from every screen.
+// A draggable Vaul sheet (JournalSheet): swipe it down or tap outside to close.
 export default function HowWeEstimateDrawer() {
   const { showHowTo, setShowHowTo } = useApp();
   return (
-    <AnimatePresence>
-      {showHowTo && (
-        <motion.div className="fixed inset-0 z-[60] flex items-end justify-center lg:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-journal-ink/40" onClick={() => setShowHowTo(false)} />
-          <motion.div
-            className="relative w-full max-w-[560px] border border-journal-rule bg-journal-card p-6 pb-8 font-grotesk text-journal-ink shadow-[0_24px_60px_-20px_rgba(30,27,22,0.4)] max-h-[85vh] overflow-y-auto scrollbar-hide lg:mx-4"
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ type: "spring", stiffness: 360, damping: 34 }}
-          >
+    <JournalSheet open={showHowTo} onOpenChange={setShowHowTo} title="How we work it out">
+      <div className="mx-auto w-full max-w-[560px] p-6 pb-8 font-grotesk text-journal-ink">
             <p className="font-plexmono text-[10px] uppercase tracking-[0.16em] text-journal-stamp">Method</p>
             <h3 className="mt-1 font-serif-display text-3xl text-journal-ink" style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50, "WONK" 1' }}>
               How we work it out
@@ -78,9 +70,7 @@ export default function HowWeEstimateDrawer() {
             >
               Got it
             </button>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+      </div>
+    </JournalSheet>
   );
 }

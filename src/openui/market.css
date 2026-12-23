@@ -777,6 +777,19 @@
   border-color: var(--j-ink);
 }
 .fd-chip.fd-link { display: inline-flex; align-items: center; text-decoration: none; }
+/* Sticky decision bar — verdict + watch + listing, pinned above the tab bar
+   on mobile, flush bottom on desktop (docs/consumer-feel.md §7). */
+.fd-decision { padding-bottom: 76px; }
+.fd-stickybar {
+  position: fixed; left: 0; right: 0; bottom: calc(4.35rem + env(safe-area-inset-bottom, 0px));
+  z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 14px; background: var(--j-card); border-top: 1px solid var(--j-rule);
+  box-shadow: 0 -10px 24px -18px rgba(30, 27, 22, 0.45);
+}
+.fd-sticky-verdict { font-family: var(--font-mono, monospace); font-size: 11px; letter-spacing: 0.04em; color: var(--j-ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fd-sticky-actions { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.fd-sticky-actions .fd-chip { min-height: 40px; }
+@media (min-width: 1024px) { .fd-stickybar { bottom: 0; } }
 .fd-undo { border-color: var(--j-stamp); color: var(--j-stamp); }
 .fd-try { border-color: var(--j-stamp); color: var(--j-stamp); font-weight: 700; }
 .fd-chart { margin: 12px 0 4px; }

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { createPortal } from "react-dom";
 import Jaya from "@/components/journal/Jaya";
 import ProductGallery, { productSlides } from "@/components/journal/ProductGallery";
+import WatchButton from "@/components/journal/WatchButton";
 import { GarmentArt } from "@/components/journal/GarmentStamp";
 import StampArt from "@/components/journal/StampArt";
 import { stampPlates, outfitSlot } from "@/components/journal/stampPlates";
@@ -344,6 +345,7 @@ export default function Shop() {
                 <span className="sh-wrap">{activePiece ? `${activePiece.detail} · ${money(activePiece.price)}` : `${active.name}${active.spec ? ` · ${active.spec}` : ""}`}</span>
                 {activePiece ? <span>{activePiece.checked} · not live stock</span> : <span>your details · check the listing</span>}
                 <a href={activePiece ? activePiece.url : active.url} target="_blank" rel="noreferrer" className="sh-link">Open listing ↗</a>
+                <WatchButton item={{ key: `shop:${activePiece?.id || active.key}`, name: activePiece?.name || active.name, priceMinor: activePiece ? activePiece.price : active.price, currency: item.currency, url: activePiece ? activePiece.url : active.url }} />
                 <button type="button" className="sh-mini" onClick={() => { setCurrent(-1); clearTransients(); }}>New piece</button>
                 {stamps.length ? <button type="button" className="sh-mini" onClick={clearStamps}>Clear stamps</button> : null}
               </div>

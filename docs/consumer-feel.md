@@ -66,7 +66,7 @@ rather than one-off durations.
 | Trace steps landing | Each line springs in as the step completes (already in `TraceSteps`/`Identifying`) + tick haptic |
 | Wear slider drag | Per-wear figures spring toward the new value (`useSpring`); crossing break-even fires the stamp |
 | Verdict flip | "Lower" stamp thuds in (scale 1.5→1, rotate settle — `.fd-stamp` keyframes) + success haptic + coin-clink |
-| Photo → identifying | *(fast-follow)* shared-element morph of the snapped photo into the polaroid. Blocked today: `Home.handleFiles` navigates in the same tick, so there is no preview frame to morph from — needs a one-frame preview state first |
+| Photo → identifying | Shared-element morph (`layoutId="trace-photo"`): `Home` shows a brief preview thumb and delays the screen switch ~280ms so the snapped photo flies into Identifying's polaroid (Flow's `popLayout` keeps the source mounted during handoff) |
 | Screen entrance | Stagger only on a screen's first-ever view; repeat views render settled. `prefers-reduced-motion` disables all of it |
 
 ## 4 · Haptic vocabulary (`src/lib/haptics.js`)
@@ -132,9 +132,9 @@ there is one way things move and buzz:
 
 Still open, honestly: numeric `vibrate(4–10)` calls remain in secondary
 sheets (bank, passport, explore map, stellar cards) — they pass through the
-same preference gate but aren't renamed to the vocabulary yet; the photo
-shared-element morph (§3) still needs a preview frame in `Home`; standalone
-routes outside `AppLayout` (Shop, auth) don't get the directional slide.
+same preference gate but aren't renamed to the vocabulary yet. The photo
+shared-element morph (§3) and standalone-route entrances (`FadeRoute` in
+`App.jsx` for shop/auth) shipped with the §7 pass below.
 
 ## 6 · Measure
 
@@ -154,13 +154,13 @@ missing. The kit, and where Jejak stands:
 | Primitive / modality | Best-in-class expectation | Jejak today |
 |---|---|---|
 | **Product photo gallery** | Swipeable carousel, pinch-to-zoom, colour/size context on the image | **Shipped app-wide** (`ProductGallery` + shared `productSlides()` builder): `/shop`, journal entry sheet, public trace, desk piece header, Atlas detail sheet. Embla swipe + counter/dots + tap-to-zoom lightbox (pinch/wheel/double-tap, drag pan), journal-styled (paper frame, mono counter, stamp-red dot) — the *form* is best-in-class, the *skin* stays field-journal. Data gap remains: pieces carry no retailer photos yet, so slides are the shopper's own photo + a *labelled* illustration — never a stock photo passed off as the product. `saveTrace` now also persists `photo_url` (it previously dropped the snapped photo, so journal/atlas could only ever show illustration); signed URLs may expire, and the gallery degrades to a "Photo unavailable" slide rather than a broken image |
-| **Live camera capture** | In-app viewfinder, framing guide, torch, live barcode/SKU scan | File-picker `<input capture>` only (`Home.jsx`); no `getUserMedia`, no `BarcodeDetector` anywhere |
-| **Draggable sheets** | Bottom sheets with handle, snap points, swipe-down dismiss (Vaul) | Vaul installed but unused (`ui/drawer.jsx` scaffold); custom sheets spring up but can't be dragged |
-| **Sticky action bar** | Decision/CTA pinned to bottom, hides on scroll-up | Absent — the desk's actions scroll away |
-| **Loading grammar** | Skeleton cards/shimmer, pull-to-refresh, optimistic updates | Pulse-bar `PageLoader` (journal only); no skeletons, no pull-to-refresh; guess lock still waits on the ledger round-trip (known open item) |
-| **Shared-element transitions** | Product image flies list → detail; photo morphs into scan | Absent (see §3 fast-follow) |
-| **Fashion action primitives** | Size grid, wishlist heart, price-drop alert, delivery/returns summary, recently viewed | Desk is strong on *decision* instruments (rails, break-even), near-absent on *act-on-it* primitives — only exit is the outbound retailer link |
-| **Notifications / install** | Push (price dropped, brand replied, pool settled), installable PWA, home-screen presence | None: no service worker, no push, no install prompt — the app feels like a visited website, not a resident app |
+| **Live camera capture** | In-app viewfinder, framing guide, torch, live barcode/SKU scan | **Shipped**: `CameraCapture` in a Vaul sheet — viewfinder with framing corners, torch where offered, native `BarcodeDetector` SKU/QR scan (matched barcodes route to the desk/shop, unknown ones prefill the describe form), file-picker fallback on denial. Both Snap buttons open it; Upload/receipt still use the picker |
+| **Draggable sheets** | Bottom sheets with handle, snap points, swipe-down dismiss (Vaul) | **Shipped**: shared `JournalSheet` (Vaul, journal skin) backs the camera and the migrated "How we work it out" drawer; remaining bespoke sheets migrate opportunistically |
+| **Sticky action bar** | Decision/CTA pinned to bottom, hides on scroll-up | **Shipped on the desk**: fixed verdict bar above the tab bar (mobile) / flush bottom (desktop) with Watch + Open listing; scroll-hide deliberately not done — the verdict is the product |
+| **Loading grammar** | Skeleton cards/shimmer, pull-to-refresh, optimistic updates | **Shipped**: journal skeleton cards + touch pull-to-refresh (`usePullToRefresh`, window-level, top-only); PublicPool guess lock is now optimistic like MoneySplit's always was (instant "sealing…" state, rollback + toast on failure). Atlas/map surfaces keep their own loading (full-bleed map) |
+| **Shared-element transitions** | Product image flies list → detail; photo morphs into scan | **Shipped for capture**: snapped photo previews and morphs (`layoutId="trace-photo"`) into Identifying's polaroid; list→detail image flights remain future work |
+| **Fashion action primitives** | Size grid, wishlist heart, price-drop alert, delivery/returns summary, recently viewed | **Partly shipped**: wishlist/watchlist (`WatchButton` on desk bar + shop, "Watching" section in Journal with honestly-labelled watched-time prices). Size grid/fit signals remain absent — no invented data; they arrive only with evidence to fill them |
+| **Notifications / install** | Push (price dropped, brand replied, pool settled), installable PWA, home-screen presence | **Install shipped, push not**: manifest was already linked; a network-first service worker (`public/sw.js`) now registers so the app is installable. Push still needs a VAPID subscription backend that doesn't exist — the watchlist never implies live monitoring |
 | **Native haptics** | Taptic tick on every carousel snap, size pick, toggle | Web `navigator.vibrate` only — silent on iOS (§4) |
 
 Deliberate non-adoptions stay deliberate (see `docs/social.md`): no profiles,
@@ -173,8 +173,9 @@ shapes above.
 retailer imagery follows when piece data carries licensed photo URLs.
 Thumbnails (cards, list rows, sheet headers) stay Specimen-as-avatar by
 design — the gallery is the hero treatment, not every 56px thumb.
-(2) Live camera viewfinder + barcode SKU scan — the scan-first modality.
-(3) Vaul draggable sheets for the "why" layer + sticky decision bar on the
-desk. (4) Wishlist/price-watch with an honest channel (in-app watchlist first;
-push only with service-worker groundwork). (5) Pull-to-refresh + skeletons +
-consumer-speed guess lock (optimistic, proof async).
+(2) Live camera viewfinder + barcode SKU scan — *shipped*, picker fallback.
+(3) Vaul draggable sheets + sticky decision bar — *shipped* (JournalSheet,
+desk bar). (4) Wishlist/price-watch — *shipped in-app* (localStorage,
+honestly-labelled watched-time prices, SW install groundwork; push awaits a
+subscription backend). (5) Pull-to-refresh + skeletons + consumer-speed lock
+— *shipped* (journal PTR/skeletons, optimistic pool lock on both surfaces).

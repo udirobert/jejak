@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
@@ -12,6 +12,8 @@ import Specimen from "@/components/journal/Specimen";
 import MarginNote from "@/components/journal/MarginNote";
 import JournalButton from "@/components/journal/JournalButton";
 import ProductGallery, { productSlides } from "@/components/journal/ProductGallery";
+import { useWatchlist, toggleWatch } from "@/lib/watchlist";
+import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 
 import RouteMap from "@/components/journal/RouteMap";
 import Receipt from "@/components/journal/Receipt";
@@ -290,6 +292,27 @@ function EmptyJournal({ atlasScans, currency, market }) {
   );
 }
 
+// Skeleton cards while the journal loads (docs/consumer-feel.md §7): paper
+// blocks in the entry grid's shape, so the page settles instead of jumping
+// from a centred loader to a full shelf.
+function JournalSkeleton() {
+  return (
+    <div className="px-5 pt-6 lg:px-10 lg:pt-10" aria-busy="true" aria-label="Loading your journal">
+      <div className="h-12 w-56 bg-journal-rule/50 motion-safe:animate-pulse" />
+      <div className="mt-3 h-4 w-80 max-w-full bg-journal-rule/40 motion-safe:animate-pulse" />
+      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="border border-journal-rule bg-journal-card p-4">
+            <div className="h-24 bg-journal-paper-deep/60 motion-safe:animate-pulse" />
+            <div className="mt-3 h-4 w-2/3 bg-journal-rule/50 motion-safe:animate-pulse" />
+            <div className="mt-2 h-3 w-1/2 bg-journal-rule/40 motion-safe:animate-pulse" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function Journal() {
   const { user, isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
   const { setProduct, setScreen } = useApp();
@@ -304,26 +327,34 @@ export default function Journal() {
   const [nudgeFor, setNudgeFor] = useState(null);
   const receiptParam = searchParams.get("receipt");
 
-  // Public Atlas entries feed the "from the field" strip (readable signed out).
-  useEffect(() => {
-    let mounted = true;
-    base44.entities.Scan.filter({}, "-created_date", 50).then((r) => {
-      if (mounted) setAtlasScans((r.items || r || []).filter((s) => s.visibility === "public"));
-    }).catch(() => {});
-    return () => { mounted = false; };
-  }, []);
+  const [loaded, setLoaded] = useState(false);
+
+  // One fetch path for mount and pull-to-refresh (docs/consumer-feel.md §7).
+  // Scan read RLS also returns everyone's public Atlas entries; the journal
+  // shows only the user's own, the strip only the public ones.
+  const refreshJournal = useCallback(async () => {
+    const uid = user?.id;
+    const isMine = (s) => s && uid && (s.created_by_id === uid || s.owner_id === uid);
+    const [mineRes, lettersRes, atlasRes] = await Promise.all([
+      isAuthenticated && uid
+        ? base44.entities.Scan.filter({ $or: [{ created_by_id: uid }, { owner_id: uid }] }, "-created_date", 50).catch(() => null)
+        : Promise.resolve(null),
+      isAuthenticated
+        ? base44.entities.BrandRequest.filter({}, "-created_date", 50).catch(() => null)
+        : Promise.resolve(null),
+      base44.entities.Scan.filter({}, "-created_date", 50).catch(() => null),
+    ]);
+    if (mineRes) setScans((mineRes.items || mineRes || []).filter(isMine));
+    if (lettersRes) setLetters(lettersRes.items || lettersRes || []);
+    if (atlasRes) setAtlasScans((atlasRes.items || atlasRes || []).filter((s) => s.visibility === "public"));
+    setLoaded(true);
+  }, [isAuthenticated, user?.id]);
+
+  useEffect(() => { refreshJournal(); }, [refreshJournal]);
 
   useEffect(() => {
-    if (!isAuthenticated || !user?.id) return;
-    let mounted = true;
-    // Scan read RLS also returns everyone's public Atlas entries; the journal shows only the user's own.
+    if (!isAuthenticated || !user?.id) return undefined;
     const isMine = (s) => s && (s.created_by_id === user.id || s.owner_id === user.id);
-    base44.entities.Scan.filter({ $or: [{ created_by_id: user.id }, { owner_id: user.id }] }, "-created_date", 50).then((r) => {
-      if (mounted) setScans((r.items || r || []).filter(isMine));
-    }).catch(() => {});
-    base44.entities.BrandRequest.filter({}, "-created_date", 50).then((r) => {
-      if (mounted) setLetters(r.items || r || []);
-    }).catch(() => {});
     const unsub = base44.entities.Scan.subscribe((e) => {
       if (e.type !== "delete" && !isMine(e.data)) return;
       if (e.type === "create") setScans((p) => (p.some((x) => x.id === e.data.id) ? p : [e.data, ...p]));
@@ -331,8 +362,10 @@ export default function Journal() {
       if (e.type === "delete") setScans((p) => p.filter((x) => x.id !== e.data.id));
       setSelected((sel) => (sel && e.data?.id === sel.id ? (e.type === "delete" ? null : e.data) : sel));
     });
-    return () => { mounted = false; unsub && unsub(); };
+    return () => { unsub && unsub(); };
   }, [isAuthenticated, user?.id]);
+
+  const { pull, refreshing } = usePullToRefresh(refreshJournal);
 
   const stats = useMemo(() => {
     const countries = new Set();
@@ -349,6 +382,8 @@ export default function Journal() {
   const aCountries = useCountUp(stats.countries, 700, reduce);
   const aKm = useCountUp(stats.km, 900, reduce);
   const aLabour = useCountUp(stats.labour, 900, reduce, 2);
+
+  const watchItems = useWatchlist();
 
   // What the app noticed on its own — only shown once there's something to
   // notice. Derived from the journal's own records, never invented.
@@ -446,8 +481,25 @@ export default function Journal() {
     );
   }
 
+  if (!loaded) {
+    return (
+      <ScreenShell section="Journal">
+        <JournalSkeleton />
+      </ScreenShell>
+    );
+  }
+
   return (
     <ScreenShell section={`Journal · ${stats.entries} entries`}>
+      {(refreshing || pull > 4) && (
+        <div className="pointer-events-none fixed inset-x-0 top-16 z-40 flex justify-center" aria-live="polite">
+          <span className="inline-flex items-center gap-2 border border-journal-rule bg-journal-card px-3 py-1.5 font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft shadow-[2px_2px_0_0_rgba(30,27,22,0.15)]"
+            style={refreshing ? undefined : { transform: `translateY(${Math.min(pull, 48)}px)` }}>
+            <span className={`inline-block h-3 w-3 rounded-full border-2 border-journal-rule border-t-journal-stamp ${refreshing ? "motion-safe:animate-spin" : ""}`} aria-hidden="true" />
+            {refreshing ? "Refreshing…" : pull >= 72 ? "Release to refresh" : "Pull to refresh"}
+          </span>
+        </div>
+      )}
       <div className="px-5 pt-6 lg:px-10 lg:pt-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -466,6 +518,30 @@ export default function Journal() {
 
         {observations.length > 0 && (
           <Observations observations={observations} onAction={onObservationAction} reduce={reduce} />
+        )}
+
+        {watchItems.length > 0 && (
+          <section aria-label="Watching" className="mt-6 border border-dashed border-journal-rule bg-journal-card p-4">
+            <p className="font-plexmono text-[11px] uppercase tracking-[0.16em] text-journal-stamp">Watching</p>
+            <p className="mt-1 font-grotesk text-[12px] text-journal-ink-soft">
+              Prices as you watched them — listings change, so check the price before you rely on a figure.
+            </p>
+            <ul className="mt-3 space-y-2">
+              {watchItems.map((w) => (
+                <li key={w.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-dotted border-journal-rule pt-2 text-sm">
+                  <span className="font-medium text-journal-ink">{w.name}</span>
+                  <span className="font-plexmono text-[11px] text-journal-ink-soft">
+                    {formatMoney((w.priceMinor ?? 0) / 100, w.currency || "GBP")} · watched {new Date(w.addedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                  </span>
+                  <span className="ml-auto inline-flex items-center gap-3">
+                    <a href={w.url} target="_blank" rel="noreferrer" className="font-grotesk text-sm text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp">Check listing ↗</a>
+                    <button type="button" onClick={() => toggleWatch(w)} aria-label={`Stop watching ${w.name}`}
+                      className="pressable font-plexmono text-[11px] uppercase tracking-[0.12em] text-journal-ink-soft no-tap hover:text-journal-stamp">Remove</button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
         <div className="mt-8">

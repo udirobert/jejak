@@ -9,6 +9,7 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
 import { AppProvider } from '@/lib/AppContext';
 import React, { Suspense } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import AppLayout from '@/components/AppLayout';
 const Flow = React.lazy(() => import('@/pages/Flow'));
 const Embedded = React.lazy(() => import('@/pages/Embedded'));
@@ -27,6 +28,22 @@ const Register = React.lazy(() => import('@/pages/Register'));
 const ForgotPassword = React.lazy(() => import('@/pages/ForgotPassword'));
 const ResetPassword = React.lazy(() => import('@/pages/ResetPassword'));
 const OAuthConsent = React.lazy(() => import('@/pages/OAuthConsent'));
+
+// Standalone routes (shop/auth) live outside AppLayout's directional slide;
+// this keeps one consistent entrance language everywhere (consumer-feel §3).
+// Landing keeps its own staged reveals and is deliberately not wrapped.
+const FadeRoute = ({ children }) => {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      initial={reduce ? false : { opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, ease: "easeOut" }}
+    >
+      {children}
+    </motion.div>
+  );
+};
 
 const PageFallback = () => (
   <div className="flex min-h-screen items-center justify-center bg-[#F3EDE2]">
@@ -81,12 +98,12 @@ const AuthenticatedApp = () => {
           <Route path="/market" element={<Market />} />
         </Route>
         <Route path="/" element={<Landing />} />
-        <Route path="/shop" element={<Shop />} />
+        <Route path="/shop" element={<FadeRoute><Shop /></FadeRoute>} />
         <Route path="/landing" element={<Navigate to="/" replace />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/login" element={<FadeRoute><Login /></FadeRoute>} />
+        <Route path="/register" element={<FadeRoute><Register /></FadeRoute>} />
+        <Route path="/forgot-password" element={<FadeRoute><ForgotPassword /></FadeRoute>} />
+        <Route path="/reset-password" element={<FadeRoute><ResetPassword /></FadeRoute>} />
         <Route path="/oauth-consent" element={<OAuthConsent />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>

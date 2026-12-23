@@ -67,6 +67,10 @@ export default function PublicPool() {
   const [claimState, setClaimState] = useState({ status: "idle" });
   const [guess, setGuess] = useState(8);
   const tickGuess = useSliderTick(5);
+  // Consumer-speed lock (docs/consumer-feel.md §7): reveal optimistically the
+  // moment the guess is cast; the ledger commit lands async behind the
+  // "sealing" state and a failure rolls the form back with a toast.
+  const [lockedLocal, setLockedLocal] = useState(null);
   const [committing, setCommitting] = useState(false);
   const [pulse, setPulse] = useState(null);
   const [shared, setShared] = useState(false);
@@ -132,6 +136,7 @@ export default function PublicPool() {
   }
 
   const commitGuess = () => {
+    setLockedLocal(guess);
     setCommitting(true);
     base44.functions
       .invoke("guessPool", {
@@ -159,7 +164,8 @@ export default function PublicPool() {
       })
       .catch((err) => {
         console.warn("[guessPool] guess-first commit failed:", err);
-        toast.error("The commit failed — try again.");
+        setLockedLocal(null);
+        toast.error("The commit failed — your guess wasn't locked. Try again.");
       })
       .finally(() => setCommitting(false));
   };
@@ -235,7 +241,20 @@ export default function PublicPool() {
           </p>
         )}
 
-        {!poolResult && (
+        {lockedLocal != null && !poolResult && (
+          <div className="mt-6 border border-journal-rule bg-journal-card p-5 shadow-[0_10px_30px_-16px_rgba(30,27,22,0.3)]" role="status">
+            <p className="font-plexmono text-[11px] uppercase tracking-[0.16em] text-journal-stamp">
+              <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-journal-stamp" aria-hidden="true" />
+              Sealing your guess…
+            </p>
+            <p className="mt-2 font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
+              Your <strong className="text-journal-ink">{lockedLocal}%</strong> is cast — the field opens the
+              moment the ledger lands. Nothing for you to wait on.
+            </p>
+          </div>
+        )}
+
+        {!poolResult && lockedLocal == null && (
           <motion.div
             initial={reduce ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}

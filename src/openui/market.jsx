@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useId, useRef, useState } 
 import { coinClink, successHaptic } from "@/lib/haptics";
 import { useSliderTick } from "@/hooks/useSliderTick";
 import AnimatedFigure from "@/components/journal/AnimatedFigure";
+import WatchButton from "@/components/journal/WatchButton";
 import {
   createLibrary,
   defineComponent,
@@ -612,8 +613,20 @@ function FeaturedDecision({ desk }) {
 
   const deliveryKnown = s.shipping != null && cost?.delivered != null;
   const briefDiff = s.limit != null && deliveryKnown ? s.limit - cost.delivered : null;
+  // Sticky decision bar line (docs/consumer-feel.md §7): the verdict, always
+  // one thumb away, above the tab bar on mobile.
+  const stickyVerdict = surplus
+    ? "Resale covers it here"
+    : !d
+      ? "Add delivery to compare"
+      : d.cheaper === "piece"
+        ? `${deskMoney(cost.perWear, cur)}/wear · wins`
+        : d.cheaper === "alternative"
+          ? `Alt ${deskMoney(Math.round(rate), cur)}/wear wins`
+          : "Dead even per wear";
 
   return (
+    <>
     <div className="fd-decision">
       <div className="fd-sides">
         <div className={`fd-side${d?.cheaper === "piece" && !surplus ? " fd-winner" : ""}`}>
@@ -846,6 +859,14 @@ function FeaturedDecision({ desk }) {
       </details>
       </details>
     </div>
+    <div className="fd-stickybar">
+      <span className="fd-sticky-verdict">{stickyVerdict}</span>
+      <span className="fd-sticky-actions">
+        <WatchButton item={{ key: `desk:${piece.id || piece.slug || piece.name}`, name: piece.name, priceMinor: s.price, currency: cur, url: piece.url }} />
+        <a href={piece.url} target="_blank" rel="noreferrer" className="fd-chip fd-link">Open listing ↗</a>
+      </span>
+    </div>
+    </>
   );
 }
 
