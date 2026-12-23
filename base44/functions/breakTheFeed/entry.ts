@@ -12,10 +12,12 @@
 
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.59";
 import {
+  computeVerdict,
   extractAmazonAsin,
   isAmazonInput,
   mergeAmazonReviews,
   normalizeAmazonProduct,
+  normalizeGoogleShoppingProduct,
 } from "../../shared/verdict.ts";
 
 const MINDCASE_BASE = "https://api.mindcase.co/v1";
@@ -33,6 +35,15 @@ const ALLOWED_EVENTS = new Set([
   "verdict_shared",
   "shared_arrival",
   "shared_activation",
+]);
+// Fixed queries for the Gate 1 data-proof run. Keeping this allowlisted avoids
+// turning the diagnostic action into an open, billable Mindcase proxy.
+const GOOGLE_PROOF_QUERIES = new Set([
+  "Apple AirPods Pro 3",
+  "JBL Vibe Beam 2",
+  "Stanley Quencher H2.0 FlowState Tumbler",
+  "Dyson Airwrap",
+  "PlayStation 5 Slim Console",
 ]);
 
 interface MindcaseResult {
@@ -339,6 +350,9 @@ export default async function (req: Request) {
     if (action === "track") {
       return await runTrack(req, body);
     }
+    if (action === "gate1Proof") {
+      return await runGate1Proof(body);
+    }
     if (action !== "verdict") {
       return Response.json({ error: `unknown action: ${action || "(none)"}` }, { status: 400 });
     }
@@ -568,6 +582,62 @@ export default async function (req: Request) {
     console.error("[breakTheFeed] failed:", errorMessage(error));
     return Response.json({ ok: false, code: "internal_error", message: "The verdict service failed. Try again." }, { status: 500 });
   }
+}
+
+async function runGate1Proof(body: any): Promise<Response> {
+  const query = clean(body?.query, 120);
+  if (!query || !GOOGLE_PROOF_QUERIES.has(query)) {
+    return Response.json({ error: "query is not in the Gate 1 proof set" }, { status: 400 });
+  }
+  const key = Deno.env.get("MINDCASE_API_KEY");
+  if (!key || !key.startsWith("mk_live_")) {
+    return Response.json({ ok: false, code: "evidence_unavailable", message: "Live product data isn't connected yet." });
+  }
+  const result = await mindcaseRun(
+    "google/shopping",
+    { queries: query, maxResults: 1, country: "us", language: "en" },
+    key,
+  );
+  if (!result.ok) {
+    return Response.json({
+      ok: false,
+      source: "google",
+      query,
+      code: "evidence_unavailable",
+      message: upstreamFailureMessage(result),
+      upstream_code: result.code || "unknown",
+    });
+  }
+  const row = Array.isArray(result.rows) ? result.rows[0] : null;
+  if (!row) {
+    return Response.json({
+      ok: false,
+      source: "google",
+      query,
+      code: "not_found",
+      message: "No Google Shopping row returned for this query.",
+    });
+  }
+  const fetchedAt = new Date().toISOString();
+  const product = normalizeGoogleShoppingProduct(row, fetchedAt);
+  if (!product) {
+    return Response.json({
+      ok: false,
+      source: "google",
+      query,
+      code: "not_found",
+      message: "The product row came back without enough detail to read a decision.",
+    });
+  }
+  return Response.json({
+    ok: true,
+    source: "google",
+    query,
+    merchant: clean(row.merchant, 120) || null,
+    product,
+    verdict: computeVerdict(product),
+    fetched_at: fetchedAt,
+  });
 }
 
 async function runTrack(req: Request, body: any) {
