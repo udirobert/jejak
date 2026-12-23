@@ -78,7 +78,7 @@ Operational count:
 cat scripts/breakfeed-metrics.mjs | npx base44 exec --privileged
 ```
 
-The script counts only events from **26 Dec 2026 00:00 UTC**, so pre-launch agent testing cannot inflate the contest metric. It reports unique visitors, verdict-start and verdict-complete visitors, completion rate, shares, shared arrivals/activations, and breakdowns by `ref` and product. Live verification on 23 Dec: production wrote all six event types, including a featured Roku `verdict_complete` at 17:25 UTC; the metrics script read those 15 rows and correctly counted **0 contest-window users** because all were pre-launch tests.
+The script counts only events from **26 Dec 2026 00:00 UTC**, so pre-launch agent testing cannot inflate the contest metric. It reports unique visitors, verdict-start and verdict-complete visitors, completion rate, shares, shared arrivals/activations, and breakdowns by `ref` and product. Live verification on 23 Dec: production wrote all six event types, including a featured Roku `verdict_complete` at 17:25 UTC; a separate cached JBL click from `/verdict?ref=measurement-check` wrote `verdict_start` and `verdict_complete` rows with `ref="measurement-check"` at 18:51 UTC, proving channel refs survive featured-shelf activation. The metrics script read the pre-launch rows and correctly counted **0 contest-window users** because all were before 26 Dec.
 
 ## Validation gates
 
