@@ -50,6 +50,8 @@ export interface VerdictProduct {
   excerpts: ReviewExcerpt[];
   fetchedAt: string;
   sourceLabel: string;
+  /** True when this row is the product-only stage while the review sample loads. */
+  reviewsPending?: boolean;
 }
 
 export interface VerdictAssumptions {
@@ -296,6 +298,47 @@ export function normalizeAmazonProduct(
     excerpts: pickExcerpts(rows),
     fetchedAt,
     sourceLabel: "Amazon product and review rows via Mindcase",
+  };
+}
+
+/**
+ * Fold Mindcase `amazon/reviews` rows into a product row already normalized in
+ * the fast product-only stage. Mirrors the review-derived fields in
+ * normalizeAmazonProduct so the two-stage response ends up identical.
+ */
+export function mergeAmazonReviews(product: VerdictProduct, reviewRows: any[] = []): VerdictProduct {
+  const rows = Array.isArray(reviewRows) ? reviewRows.filter((r) => r && typeof r === "object") : [];
+  const rated = rows.filter((r) => {
+    const n = toNumber(r.rating);
+    return n != null && n >= 1 && n <= 5;
+  });
+  const first = rows[0] || {};
+  const sampleLow = rated.length >= 3
+    ? rated.filter((r) => (toNumber(r.rating) ?? 5) <= 2).length / rated.length
+    : null;
+  let lowStarShare = sampleLow;
+  let lowStarSource: "sample" | "product" | null = sampleLow == null ? null : "sample";
+  if (lowStarShare == null) {
+    const one = toNumber(first.oneStar);
+    const two = toNumber(first.twoStar);
+    if (one != null && two != null && (one + two) > 0) {
+      lowStarShare = Math.min(1, Math.max(0, (one + two) / 100));
+      lowStarSource = "product";
+    }
+  }
+  const rest: VerdictProduct = { ...product };
+  delete rest.reviewsPending;
+  return {
+    ...rest,
+    rating: product.rating ?? toNumber(first.productRating),
+    ratingsCount: product.ratingsCount ?? toPositiveInt(first.productRatingsTotal),
+    reviewSample: rated.length,
+    verifiedReviews: rated.length
+      ? rated.filter((r) => r.verifiedPurchase === true).length
+      : null,
+    lowStarShare,
+    lowStarSource,
+    excerpts: pickExcerpts(rows),
   };
 }
 
