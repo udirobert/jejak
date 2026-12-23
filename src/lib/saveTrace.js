@@ -42,6 +42,12 @@ export function useSaveTrace() {
             ? "Read from label"
             : "Estimated",
         owner_id: undefined,
+        // The signed URL from the private upload at capture time, so the
+        // journal/atlas/public surfaces show the shopper's own photo in the
+        // gallery instead of losing it and falling back to illustration.
+        // (Signed URLs can expire — readers treat a broken photo as absent
+        // and the illustration slide still carries the entry.)
+        photo_url: app.photoUrl || "",
         visibility: "private",
         source,
         brand: p.brand || "",

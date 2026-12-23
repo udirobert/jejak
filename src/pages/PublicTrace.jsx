@@ -11,6 +11,7 @@ import RouteMap from "@/components/journal/RouteMap";
 import MarginNote from "@/components/journal/MarginNote";
 import Stamp from "@/components/journal/Stamp";
 import JournalButton from "@/components/journal/JournalButton";
+import ProductGallery, { productSlides } from "@/components/journal/ProductGallery";
 import GuessField from "@/components/journal/GuessField";
 import StoryCard from "@/components/journal/StoryCard";
 import { corroboration, corroborationLine } from "@/components/explore/exploreUtils";
@@ -216,7 +217,15 @@ export default function PublicTrace() {
         <div className="mt-8 grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
           {/* the trace */}
           <div>
-            <div className="flex items-start gap-4 border-b border-dotted border-journal-rule pb-5">
+            <ProductGallery
+              slides={productSlides({
+                photoUrl: scan.photo_url || null,
+                name: scan.product_name,
+                illustration: <Specimen product={product} className="h-44 w-44" />,
+              })}
+              ariaLabel={`Photos of ${scan.product_name}`}
+            />
+            <div className="mt-6 flex items-start gap-4 border-b border-dotted border-journal-rule pb-5">
               <Specimen product={product} className="h-20 w-20 shrink-0" />
               <div className="min-w-0">
                 <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft">

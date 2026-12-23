@@ -11,6 +11,7 @@ import ScreenShell from "@/components/ScreenShell";
 import Specimen from "@/components/journal/Specimen";
 import MarginNote from "@/components/journal/MarginNote";
 import JournalButton from "@/components/journal/JournalButton";
+import ProductGallery, { productSlides } from "@/components/journal/ProductGallery";
 
 import RouteMap from "@/components/journal/RouteMap";
 import Receipt from "@/components/journal/Receipt";
@@ -141,6 +142,17 @@ function EntrySheet({ scan, onClose, onOpenJourney }) {
             <h3 className="mt-1 font-serif-display text-3xl text-journal-ink" style={displayFont}>{scan.product_name}</h3>
           </div>
           <Specimen product={product} className="h-14 w-14 shrink-0" />
+        </div>
+
+        <div className="mt-5">
+          <ProductGallery
+            slides={productSlides({
+              photoUrl: scan.photo_url || null,
+              name: scan.product_name,
+              illustration: product ? <Specimen product={product} className="h-40 w-40" /> : null,
+            })}
+            ariaLabel={`Photos of ${scan.product_name}`}
+          />
         </div>
 
         <div className="mt-5 grid gap-5 sm:grid-cols-2">

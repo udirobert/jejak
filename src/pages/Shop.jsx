@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { createPortal } from "react-dom";
 import Jaya from "@/components/journal/Jaya";
+import ProductGallery, { productSlides } from "@/components/journal/ProductGallery";
 import { GarmentArt } from "@/components/journal/GarmentStamp";
 import StampArt from "@/components/journal/StampArt";
 import { stampPlates, outfitSlot } from "@/components/journal/stampPlates";
@@ -131,7 +132,6 @@ export default function Shop() {
   const [pending, setPending] = useState(null);
   const [manualDraft, setManualDraft] = useState(null);
   const [section, setSection] = useState("style");
-  const [flipPhoto, setFlipPhoto] = useState(false);
   const [outfit, setOutfit] = useState({ top: "6109", feet: "6404", bag: null });
   const [extras, setExtras] = useState({});
   const [sel, setSel] = useState(null); // compare: piece id or manual key
@@ -160,7 +160,7 @@ export default function Shop() {
 
   const clearTransients = () => {
     setUrl(""); setUrlErr(""); setPending(null); setManualDraft(null);
-    setFlipPhoto(false); setNotice(""); setSel(null);
+    setNotice(""); setSel(null);
   };
 
   const open = (entry) => {
@@ -210,7 +210,6 @@ export default function Shop() {
   const removePhoto = (stampKey) => () => {
     const old = photos.current.get(stampKey);
     if (old) { URL.revokeObjectURL(old); photos.current.delete(stampKey); }
-    setFlipPhoto(false);
     setStamps((prev) => prev.map((s) => (s.key === stampKey ? { ...s, photo: null } : s)));
   };
 
@@ -219,11 +218,9 @@ export default function Shop() {
     const slot = slotOf(hs);
     if (slot) {
       setOutfit((o) => ({ ...o, [slot]: hs }));
-      setFlipPhoto(false);
       setNotice(`${stampPlates.find((p) => p.hs === hs)?.name || "Stamp"} on Jaya`);
     } else {
       setSel(hs);
-      setFlipPhoto(false);
       setNotice(`${pieces.find((p) => p.id === hs)?.name || "Ticket"} selected`);
     }
   });
@@ -253,6 +250,18 @@ export default function Shop() {
   const ghostPlate = drag.ghost ? lookPlates.find((p) => p.hs === drag.ghost.key) : null;
   const ghostPiece = drag.ghost && !ghostPlate ? pieces.find((p) => p.id === drag.ghost.key) : null;
   const heroJaya = <Jaya className="sh-jaya" fabric={activePiece ? FABRIC[activePiece.id] : "cotton"} top={outfit.top} feet={outfit.feet} bag={Boolean(outfit.bag)} mood="smile" />;
+
+  // Photo-first gallery (docs/consumer-feel.md §7): retailer photos when the
+  // piece data carries them, then the shopper's own photo, then the ink
+  // illustration — labelled, never passed off as a photograph.
+  const gallerySlides = productSlides({
+    images: activePiece?.images || active?.images || [],
+    photoUrl: active?.photo?.url || null,
+    name: activePiece?.name || active?.name || "Piece",
+    illustration: activePiece
+      ? <GarmentArt width="150" height="178" fabric={FABRIC[activePiece.id]} title={`Ink study: ${activePiece.detail}`} />
+      : <span className="sh-initial" aria-hidden="true">{(active?.name || "?")[0].toUpperCase()}</span>,
+  });
 
   return (
     <div className="sh-page">
@@ -341,15 +350,13 @@ export default function Shop() {
 
               <div ref={jayaRef} className={`sh-lookbox${drag.dragging ? " sh-lookbox-drag" : ""}${drag.over ? " sh-lookbox-over" : ""}`}
                 data-drop-hint={drag.dragging ? "Drop here" : undefined}>
-                {flipPhoto && active.photo ? (
-                  <img className="sh-photo-img" src={active.photo.url} alt={`Your photo of ${activePiece ? activePiece.name : active.name}`} />
-                ) : !activePiece ? (
+                {!activePiece ? (
                   <div className="sh-bigticket">
                     <span className="sh-initial" aria-hidden="true">{(active.name || "?")[0].toUpperCase()}</span>
                     <p className="sh-wrap"><strong>{active.name}</strong>{active.spec ? ` · ${active.spec}` : ""}</p>
                     <p>{active.host}</p>
                     <p>{money(active.price)} · your entry</p>
-                    <p className="sh-note">{active.photo ? "Flip for your photo" : "Add a photo below"}</p>
+                    <p className="sh-note">{active.photo ? "Your photo is in the gallery below" : "Add a photo below"}</p>
                   </div>
                 ) : section === "compare" && selPiece?.eligible && activePiece?.eligible ? (
                   <div className="sh-jaya-pair">
@@ -358,11 +365,7 @@ export default function Shop() {
                   </div>
                 ) : heroJaya}
               </div>
-              {active.photo ? (
-                <button type="button" className="sh-mini sh-flip" onClick={() => setFlipPhoto((v) => !v)}>
-                  {flipPhoto ? (activePiece ? "Show illustration" : "Show ticket") : "Show photo"}
-                </button>
-              ) : null}
+              <ProductGallery slides={gallerySlides} ariaLabel={`Photos of ${activePiece ? activePiece.name : active.name}`} />
               <PhotoFlip key={active.key} photo={active.photo} onAdd={addPhoto(active.key)} onRemove={removePhoto(active.key)}
                 alt="Your photo of this piece" />
               {stamps.length > 1 ? (
@@ -387,7 +390,7 @@ export default function Shop() {
               <nav className="sh-sections" aria-label="Sections">
                 {[["style", activePiece ? "Style" : "My item"], ["reviews", "Reviews"], ["compare", "Compare"]].map(([k, label]) => (
                   <button key={k + label} type="button" aria-pressed={section === k}
-                    className={`sh-tab${section === k ? " sh-tab-on" : ""}`} onClick={() => { setSection(k); setFlipPhoto(false); }}>
+                    className={`sh-tab${section === k ? " sh-tab-on" : ""}`} onClick={() => { setSection(k); }}>
                     {label}
                   </button>
                 ))}
@@ -409,7 +412,7 @@ export default function Shop() {
                             return (
                               <button key={p.hs} type="button" {...drag.bind(p.hs)} aria-pressed={on}
                                 className={`sh-look${on ? " sh-look-on" : ""}`}
-                                onClick={() => { setOutfit((o) => ({ ...o, [slot]: p.hs })); setFlipPhoto(false); setNotice(`${p.name} on Jaya`); }}>
+                                onClick={() => { setOutfit((o) => ({ ...o, [slot]: p.hs })); setNotice(`${p.name} on Jaya`); }}>
                                 <StampArt plate={p} index={stampPlates.indexOf(p)} className="sh-look-art" />
                                 {on ? <span className="sh-tick" aria-hidden="true">✓</span> : null}
                                 <span className="sr-only">{p.name}</span>
@@ -498,7 +501,7 @@ export default function Shop() {
                     <>
                       <div className="sh-rail" role="group" aria-label="Other tickets — tap or drag onto Jaya">
                         {comparePool.map((p) => (
-                          <PieceTicket key={p.id} p={p} selected={sel === p.id} bind={drag.bind} onPick={(x) => { setSel(x.id); setFlipPhoto(false); }} />
+                          <PieceTicket key={p.id} p={p} selected={sel === p.id} bind={drag.bind} onPick={(x) => { setSel(x.id); }} />
                         ))}
                       </div>
                       {!selPiece ? <p className="sh-note">Tap another ticket to compare it against {activePiece.name}.</p> : null}
@@ -545,7 +548,7 @@ export default function Shop() {
                           <div className="sh-stamps-row">
                             {manualOthers.map((s) => (
                               <button key={s.key} type="button" aria-pressed={sel === s.key}
-                                className={`sh-mini${sel === s.key ? " sh-mini-on" : ""}`} onClick={() => { setSel(s.key); setFlipPhoto(false); }}>
+                                className={`sh-mini${sel === s.key ? " sh-mini-on" : ""}`} onClick={() => { setSel(s.key); }}>
                                 {s.name}{s.spec ? ` · ${s.spec}` : ""} · {s.host}
                               </button>
                             ))}

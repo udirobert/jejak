@@ -9,6 +9,7 @@ import Specimen from "@/components/journal/Specimen";
 import GarmentStamp from "@/components/journal/GarmentStamp";
 import StampAlbum, { useAlbumRail } from "@/components/journal/StampAlbum";
 import JournalButton from "@/components/journal/JournalButton";
+import ProductGallery, { productSlides } from "@/components/journal/ProductGallery";
 import DecisionSeal from "@/components/journal/DecisionSeal";
 import { useApp } from "@/lib/AppContext";
 import { useAuth } from "@/lib/AuthContext";
@@ -830,13 +831,17 @@ function MarketDesk() {
                 {/* garment with the tag threaded to its hem */}
                 <div className="relative mt-3">
                   <div className={`relative ${focusBuy ? "ml-[8%] w-[52%] max-w-[145px]" : "mx-auto w-[62%] max-w-[240px]"}`}>
-                    {piece.photo ? (
-                      <img src={piece.photo} alt={piece.name} className="w-full border border-journal-rule object-cover" />
-                    ) : piece === featuredDungarees ? (
-                      <GarmentStamp compact />
-                    ) : (
-                      <Specimen id={piece.specimen ?? piece.id} className="w-full" drawIn={!reduce} />
-                    )}
+                    <ProductGallery
+                      slides={productSlides({
+                        images: piece.images || [],
+                        photoUrl: piece.photo || null,
+                        name: piece.name,
+                        illustration: piece === featuredDungarees
+                          ? <GarmentStamp compact />
+                          : <Specimen id={piece.specimen ?? piece.id} className="h-40 w-40" drawIn={!reduce} />,
+                      })}
+                      ariaLabel={`Photos of ${piece.name}`}
+                    />
                     <div className="pointer-events-none absolute inset-y-2 -left-3 flex flex-col justify-between" aria-hidden="true">
                       {Array.from({ length: 9 }).map((_, i) => (
                         <span key={i} className="h-px w-3 bg-journal-ink" />

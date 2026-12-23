@@ -19,7 +19,8 @@ import { formatMoney, getRoute } from "@/lib/money";
 import SupplyFlowPipe from "@/components/SupplyFlowPipe";
 import { TAP } from "@/lib/motion";
 import { vibrate } from "@/lib/haptics";
-import ProductIllustrationIcon from "./ProductIllustrationIcon";
+import ProductGallery, { productSlides } from "@/components/journal/ProductGallery";
+import Specimen from "@/components/journal/Specimen";
 import OriginFlagChip from "./OriginFlagChip";
 import {
   PRODUCT_SURFACES,
@@ -178,13 +179,16 @@ export default function TraceDetailSheet({
           >
             {/* Full-bleed Hero at the top */}
             <div
-              className="relative h-36 w-full shrink-0 overflow-hidden"
+              className="relative w-full shrink-0"
               style={{ background: bgGradient }}
             >
-              <ProductIllustrationIcon
-                productId={scan.product_id}
-                photoUrl={scan.photo_url}
-                size="hero"
+              <ProductGallery
+                slides={productSlides({
+                  photoUrl: scan.photo_url || null,
+                  name: scan.product_name,
+                  illustration: <Specimen product={prod} className="h-36 w-36" />,
+                })}
+                ariaLabel={`Photos of ${scan.product_name}`}
               />
 
               {/* Drag handle pill */}

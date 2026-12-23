@@ -141,3 +141,40 @@ routes outside `AppLayout` (Shop, auth) don't get the directional slide.
 Time-to-verdict (capture → first verdict seen), slider drags per visit,
 % of desk visits that reach a flip, seal rate. If the flip moment isn't being
 reached, no amount of entrance animation will save the demo.
+
+## 7 · Best-in-class primitives & modalities (fashion)
+
+User feedback (Dec 2026): the app "doesn't adopt the best-in-class primitives
+and modalities one would expect from a consumer app in the fashion industry."
+Decoded: users benchmark Jejak against Zara / SSENSE / Vinted / Shop — native
+apps built from a standard kit. Polishing feedback *within* a web-form grammar
+(springs on buttons, ticks on sliders) doesn't help when the kit itself is
+missing. The kit, and where Jejak stands:
+
+| Primitive / modality | Best-in-class expectation | Jejak today |
+|---|---|---|
+| **Product photo gallery** | Swipeable carousel, pinch-to-zoom, colour/size context on the image | **Shipped app-wide** (`ProductGallery` + shared `productSlides()` builder): `/shop`, journal entry sheet, public trace, desk piece header, Atlas detail sheet. Embla swipe + counter/dots + tap-to-zoom lightbox (pinch/wheel/double-tap, drag pan), journal-styled (paper frame, mono counter, stamp-red dot) — the *form* is best-in-class, the *skin* stays field-journal. Data gap remains: pieces carry no retailer photos yet, so slides are the shopper's own photo + a *labelled* illustration — never a stock photo passed off as the product. `saveTrace` now also persists `photo_url` (it previously dropped the snapped photo, so journal/atlas could only ever show illustration); signed URLs may expire, and the gallery degrades to a "Photo unavailable" slide rather than a broken image |
+| **Live camera capture** | In-app viewfinder, framing guide, torch, live barcode/SKU scan | File-picker `<input capture>` only (`Home.jsx`); no `getUserMedia`, no `BarcodeDetector` anywhere |
+| **Draggable sheets** | Bottom sheets with handle, snap points, swipe-down dismiss (Vaul) | Vaul installed but unused (`ui/drawer.jsx` scaffold); custom sheets spring up but can't be dragged |
+| **Sticky action bar** | Decision/CTA pinned to bottom, hides on scroll-up | Absent — the desk's actions scroll away |
+| **Loading grammar** | Skeleton cards/shimmer, pull-to-refresh, optimistic updates | Pulse-bar `PageLoader` (journal only); no skeletons, no pull-to-refresh; guess lock still waits on the ledger round-trip (known open item) |
+| **Shared-element transitions** | Product image flies list → detail; photo morphs into scan | Absent (see §3 fast-follow) |
+| **Fashion action primitives** | Size grid, wishlist heart, price-drop alert, delivery/returns summary, recently viewed | Desk is strong on *decision* instruments (rails, break-even), near-absent on *act-on-it* primitives — only exit is the outbound retailer link |
+| **Notifications / install** | Push (price dropped, brand replied, pool settled), installable PWA, home-screen presence | None: no service worker, no push, no install prompt — the app feels like a visited website, not a resident app |
+| **Native haptics** | Taptic tick on every carousel snap, size pick, toggle | Web `navigator.vibrate` only — silent on iOS (§4) |
+
+Deliberate non-adoptions stay deliberate (see `docs/social.md`): no profiles,
+comments, followers or ratings. But restraint must be *legible* — users read
+missing ratings as missing basics when the decision-grade equivalents (dated
+evidence, fit/occasion notes, price rails) aren't surfaced in the familiar
+shapes above.
+
+**Adoption order:** (1) photo gallery + zoom — *shipped app-wide*; real
+retailer imagery follows when piece data carries licensed photo URLs.
+Thumbnails (cards, list rows, sheet headers) stay Specimen-as-avatar by
+design — the gallery is the hero treatment, not every 56px thumb.
+(2) Live camera viewfinder + barcode SKU scan — the scan-first modality.
+(3) Vaul draggable sheets for the "why" layer + sticky decision bar on the
+desk. (4) Wishlist/price-watch with an honest channel (in-app watchlist first;
+push only with service-worker groundwork). (5) Pull-to-refresh + skeletons +
+consumer-speed guess lock (optimistic, proof async).
