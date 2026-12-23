@@ -14,6 +14,7 @@ import { createClientFromRequest } from "npm:@base44/sdk@0.8.59";
 import {
   extractAmazonAsin,
   isAmazonInput,
+  mergeAmazonReviews,
   normalizeAmazonProduct,
 } from "../../shared/verdict.ts";
 
@@ -243,14 +244,110 @@ export default async function (req: Request) {
     const base44 = createClientFromRequest(req);
     const sr = base44.asServiceRole;
     const { key: cacheKey, lookup } = cacheKeyFor(asin, rawInput);
+    // `product` returns the product row only (fast, provisional); `reviews`
+    // folds the slower owner sample into the cached product row. The default
+    // full path is kept for older clients and as the fallback when no staged
+    // row is cached.
+    const stage = body?.stage === "product" ? "product" : body?.stage === "reviews" ? "reviews" : "full";
     const cached = await readCache(sr, cacheKey);
-    if (cached && !cached.stale) {
+    if (cached && !cached.stale && stage !== "reviews") {
       return Response.json({
         ok: true,
         cached: true,
         stale: false,
         product: cached.product,
         fetched_at: cached.fetchedAt,
+      });
+    }
+    if (cached && !cached.stale && cached.product?.reviewsPending !== true) {
+      return Response.json({
+        ok: true,
+        cached: true,
+        stale: false,
+        product: cached.product,
+        fetched_at: cached.fetchedAt,
+      });
+    }
+
+    if (stage === "product") {
+      const productResult = await mindcaseRun("amazon/products", { urls: [lookup] }, key);
+      if (!productResult.ok) {
+        if (cached) {
+          return Response.json({
+            ok: true,
+            cached: true,
+            stale: true,
+            partial: cached.product?.reviewsPending === true,
+            product: cached.product,
+            fetched_at: cached.fetchedAt,
+            note: `${upstreamFailureMessage(productResult)} Showing the cached snapshot from ${cached.fetchedAt}.`,
+          });
+        }
+        return Response.json({
+          ok: false,
+          code: "evidence_unavailable",
+          message: upstreamFailureMessage(productResult),
+          upstream_code: productResult.code || "unknown",
+        });
+      }
+      const productRows = Array.isArray(productResult.rows) ? productResult.rows : [];
+      if (!productRows.length) {
+        return Response.json({
+          ok: false,
+          code: "not_found",
+          message: "I couldn't find that product on Amazon. Check the link and try another.",
+        });
+      }
+      const fetchedAt = new Date().toISOString();
+      const product = normalizeAmazonProduct(productRows[0], [], fetchedAt);
+      if (!product) {
+        return Response.json({
+          ok: false,
+          code: "not_found",
+          message: "The product row came back without enough detail to read a decision.",
+        });
+      }
+      product.reviewsPending = true;
+      await writeCache(sr, cacheKey, product);
+      return Response.json({
+        ok: true,
+        cached: false,
+        stale: false,
+        stage: "product",
+        reviews_pending: true,
+        partial: true,
+        product,
+        fetched_at: fetchedAt,
+        note: "I have the product row; the owner review sample is still loading. This call is provisional and will firm up in a moment.",
+      });
+    }
+
+    if (stage === "reviews" && cached && cached.product) {
+      const reviewResult = await mindcaseRun("amazon/reviews", { urls: lookup, maxResults: REVIEW_ROW_CAP }, key);
+      if (!reviewResult.ok) {
+        return Response.json({
+          ok: true,
+          cached: false,
+          stale: false,
+          stage: "reviews",
+          partial: true,
+          reviews_pending: true,
+          product: cached.product,
+          fetched_at: cached.fetchedAt,
+          note: "The owner review sample didn't load, so this call uses the product rating only. Try again for the review sample.",
+        });
+      }
+      const merged = mergeAmazonReviews(cached.product, reviewResult.rows || []);
+      merged.fetchedAt = new Date().toISOString();
+      await writeCache(sr, cacheKey, merged);
+      return Response.json({
+        ok: true,
+        cached: false,
+        stale: false,
+        stage: "reviews",
+        partial: false,
+        product: merged,
+        fetched_at: merged.fetchedAt,
       });
     }
 
