@@ -21,6 +21,11 @@ import {
 const MINDCASE_BASE = "https://api.mindcase.co/v1";
 const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 const REVIEW_ROW_CAP = 50;
+// The first verdict must land inside the 15s speed gate. Leave a 1s margin
+// for function/network overhead, then return an honest still-checking state.
+const COLD_LOOKUP_DEADLINE_MS = 15000;
+const PENDING_TTL_MS = 5 * 60 * 1000;
+const POLL_INTERVAL_MS = 1200;
 const ALLOWED_EVENTS = new Set([
   "verdict_start",
   "verdict_complete",
@@ -36,6 +41,7 @@ interface MindcaseResult {
   code?: string;
   message?: string;
   retryable?: boolean;
+  jobId?: string;
 }
 
 function clean(value: unknown, max = 500): string {
@@ -132,6 +138,106 @@ async function mindcaseRun(api: string, params: Record<string, unknown>, key: st
   return { ok: false, code: "unexpected_response", message: "Mindcase returned an unexpected response." };
 }
 
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
+}
+
+function jobPayloadResult(payload: any): MindcaseResult {
+  if (!payload || typeof payload !== "object") {
+    return { ok: false, code: "unexpected_response", message: "Mindcase returned an unexpected response." };
+  }
+  if (payload.status === "completed") {
+    return { ok: true, rows: Array.isArray(payload.data) ? payload.data : [] };
+  }
+  if (payload.job_id && (payload.status === "queued" || payload.status === "running")) {
+    return {
+      ok: false,
+      code: "still_running",
+      jobId: String(payload.job_id),
+      message: "Mindcase is still working on this product.",
+      retryable: true,
+    };
+  }
+  if (["failed", "cancelled", "rejected_balance"].includes(payload.status)) {
+    return {
+      ok: false,
+      code: payload?.error_code || payload?.status,
+      message: typeof payload?.error === "string" ? payload.error : `Mindcase job ${payload?.status}`,
+      retryable: payload?.retryable === true,
+    };
+  }
+  if (payload?.error) return mindcaseError(500, payload, "Mindcase request failed");
+  return { ok: false, code: "unexpected_response", message: "Mindcase returned an unexpected response." };
+}
+
+async function mindcaseStart(
+  api: string,
+  params: Record<string, unknown>,
+  key: string,
+  timeoutMs: number,
+): Promise<MindcaseResult> {
+  const headers = {
+    Authorization: `Bearer ${key}`,
+    "Content-Type": "application/json",
+    "Idempotency-Key": crypto.randomUUID(),
+  };
+  let response: Response;
+  try {
+    response = await fetch(`${MINDCASE_BASE}/data/${api}/run`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ params }),
+      signal: AbortSignal.timeout(Math.max(1000, timeoutMs)),
+    });
+  } catch (error) {
+    return { ok: false, code: "network_error", message: errorMessage(error), retryable: true };
+  }
+  const payload = await readJson(response);
+  if (!response.ok) return mindcaseError(response.status, payload, "Mindcase request failed");
+  return jobPayloadResult(payload);
+}
+
+async function mindcasePoll(jobId: string, deadlineAt: number, key: string): Promise<MindcaseResult> {
+  let wait = 600;
+  while (true) {
+    const remaining = deadlineAt - Date.now();
+    if (remaining <= 250) break;
+    await sleep(Math.min(wait, remaining - 250));
+    wait = POLL_INTERVAL_MS;
+    const left = deadlineAt - Date.now();
+    if (left <= 250) break;
+    let pollResponse: Response;
+    try {
+      pollResponse = await fetch(`${MINDCASE_BASE}/jobs/${encodeURIComponent(jobId)}/results`, {
+        headers: { Authorization: `Bearer ${key}` },
+        signal: AbortSignal.timeout(Math.max(250, left)),
+      });
+    } catch (error) {
+      return { ok: false, code: "network_error", message: errorMessage(error), retryable: true };
+    }
+    const payload = await readJson(pollResponse);
+    if (!pollResponse.ok) return mindcaseError(pollResponse.status, payload, "Mindcase job lookup failed");
+    if (payload?.status === "completed") {
+      return { ok: true, rows: Array.isArray(payload.data) ? payload.data : [] };
+    }
+    if (["failed", "cancelled", "rejected_balance"].includes(payload?.status)) {
+      return {
+        ok: false,
+        code: payload?.error_code || payload?.status,
+        message: typeof payload?.error === "string" ? payload.error : `Mindcase job ${payload?.status}`,
+        retryable: payload?.retryable === true,
+      };
+    }
+  }
+  return {
+    ok: false,
+    code: "still_running",
+    jobId,
+    message: "Mindcase is still working on this product.",
+    retryable: true,
+  };
+}
+
 function cacheKeyFor(asin: string, input: string): { key: string; lookup: string } {
   const raw = input.trim();
   let host = "www.amazon.com";
@@ -147,19 +253,33 @@ function cacheKeyFor(asin: string, input: string): { key: string; lookup: string
   return { key: `amazon:${host}:${asin}`, lookup };
 }
 
-async function readCache(sr: any, cacheKey: string): Promise<{ product: any; fetchedAt: string; stale: boolean } | null> {
+type CacheEntry =
+  | { kind: "product"; product: any; fetchedAt: string; stale: boolean }
+  | { kind: "pending"; jobId: string; lookup: string; fetchedAt: string; stale: boolean };
+
+async function readCache(sr: any, cacheKey: string): Promise<CacheEntry | null> {
   try {
     const entity = sr?.entities?.VerdictCache;
     if (!entity?.filter) return null;
     const rows = await entity.filter({ cache_key: cacheKey }, "-fetched_at", 1);
     const row = Array.isArray(rows) ? rows[0] : null;
     if (!row?.payload_json) return null;
-    const product = JSON.parse(row.payload_json);
-    if (!product || typeof product !== "object") return null;
-    const fetchedAt = String(row.fetched_at || product.fetchedAt || "");
+    const parsed = JSON.parse(row.payload_json);
+    if (!parsed || typeof parsed !== "object") return null;
+    const fetchedAt = String(row.fetched_at || parsed.fetchedAt || "");
     const time = Date.parse(fetchedAt);
+    if (parsed.__pendingJobId) {
+      const fresh = Number.isFinite(time) && Date.now() - time < PENDING_TTL_MS;
+      return {
+        kind: "pending",
+        jobId: String(parsed.__pendingJobId),
+        lookup: String(parsed.lookup || ""),
+        fetchedAt,
+        stale: !fresh,
+      };
+    }
     const fresh = Number.isFinite(time) && Date.now() - time < CACHE_TTL_MS;
-    return { product, fetchedAt, stale: !fresh };
+    return { kind: "product", product: parsed, fetchedAt, stale: !fresh };
   } catch (error) {
     console.warn("[breakTheFeed] cache read failed:", errorMessage(error));
     return null;
@@ -181,6 +301,16 @@ async function writeCache(sr: any, cacheKey: string, product: any): Promise<void
     // Cache is an optimization; a failed write must not hide a live verdict.
     console.warn("[breakTheFeed] cache write failed:", errorMessage(error));
   }
+}
+
+async function writePendingCache(sr: any, cacheKey: string, jobId: string, lookup: string): Promise<void> {
+  const fetchedAt = new Date().toISOString();
+  await writeCache(sr, cacheKey, { __pendingJobId: jobId, lookup, fetchedAt });
+}
+
+async function expirePendingCache(sr: any, cacheKey: string, jobId: string, lookup: string): Promise<void> {
+  const fetchedAt = new Date(Date.now() - PENDING_TTL_MS - 1000).toISOString();
+  await writeCache(sr, cacheKey, { __pendingJobId: jobId, lookup, fetchedAt });
 }
 
 function upstreamFailureMessage(result: MindcaseResult): string {
@@ -249,38 +379,64 @@ export default async function (req: Request) {
     // full path is kept for older clients and as the fallback when no staged
     // row is cached.
     const stage = body?.stage === "product" ? "product" : body?.stage === "reviews" ? "reviews" : "full";
+    const startedAt = Date.now();
+    const deadlineAt = startedAt + COLD_LOOKUP_DEADLINE_MS - 1000;
     const cached = await readCache(sr, cacheKey);
-    if (cached && !cached.stale && stage !== "reviews") {
+    if (cached?.kind === "product" && !cached.stale) {
+      const pending = cached.product?.reviewsPending === true;
       return Response.json({
         ok: true,
         cached: true,
         stale: false,
-        product: cached.product,
-        fetched_at: cached.fetchedAt,
-      });
-    }
-    if (cached && !cached.stale && cached.product?.reviewsPending !== true) {
-      return Response.json({
-        ok: true,
-        cached: true,
-        stale: false,
+        reviews_pending: pending,
+        partial: pending,
         product: cached.product,
         fetched_at: cached.fetchedAt,
       });
     }
 
     if (stage === "product") {
-      const productResult = await mindcaseRun("amazon/products", { urls: [lookup] }, key);
+      const productCached = cached?.kind === "product" ? cached : null;
+      const pendingCached = cached?.kind === "pending" && !cached.stale ? cached : null;
+      let jobId = pendingCached?.jobId || "";
+      let productResult: MindcaseResult;
+      if (jobId) {
+        productResult = await mindcasePoll(jobId, deadlineAt, key);
+      } else {
+        const remaining = Math.max(1000, deadlineAt - Date.now());
+        productResult = await mindcaseStart("amazon/products", { urls: [lookup] }, key, Math.min(remaining, 10000));
+        if (!productResult.ok && productResult.code === "still_running" && productResult.jobId) {
+          jobId = productResult.jobId;
+          productResult = await mindcasePoll(jobId, deadlineAt, key);
+        }
+      }
+      if (!productResult.ok && productResult.code === "still_running" && jobId) {
+        if (!pendingCached) await writePendingCache(sr, cacheKey, jobId, lookup);
+        return Response.json({
+          ok: true,
+          cached: false,
+          stale: false,
+          stage: "product",
+          still_checking: true,
+          reviews_pending: true,
+          partial: true,
+          fetched_at: new Date().toISOString(),
+          note: "Mindcase is still working on this product. No verdict yet — I'm keeping this lookup open and checking again automatically.",
+        });
+      }
+      if (!productResult.ok && pendingCached && ["failed", "cancelled", "rejected_balance"].includes(productResult.code || "")) {
+        await expirePendingCache(sr, cacheKey, pendingCached.jobId, pendingCached.lookup || lookup);
+      }
       if (!productResult.ok) {
-        if (cached) {
+        if (productCached) {
           return Response.json({
             ok: true,
             cached: true,
             stale: true,
-            partial: cached.product?.reviewsPending === true,
-            product: cached.product,
-            fetched_at: cached.fetchedAt,
-            note: `${upstreamFailureMessage(productResult)} Showing the cached snapshot from ${cached.fetchedAt}.`,
+            partial: productCached.product?.reviewsPending === true,
+            product: productCached.product,
+            fetched_at: productCached.fetchedAt,
+            note: `${upstreamFailureMessage(productResult)} Showing the cached snapshot from ${productCached.fetchedAt}.`,
           });
         }
         return Response.json({
@@ -322,7 +478,7 @@ export default async function (req: Request) {
       });
     }
 
-    if (stage === "reviews" && cached && cached.product) {
+    if (stage === "reviews" && cached?.kind === "product" && cached.product) {
       const reviewResult = await mindcaseRun("amazon/reviews", { urls: lookup, maxResults: REVIEW_ROW_CAP }, key);
       if (!reviewResult.ok) {
         return Response.json({
@@ -357,7 +513,7 @@ export default async function (req: Request) {
     ]);
 
     if (!productResult.ok) {
-      if (cached) {
+      if (cached?.kind === "product") {
         return Response.json({
           ok: true,
           cached: true,
