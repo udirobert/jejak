@@ -196,11 +196,10 @@ deadline is deliberately small:
    further copy or documentation change, rerun lint/build/verify and stop.
 2. **One stranger mock-judge pass** — watch someone use only the repo, video
    and live link; fix comprehension, not architecture.
-3. **Submission-page consistency check** — checked 23 Dec: video, repo,
-   live app, passkey sample and prior-work disclosure are consistent. Two
-   small edits remain subject to owner approval: replace the fixed
-   `localhost:5173` instruction with “open the URL Vite prints” and update
-   the clean-clone evidence line with the 23 Dec ledger 6404536 re-verification.
+3. **Submission-page consistency check** — completed 23 Dec. The public
+   DoraHacks page now tells judges to open the URL Vite prints and cites the
+   23 Dec clean-clone re-verification at ledger 6404536 alongside the original
+   21 Dec proof.
 4. **No new feature work** — the pool-attestation stretch and passport-signed
    sample are already shipped. Remaining ideas are post-deadline product work,
    not contest work.
