@@ -396,7 +396,11 @@ export default async function (req: Request) {
     const startedAt = Date.now();
     const deadlineAt = startedAt + COLD_LOOKUP_DEADLINE_MS - 1000;
     const cached = await readCache(sr, cacheKey);
-    if (cached?.kind === "product" && !cached.stale) {
+    if (
+      cached?.kind === "product" &&
+      !cached.stale &&
+      (stage !== "reviews" || cached.product?.reviewsPending !== true)
+    ) {
       const pending = cached.product?.reviewsPending === true;
       return Response.json({
         ok: true,
