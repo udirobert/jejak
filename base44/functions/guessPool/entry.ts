@@ -166,18 +166,10 @@ export default async function (req: Request) {
       const canonical = `jejak.guess.v1|${product_id}|${pct}|${salt}`;
       const guessHash = await sha256(canonical);
 
-      // Anchor: 0.1 XLM self-payment with the guess hash as Memo.hash
-      const { Asset } = await import("npm:@stellar/stellar-sdk@12.3.0");
-      const acct = await ensureFunded(server, poolKp.publicKey());
-      const tx = new TransactionBuilder(acct, { fee: "200" })
-        .addOperation(Operation.payment({ destination: poolKp.publicKey(), asset: Asset.native(), amount: "0.1" }))
-        .addMemo(Memo.hash(guessHash))
-        .setNetworkPassphrase(Networks.TESTNET)
-        .setTimeout(120)
-        .build();
-      tx.sign(await deriveKp(POOL_SEED));
-      const res = await server.submitTransaction(tx);
-
+      // Record the guess first. The ledger anchor is proof of timing, not a
+      // precondition for taking part: a consumer-speed lock lands here in one
+      // round-trip and the anchor catches up in the background (defer_anchor)
+      // or inline for callers that ask for the synchronous path (scripts).
       const record = await sr.entities.Guess.create({
         product_id,
         product_name: typeof product_name === "string" ? product_name : "",
@@ -192,28 +184,123 @@ export default async function (req: Request) {
         eligible,
         salt,
         guess_hash: guessHash,
-        commit_tx: res.hash,
-        explorer_url: EXPLORER_TX(res.hash),
+        commit_tx: "",
+        explorer_url: "",
         status: "committed",
         pot_xlm: POT_XLM,
         sponsored: true,
       });
+
+      const anchorGuess = async () => {
+        // Anchor: 0.1 XLM self-payment with the guess hash as Memo.hash
+        const { Asset } = await import("npm:@stellar/stellar-sdk@12.3.0");
+        const acct = await ensureFunded(server, poolKp.publicKey());
+        const tx = new TransactionBuilder(acct, { fee: "200" })
+          .addOperation(Operation.payment({ destination: poolKp.publicKey(), asset: Asset.native(), amount: "0.1" }))
+          .addMemo(Memo.hash(guessHash))
+          .setNetworkPassphrase(Networks.TESTNET)
+          .setTimeout(120)
+          .build();
+        tx.sign(await deriveKp(POOL_SEED));
+        const res = await server.submitTransaction(tx);
+        await sr.entities.Guess.update(record.id, {
+          commit_tx: res.hash,
+          explorer_url: EXPLORER_TX(res.hash),
+        });
+        return {
+          commit_tx: res.hash,
+          ledger: res.ledger,
+          explorer_url: EXPLORER_TX(res.hash),
+        };
+      };
+
+      if (body.defer_anchor === true) {
+        return Response.json({
+          ok: true,
+          guess_id: record.id,
+          guess_hash: guessHash,
+          commit_tx: "",
+          ledger: null,
+          explorer_url: "",
+          canonical,
+          eligible,
+          pot_xlm: POT_XLM,
+          sponsored: true,
+          anchoring: "pending",
+        });
+      }
+
+      const anchored = await anchorGuess();
       return Response.json({
         ok: true,
         guess_id: record.id,
         guess_hash: guessHash,
-        commit_tx: res.hash,
-        ledger: res.ledger,
-        explorer_url: EXPLORER_TX(res.hash),
+        commit_tx: anchored.commit_tx,
+        ledger: anchored.ledger,
+        explorer_url: anchored.explorer_url,
         canonical,
         eligible,
         pot_xlm: POT_XLM,
         sponsored: true,
+        anchoring: "done",
       });
     }
 
-    // ---- resolve: reveal the field, rank the round, settle the pot ----
-    if (action === "resolve") {
+    // ---- anchor_commit: the proof lands behind a fast lock ----
+    if (action === "anchor_commit") {
+      const { guess_id, product_id, anon_id } = body;
+      const user_id = caller.authenticated
+        ? caller.id
+        : `${ANON_PREFIX}${String(anon_id || "unknown").slice(0, 64)}`;
+      const record = guess_id ? await sr.entities.Guess.get(guess_id).catch(() => null) : null;
+      if (!record || record.user_id !== user_id || (product_id && record.product_id !== product_id)) {
+        return Response.json({ ok: false, reason: "not_found" }, { status: 404 });
+      }
+      if (record.commit_tx) {
+        return Response.json({
+          ok: true,
+          guess_id: record.id,
+          guess_hash: record.guess_hash,
+          commit_tx: record.commit_tx,
+          explorer_url: record.explorer_url || EXPLORER_TX(record.commit_tx),
+          anchoring: "done",
+        });
+      }
+      try {
+        const { Asset } = await import("npm:@stellar/stellar-sdk@12.3.0");
+        const acct = await ensureFunded(server, poolKp.publicKey());
+        const tx = new TransactionBuilder(acct, { fee: "200" })
+          .addOperation(Operation.payment({ destination: poolKp.publicKey(), asset: Asset.native(), amount: "0.1" }))
+          .addMemo(Memo.hash(record.guess_hash))
+          .setNetworkPassphrase(Networks.TESTNET)
+          .setTimeout(120)
+          .build();
+        tx.sign(await deriveKp(POOL_SEED));
+        const res = await server.submitTransaction(tx);
+        await sr.entities.Guess.update(record.id, {
+          commit_tx: res.hash,
+          explorer_url: EXPLORER_TX(res.hash),
+        });
+        return Response.json({
+          ok: true,
+          guess_id: record.id,
+          guess_hash: record.guess_hash,
+          commit_tx: res.hash,
+          ledger: res.ledger,
+          explorer_url: EXPLORER_TX(res.hash),
+          anchoring: "done",
+        });
+      } catch (err) {
+        // The guess still counts; only the proof record is missing.
+        return Response.json(
+          { ok: false, reason: "anchor_failed", error: String(err?.message || err).slice(0, 200) },
+          { status: 502 },
+        );
+      }
+    }
+
+    // ---- resolve / settle: reveal the field, rank the round, settle the pot ----
+    if (action === "resolve" || action === "settle") {
       const { product_id, labour_pct, anon_id } = body;
       const supplied = Number(labour_pct);
       if (!product_id || !isFinite(supplied)) {
@@ -258,6 +345,29 @@ export default async function (req: Request) {
       // wager is that there IS a field of people. Their guess stays
       // committed, so the next reveal settles against both.
       const waiting = eligible.length < 2;
+
+      // Consumer-speed reveal: the field opens from the records already
+      // written, without waiting on a ledger settlement. The client fires
+      // `settle` right after and merges the pot/proof result in.
+      if (action === "resolve" && body.defer_settle === true) {
+        return Response.json({
+          ok: true,
+          pool_size: field.length,
+          eligible_count: eligible.length,
+          waiting,
+          settling: !waiting && ranked.length > 0,
+          field_pcts: pcts,
+          distribution: histogram(pcts),
+          median_guess_pct: median(pcts),
+          actual_labour_pct: actual,
+          your_guess_pct: mine ? Number(mine.guess_pct) : null,
+          your_error_pct: yourErrorPct,
+          your_rank: myRank,
+          guessed_higher: guessedHigher,
+          settlement: null,
+          attestation: null,
+        });
+      }
 
       if (ranked.length && !waiting) {
         const winner = ranked[0];
