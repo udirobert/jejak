@@ -21,8 +21,12 @@ import {
 } from "../../shared/verdict.ts";
 
 const MINDCASE_BASE = "https://api.mindcase.co/v1";
-const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const REVIEW_ROW_CAP = 50;
+const AMAZON_PRODUCT_COST_USD = 0.0015;
+const AMAZON_REVIEW_COST_USD = AMAZON_PRODUCT_COST_USD * REVIEW_ROW_CAP;
+const GOOGLE_SHOPPING_COST_USD = 0.003;
+const DEFAULT_BALANCE_FLOOR_USD = 2;
 // The first verdict must land inside the 15s speed gate. Leave a 1s margin
 // for function/network overhead, then return an honest still-checking state.
 const COLD_LOOKUP_DEADLINE_MS = 15000;
@@ -324,7 +328,51 @@ async function expirePendingCache(sr: any, cacheKey: string, jobId: string, look
   await writeCache(sr, cacheKey, { __pendingJobId: jobId, lookup, fetchedAt });
 }
 
+function balanceFloorUsd(): number {
+  const raw = Number(Deno.env.get("MINDCASE_BALANCE_FLOOR_USD"));
+  return Number.isFinite(raw) && raw >= 0 ? raw : DEFAULT_BALANCE_FLOOR_USD;
+}
+
+async function readBalanceUsd(key: string): Promise<number | null> {
+  try {
+    const response = await fetch(`${MINDCASE_BASE}/balance`, {
+      headers: { Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(5000),
+    });
+    const payload = await readJson(response);
+    const remaining = Number(payload?.usd_remaining);
+    return response.ok && Number.isFinite(remaining) && remaining >= 0 ? remaining : null;
+  } catch {
+    return null;
+  }
+}
+
+// Hard spend ceiling: never start a new paid Mindcase run if it would leave the
+// wallet below the floor. Resumed pending jobs are already paid for and skip this.
+async function budgetCheck(key: string, costUsd: number): Promise<MindcaseResult> {
+  const remaining = await readBalanceUsd(key);
+  if (remaining == null) {
+    return {
+      ok: false,
+      code: "budget_unavailable",
+      message: "I can't confirm the live product data budget right now.",
+      retryable: true,
+    };
+  }
+  if (remaining - costUsd < balanceFloorUsd()) {
+    return {
+      ok: false,
+      code: "budget_capped",
+      message: "The live product data budget has reached its cap.",
+      retryable: false,
+    };
+  }
+  return { ok: true };
+}
+
 function upstreamFailureMessage(result: MindcaseResult): string {
+  if (result.code === "budget_capped") return "The live product data budget has reached its cap for this contest.";
+  if (result.code === "budget_unavailable") return "I can't confirm the live product data budget right now. Try again in a moment.";
   if (result.code === "insufficient_balance") return "The live product data budget is exhausted right now.";
   if (result.code === "rate_limited") return "Live product data is rate-limited right now. Try again in a minute.";
   if (result.code === "still_running") return "Mindcase is still working on this product. Try again shortly.";
@@ -421,6 +469,26 @@ export default async function (req: Request) {
       if (jobId) {
         productResult = await mindcasePoll(jobId, deadlineAt, key);
       } else {
+        const budget = await budgetCheck(key, AMAZON_PRODUCT_COST_USD);
+        if (!budget.ok) {
+          if (productCached) {
+            return Response.json({
+              ok: true,
+              cached: true,
+              stale: true,
+              partial: productCached.product?.reviewsPending === true,
+              product: productCached.product,
+              fetched_at: productCached.fetchedAt,
+              note: `${upstreamFailureMessage(budget)} Showing the cached snapshot from ${productCached.fetchedAt}.`,
+            });
+          }
+          return Response.json({
+            ok: false,
+            code: budget.code === "budget_capped" ? "budget_capped" : "evidence_unavailable",
+            message: upstreamFailureMessage(budget),
+            upstream_code: budget.code || "unknown",
+          });
+        }
         const remaining = Math.max(1000, deadlineAt - Date.now());
         productResult = await mindcaseStart("amazon/products", { urls: [lookup] }, key, Math.min(remaining, 10000));
         if (!productResult.ok && productResult.code === "still_running" && productResult.jobId) {
@@ -497,6 +565,20 @@ export default async function (req: Request) {
     }
 
     if (stage === "reviews" && cached?.kind === "product" && cached.product) {
+      const budget = await budgetCheck(key, AMAZON_REVIEW_COST_USD);
+      if (!budget.ok) {
+        return Response.json({
+          ok: true,
+          cached: false,
+          stale: false,
+          stage: "reviews",
+          partial: true,
+          reviews_pending: false,
+          product: cached.product,
+          fetched_at: cached.fetchedAt,
+          note: `${upstreamFailureMessage(budget)} Using the product rating only.`,
+        });
+      }
       const reviewResult = await mindcaseRun("amazon/reviews", { urls: lookup, maxResults: REVIEW_ROW_CAP }, key);
       if (!reviewResult.ok) {
         return Response.json({
@@ -522,6 +604,26 @@ export default async function (req: Request) {
         partial: false,
         product: merged,
         fetched_at: merged.fetchedAt,
+      });
+    }
+
+    const budget = await budgetCheck(key, AMAZON_PRODUCT_COST_USD + AMAZON_REVIEW_COST_USD);
+    if (!budget.ok) {
+      if (cached?.kind === "product") {
+        return Response.json({
+          ok: true,
+          cached: true,
+          stale: true,
+          product: cached.product,
+          fetched_at: cached.fetchedAt,
+          note: `${upstreamFailureMessage(budget)} Showing the cached snapshot from ${cached.fetchedAt}.`,
+        });
+      }
+      return Response.json({
+        ok: false,
+        code: budget.code === "budget_capped" ? "budget_capped" : "evidence_unavailable",
+        message: upstreamFailureMessage(budget),
+        upstream_code: budget.code || "unknown",
       });
     }
 
@@ -596,6 +698,17 @@ async function runGate1Proof(body: any): Promise<Response> {
   const key = Deno.env.get("MINDCASE_API_KEY");
   if (!key || !key.startsWith("mk_live_")) {
     return Response.json({ ok: false, code: "evidence_unavailable", message: "Live product data isn't connected yet." });
+  }
+  const budget = await budgetCheck(key, GOOGLE_SHOPPING_COST_USD);
+  if (!budget.ok) {
+    return Response.json({
+      ok: false,
+      source: "google",
+      query,
+      code: budget.code === "budget_capped" ? "budget_capped" : "evidence_unavailable",
+      message: upstreamFailureMessage(budget),
+      upstream_code: budget.code || "unknown",
+    });
   }
   const result = await mindcaseRun(
     "google/shopping",
