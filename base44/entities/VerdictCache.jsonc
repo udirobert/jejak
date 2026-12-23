@@ -1,0 +1,39 @@
+{
+  "name": "VerdictCache",
+  "type": "object",
+  "properties": {
+    "cache_key": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "product_url": {
+      "type": "string"
+    },
+    "payload_json": {
+      "type": "string"
+    },
+    "fetched_at": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "cache_key",
+    "payload_json"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}
