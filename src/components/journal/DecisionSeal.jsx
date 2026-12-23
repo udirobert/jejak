@@ -361,8 +361,12 @@ export default function DecisionSeal({
               >
                 clone the repo
               </a>
-              , run <span className="text-journal-ink">node scripts/verify-receipt.mjs</span> — no
-              jejak server involved.
+              , run{' '}
+              <span className="text-journal-ink">
+                node scripts/verify-receipt.mjs path/to/receipt.json
+              </span>{' '}
+              — or <span className="text-journal-ink">examples/sample-receipt.json</span> for the
+              signed example — no jejak server involved.
             </p>
           </div>
         </div>

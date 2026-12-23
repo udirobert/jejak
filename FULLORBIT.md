@@ -54,7 +54,7 @@ afterwards.
 | Anchor action | `base44/functions/stellarMakerPayout` — new `anchor_decision` action — **built, testnet-verified** | Reuses the existing Memo.hash anchor path (sha256 fits the 32-byte hash memo exactly). The path is pre-existing infrastructure; the schema, integration and in-window testnet evidence are the new work — disclosed as such. |
 | Verify action | extend `verify_provenance` | Given a tx hash, fetch the memo from Horizon, recompute the receipt hash client-side, report match / mismatch / not-a-hash-memo. Already the established pattern; extended to the decision schema. |
 | Price Desk UI | `/market` — "Seal this decision" — **built, browser-verified** | A stamp interaction in journal style: sealing freezes the current scenario into the receipt, anchors it, renders the explorer link. Unsealed scenarios stay ephemeral exactly as today — sealing is an explicit act, never automatic. Copy follows the first-person honesty rules: the receipt says what was assumed, not what is true. |
-| Passport co-sign | `signTraceRecord` extended with a `kind` param (`decision:<hash>`), PassportSign wired under the seal — **built, untested end-to-end** | The passkey signs the decision hash so the ledger shows the decision is *yours*, not just anchored by Jejak. Reuses the existing relayer + PassportSign machinery on a new object type. Known limitation, disclosed: the relayer journals the transaction on the fee-sponsoring account — the passkey signs a challenge in the browser, the signature itself is not yet verified on-chain by the WebAuthn verifier contract. |
+| Passport co-sign | `signTraceRecord` extended with a `kind` param (`decision:<hash>`), PassportSign wired under the seal — **built, real-device verified 22 Dec** | The passkey signs the decision hash so the receipt is *yours*, not just anchored by Jejak. Reuses the existing relayer + PassportSign machinery on a new object type. Known limitation, disclosed: the relayer journals the transaction on the fee-sponsoring account — the passkey signs a challenge in the browser, the signature itself is not yet verified on-chain by the WebAuthn verifier contract. |
 
 ### Stretch — pool field attestations
 
@@ -105,7 +105,7 @@ equal to the receipt SHA-256, timestamped inside the window:
 - [x] Decision anchor tx (browser-driven, clicked through the real UI): `9d799fff3c201004ac682178553bc7f44bfd4680fa8133b99cb793e399a6d92f` — ledger **6366804**, 2026-12-21T12:54:36Z · [explorer](https://stellar.expert/explorer/testnet/tx/9d799fff3c201004ac682178553bc7f44bfd4680fa8133b99cb793e399a6d92f)
 - [x] Verify round-trip: the sealed receipt re-hashes to the anchored memo — **match**, browser-verified ("exactly what was sealed, down to the penny")
 - [x] Tamper test: one penny added to the sealed price — **mismatch**, browser-verified ("edit anything and the seal no longer speaks for it")
-- [ ] Passport co-sign tx: `_` (UI wired — passkey sign flows through the existing relayer. Decision 21 Dec: not tested end-to-end — a virtual-authenticator harness is hours of harness work for the most optional demo beat, so the limitation is stated in the README instead, exactly as the honesty rule prefers)
+- [x] Passport-signed decision receipt: `4a641304b84845abd15c6ba1a35228220e90be23eb3f2105dfc1e0c62ce1dbc2` — ledger **6390845**, sealed in the live UI on 22 Dec and signed with a real Touch ID passkey; the exact envelope is `examples/sample-receipt.json`. `node scripts/verify-receipt.mjs examples/sample-receipt.json` passes all three checks — receipt hash, ledger memo, and the WebAuthn signature offline · [explorer](https://stellar.expert/explorer/testnet/tx/4a641304b84845abd15c6ba1a35228220e90be23eb3f2105dfc1e0c62ce1dbc2). The narrower remaining limitation is unchanged: the passkey signature is not yet verified on-chain by the smart account's WebAuthn verifier contract.
 - [x] Stretch — field attestation tx: `2f95ceb903dd0ebda9dba1f2095b1f86d62605bdc5d6aff3b081b0a9ba921af5` — ledger **6369490**, memo hash `9e188b5b…`, manageData `jejak_field` · [explorer](https://stellar.expert/explorer/testnet/tx/2f95ceb903dd0ebda9dba1f2095b1f86d62605bdc5d6aff3b081b0a9ba921af5) — canonical `jejak.field.v1` re-hashes byte-for-byte to the ledger memo (verified 21 Dec)
 
 **Verified in production the same day** (21 Dec 2026), app-domain invoke path
@@ -188,26 +188,19 @@ product flow.
 
 ## Remaining work, in priority order
 
-Ordered by the competition intel above — evidence and presentation before
-any new feature work. The pool-attestation stretch happens only if 1–4 are
-done with days to spare.
+The original evidence/presentation queue is complete. What remains before the
+deadline is deliberately small:
 
-1. **Demo video (60–90s)** — the four beats in the live production app:
-   verdict flips → seal → stellar.expert timestamp → verify match →
-   one-penny mismatch. Required-in-practice; reuse the film infrastructure
-   from the 18 Dec Jaya video.
-2. **Clean-clone verification** — actually clone the repo fresh, `npm install`,
-   `npx base44 dev`, seal one decision. Judges clone and run; this is the
-   highest-leverage half-day left. Fix whatever breaks.
-3. **README slice** — Problem → solution → how it works; the in-window /
-   prior-work split; named mixtape tracks; tx hashes with explorer links;
-   the one command that starts the demo. Link this file.
-4. **Passport co-sign end-to-end** — wire-tested but not passkey-tested;
-   either verify it or restate the limitation honestly in the README.
-5. **Stretch: pool field attestations** — only after 1–4, only with days
-   to spare.
-6. **Submit early** — the submit flow itself (buidl page text, video link,
-   repo link) is work; don't leave it for the final hour.
+1. **Judge-path freeze** — the clean-clone zero-login path, live seal, verify
+   and tamper flow were re-verified on 23 Dec (ledger 6404536). After any
+   further copy or documentation change, rerun lint/build/verify and stop.
+2. **One stranger mock-judge pass** — watch someone use only the repo, video
+   and live link; fix comprehension, not architecture.
+3. **Submission-page consistency check** — ensure DoraHacks still points at
+   the current video, repo and live app after the final freeze.
+4. **No new feature work** — the pool-attestation stretch and passport-signed
+   sample are already shipped. Remaining ideas are post-deadline product work,
+   not contest work.
 
 ## Submission checklist
 
@@ -215,5 +208,6 @@ done with days to spare.
 - [x] README section: Full Orbit architecture, in-window/prior-work split, tx hashes, run instructions — done 21 Dec
 - [x] Fresh in-window testnet txs cited above with explorer links
 - [x] Run instructions verified from a clean clone — 21 Dec: fresh clone → `npm install` → `.env` with the two public values → `npm run dev` → sealed on testnet, ledger 6367631. Found and fixed: `base44 dev` dead-ends at login for judges; the zero-login path is now documented first
-- [x] Demo video: 53.5s, the four beats captured in the live production app — 21 Dec, `video/fullorbit/` (recipe tracked; published unlisted: https://youtu.be/CCPXTlBPa4w, output gitignored). Needs YouTube upload by the user
+- [x] Demo video: 53.5s, the four beats captured in the live production app — 21 Dec, `video/fullorbit/` (recipe tracked; published unlisted: https://youtu.be/CCPXTlBPa4w, output gitignored)
+- [x] Real-device passkey proof — 22 Dec: `examples/sample-receipt.json` signed with a real Touch ID passkey; the independent verifier passes all three checks
 - [x] **Submitted on DoraHacks** — 21 Dec: build page https://dorahacks.io/build/55816 (video auto-embeds at top), status "under review", editable until judging. Contact: user's Telegram/Discord on file with organizers.

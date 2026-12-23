@@ -25,7 +25,7 @@ Most anchors on chain prove *transactions*. This one proves *reasoning*: what th
 node scripts/verify-receipt.mjs examples/sample-receipt.json
 ```
 
-It re-computes the fingerprint, reads the memo straight off Horizon (a public API anyone can run), and verifies the passkey's ECDSA signature offline against the embedded public key. One penny changed anywhere and all three checks fail — hash, ledger, and the signature itself. The bundled sample is platform-anchored and the script says so honestly; seal and sign your own in the live app to watch all three checks pass.
+It re-computes the fingerprint, reads the memo straight off Horizon (a public API anyone can run), and verifies the passkey's ECDSA signature offline against the embedded public key. One penny changed anywhere and all three checks fail — hash, ledger, and the signature itself. The bundled sample was sealed in the live app and signed with a real Touch ID passkey on 22 Dec; if you seal without signing, the script honestly reports that receipt as platform-anchored only.
 
 Under every seal the app offers a **passport co-sign**: your passkey signs the full receipt hash as the WebAuthn challenge, and the assertion — public key, authenticator data, signature — travels inside the receipt envelope. Anyone can verify it offline against your key with zero trust in jejak (`node scripts/verify-receipt.mjs` does exactly that). The signing moment is also journaled on-chain by the fee-sponsoring relayer. Stated honestly, as the app does: the on-chain verification of the passkey signature by the smart account's own WebAuthn verifier contract is real future work, disclosed in `FULLORBIT.md`, not hidden — today's proof is offline-cryptographic, and it is complete.
 
@@ -300,7 +300,7 @@ VITE_BASE44_APP_ID=6ace77fd3de4615d81326900
 VITE_BASE44_APP_BASE_URL=https://jejak.base44.app
 EOF
 npm run dev
-# open http://localhost:5173/market?piece=lucy-yak-original and press "Seal this decision"
+# open the URL Vite prints — usually http://localhost:5173/market?piece=lucy-yak-original — and press "Seal this decision"
 ```
 
 (The app id and base URL are public identifiers of the published app, not
