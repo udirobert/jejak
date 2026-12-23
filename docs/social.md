@@ -30,6 +30,8 @@ Test asking a trusted person “Which would you pick: A, B or neither?” or “
 
 Current public category pools measure guesses; Atlas corroboration measures agreement. Neither identifies owners, exact-item sentiment, reach, popularity or sales. Treat the existing scan → guess → reveal loop as one interaction, not a mandatory gateway or a proven retention engine. The following sections document that earlier game and its safeguards.
 
+The public pool rooms (23 Dec 2026) now also open with a local-only **buy / wait / pass** call before the maker-share guess — one call per room, kept on the device (`jejak:pool-call:v1`), never counted, attributed, ranked or sent anywhere. It is a prompt to make the shopper's own decision explicit, not a new voting or collection protocol; the guess mechanics are unchanged.
+
 ---
 
 ## 0. The line we don't cross
@@ -203,7 +205,7 @@ The funnel, drawn as stages, with status:
 
 | Stage | What happens | Status |
 |---|---|---|
-| **Attract** | A challenge is the shareable object: guess first in the same category room, then scan something of your own. | exists — `/pool/:category`; trace pages bridge into it |
+| **Attract** | A challenge is the shareable object: guess first in the same category room, then scan something of your own. The room now opens with a local-only buy/wait/pass call before the guess (23 Dec 2026). | exists — `/pool/:category`; trace pages bridge into it |
 | **Enter** | No sign-up; pools keyed by category; the pot is sponsored. | exists · verified |
 | **Hook** | Hash committed before the reveal; the crowd can't be copied. | exists · verified |
 | **Convert** | The reveal turns a guesser into a tracer. | exists — reveal bridge and scan CTA |

@@ -24,7 +24,7 @@ import { celebrate } from "@/lib/celebrate";
 import { vibrate, coinClink, successHaptic } from "@/lib/haptics";
 import { useSliderTick } from "@/hooks/useSliderTick";
 import { ChevronLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 const displayFont = { fontVariationSettings: '"opsz" 144, "SOFT" 50, "WONK" 1' };
@@ -164,6 +164,21 @@ export default function MoneySplit() {
     color: CAT_INK[s.key],
   }));
 
+  // The Price Desk is the primary next step from a scan; the split and
+  // crowd comparison stay one step down as the evidence layer.
+  const deskPiece = minor(price) && ["GBP", "SGD"].includes(currency)
+    ? {
+        name: product.name,
+        brand: product.brand || "",
+        quantity: 1,
+        currency,
+        price: minor(price),
+        source: "scan",
+        id: product.id,
+        adjusted: customPrice != null,
+      }
+    : null;
+
   const guessNote = revealed
     ? `you guessed ${formatMoney(guessedAmount, currency)}`
     : "have a guess first";
@@ -256,24 +271,11 @@ export default function MoneySplit() {
         >
           <ChevronLeft size={16} /> The journey
         </button>
-        {minor(price) && product && (
+        {deskPiece && (
           <JournalButton
-            variant="secondary"
             to="/market"
-            state={{
-              desk: "scan",
-              pieces: [{
-                name: product.name,
-                brand: product.brand || "",
-                quantity: 1,
-                currency,
-                price: minor(price),
-                source: "scan",
-                id: product.id,
-                adjusted: customPrice != null,
-              }],
-            }}
-          >Check the price</JournalButton>
+            state={{ desk: "scan", pieces: [deskPiece] }}
+          >Check the price →</JournalButton>
         )}
         {revealed && (
           <button
@@ -327,6 +329,13 @@ export default function MoneySplit() {
                   </p>
                   {product.id === "hoodie" && !compareMode && <VoiceLine line="moneySplit" />}
                 </div>
+                {deskPiece && (
+                  <div className="mt-4">
+                    <JournalButton to="/market" state={{ desk: "scan", pieces: [deskPiece] }}>
+                      Check the price →
+                    </JournalButton>
+                  </div>
+                )}
                 {(anchorState === "anchoring" || anchorState === "failed") && (
                   <div className="mt-1 max-w-md font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
                     {anchorState === "anchoring" && <span>committing your guess…</span>}
@@ -435,6 +444,15 @@ export default function MoneySplit() {
                 <p className="mt-2 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-ink-soft">
                   locked in first · compare with the crowd after the reveal
                 </p>
+                {deskPiece && (
+                  <Link
+                    to="/market"
+                    state={{ desk: "scan", pieces: [deskPiece] }}
+                    className="mt-3 inline-block font-grotesk text-sm text-journal-ink-soft underline decoration-journal-stamp underline-offset-4 hover:text-journal-ink"
+                  >
+                    Just check the price first →
+                  </Link>
+                )}
               </motion.div>
             )}
           </AnimatePresence>

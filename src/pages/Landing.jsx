@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion, useInView, animate } from "framer-motion";
+import { motion, useReducedMotion, useInView } from "framer-motion";
 import { PaperGrain, Stamp, MarginNote, JournalButton, RouteMap, Receipt } from "@/components/journal";
 import Specimen from "@/components/journal/Specimen";
 import SocialLoopSection from "@/components/journal/SocialLoopSection";
@@ -258,22 +258,10 @@ function StopEntry({ stop, index, total, onActive }) {
 
 export default function Landing() {
   const reduce = useReducedMotion();
-  const [heroProgress, setHeroProgress] = useState(reduce ? 1 : 0);
   const [storyProgress, setStoryProgress] = useState(0);
   const labour = split.find((s) => s.key === "labour");
   const labourNote = `${formatMoney(labour.amount, market.currency)} to the people who sewed it`;
   const hoodieStory = `Your hoodie probably began as cotton in India, then crossed to China to be spun and dyed. The label says it was sewn in Bangladesh — that part we know. From there it likely sailed via Singapore and the Netherlands before reaching a UK high street, about 21,000 km later. Of your ${formatMoney(market.price, market.currency, { minDigits: 0, maxDigits: 0 })}, I estimate ${formatMoney(labour.amount, market.currency)} for the people who made it — somewhere between ${formatMoney(labour.amountLow, market.currency)} and ${formatMoney(labour.amountHigh, market.currency)}.`;
-
-  useEffect(() => {
-    if (reduce) return;
-    const controls = animate(0, 1, {
-      duration: 4,
-      ease: "easeInOut",
-      delay: 0.8,
-      onUpdate: (v) => setHeroProgress(v),
-    });
-    return () => controls.stop();
-  }, [reduce]);
 
   const scrollToFollow = (e) => {
     e.preventDefault();
@@ -383,55 +371,96 @@ export default function Landing() {
                   <span className="font-plexmono text-[11px] text-journal-ink-soft">{formatMoney(market.price, market.currency, { minDigits: 0, maxDigits: 0 })}</span>
                 </figcaption>
               </figure>
-              {/* right page — route map filling the page */}
-              <div className="mt-4 flex flex-col border-t border-dashed border-journal-rule pt-4 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
-                <div className="relative min-h-[260px] flex-1 md:min-h-[340px] lg:min-h-[380px]">
-                  <RouteMap
-                    stops={route}
-                    progress={heroProgress}
-                    stampAt={[0, 2, 5]}
-                    stampClass="h-12 w-12 md:h-14 md:w-14"
-                    padDegrees={8}
-                    fill
-                    reducedMotion={reduce}
-                    className="absolute inset-0"
-                    aria-label="Map of the hoodie's route from India to the United Kingdom"
-                  />
+              {/* right page — the decision, not the journey: same hoodie at
+                  two wear counts. The flip is the product; route evidence
+                  lives a margin-note away (and in Follow one hoodie below). */}
+              <div className="mt-4 flex flex-col justify-center gap-3 border-t border-dashed border-journal-rule pt-4 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
+                <div className="rotate-[-1deg] border border-journal-rule bg-journal-paper p-3 shadow-[3px_3px_0_0_rgba(30,27,22,0.15)]">
+                  <p className="font-plexmono text-[9px] uppercase tracking-[0.14em] text-journal-ink-soft">If you wear it 20 times</p>
+                  <p className="mt-1 font-serif-display text-3xl text-journal-ink" style={displayFont}>
+                    {formatMoney(market.price / 20, market.currency)}<span className="text-base text-journal-ink-soft"> / wear</span>
+                  </p>
                 </div>
-                <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-journal-rule/60 pt-2">
-                  <MarginNote tone="stamp" arrow="right">cotton, probably India</MarginNote>
-                  <MarginNote tone="stamp">read from the label!</MarginNote>
-                  <MarginNote className="ml-auto">6 countries, 21,000 km</MarginNote>
+                <div className="relative rotate-[1deg] border border-journal-ink bg-journal-paper p-3 shadow-[4px_4px_0_0_rgba(30,27,22,0.2)]">
+                  <p className="font-plexmono text-[9px] uppercase tracking-[0.14em] text-journal-ink-soft">If you wear it 60 times</p>
+                  <p className="mt-1 font-serif-display text-3xl text-journal-ink" style={displayFont}>
+                    {formatMoney(market.price / 60, market.currency)}<span className="text-base text-journal-ink-soft"> / wear</span>
+                  </p>
+                  <span className="absolute bottom-2 right-3 rotate-[-6deg] border-[1.5px] border-journal-stamp px-2 py-0.5 font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-stamp">Lower</span>
+                </div>
+                <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-journal-rule/60 pt-2">
+                  <MarginNote tone="stamp" arrow="right">same hoodie — the wears decide</MarginNote>
+                  <MarginNote className="ml-auto">drag the wears in the desk →</MarginNote>
                 </div>
               </div>
             </div>
             <PerforatedDivider className="mt-4" />
             <div className="mt-3 flex items-center justify-between font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
               <span>Specimen 001 · Everyday Hoodie</span>
-              <span>IN → CN → BD → SG → NL → GB</span>
+              <span>20 wears → 60 wears · the flip</span>
             </div>
           </div>
         </motion.div>
       </section>
 
+      <SocialLoopSection />
+
       <JournalFilm />
+
+      {/* ── Jejak does the legwork ─────────────────────────── */}
+      <section id="legwork" className="border-t border-journal-rule bg-journal-paper-deep/40">
+        <div className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-24">
+          <p className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-stamp">Automatic · receipt, story, letter</p>
+          <h2 className="mt-3 font-serif-display text-4xl text-journal-ink md:text-6xl" style={displayFont}>
+            Jejak does the <em className="italic">legwork</em>.
+          </h2>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {/* receipt panel */}
+            <div className="flex flex-col border border-journal-rule bg-journal-card p-5">
+              <div className="flex-1">
+                <LegworkReceipt />
+              </div>
+              <p className="mt-4 font-serif-display text-xl text-journal-ink" style={displayFont}>Snap a receipt. Every item, traced.</p>
+              <JournalButton to="/trace" variant="secondary" className="mt-2">Trace a receipt</JournalButton>
+            </div>
+            {/* story panel */}
+            <div className="flex flex-col border border-journal-rule bg-journal-card p-5">
+              <div className="flex-1 border border-journal-rule bg-journal-paper p-4">
+                <p className="font-serif-display text-lg italic text-journal-ink" style={displayFont}><TypeOnView text="Six countries in one hoodie" speed={45} /></p>
+                <p className="mt-2 font-grotesk text-[13px] leading-relaxed text-journal-ink-soft">
+                  <TypeOnView delay={900} speed={12} text={hoodieStory} />
+                </p>
+              </div>
+              <p className="mt-4 font-serif-display text-xl text-journal-ink" style={displayFont}>A story, written for every entry.</p>
+              <JournalButton to="/trace" variant="secondary" className="mt-2">Start an entry</JournalButton>
+            </div>
+            {/* letter panel */}
+            <div className="flex flex-col border border-journal-rule bg-journal-card p-5">
+              <LegworkLetter />
+              <p className="mt-4 font-serif-display text-xl text-journal-ink" style={displayFont}>Ask the brand, without the awkwardness.</p>
+              <p className="mt-1 font-grotesk text-[13px] text-journal-ink-soft">We draft a polite letter, you send it, we remind you if they go quiet.</p>
+              <JournalButton to="/journal" variant="secondary" className="mt-2">See your letters</JournalButton>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* ── Seal the decision ──────────────────────────────── */}
       <section className="border-t border-journal-rule bg-journal-card/50">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-10 md:flex-row md:items-center md:gap-12 md:px-10 md:py-14">
           <div className="md:flex-1">
             <p className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-stamp">
-              New · the decision, sealed
+              Your decision, receipted
             </p>
             <h2 className="mt-3 font-serif-display text-3xl leading-[1.05] text-journal-ink md:text-5xl" style={displayFont}>
-              Proof of what you knew, <em className="italic text-journal-stamp">when you knew it.</em>
+              Your call, <em className="italic text-journal-stamp">on the record.</em>
             </h2>
             <p className="mt-4 max-w-lg font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
-              When the verdict is yours, press <span className="font-medium text-journal-ink">seal this decision</span>.
-              The exact scenario — the prices, your assumptions, the evidence behind them — freezes into a record
-              whose fingerprint lands on a public ledger nobody can edit. Change one penny afterwards and the
-              fingerprint breaks. Your passport can sign it too, and the receipt carries everything a skeptic
-              needs to check it — no trust in us required.
+              Made the call — buy, wait, or pass? <span className="font-medium text-journal-ink">Seal it.</span>{" "}
+              The exact scenario you decided on (prices, wears, assumptions) freezes into a receipt you can
+              re-check or share — change one penny afterwards and it won&rsquo;t match. Underneath, one honest
+              line: its fingerprint sits on a public ledger your passkey can sign. It proves what you
+              <em> assumed</em> — not what is true.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-5">
               <JournalButton to="/market?piece=lucy-yak-original">Try it on the dungarees</JournalButton>
@@ -459,12 +488,26 @@ export default function Landing() {
         </div>
       </section>
 
-      <SocialLoopSection />
+      {/* ── Evidence layer: provenance, money split, atlas ──── */}
+      <section id="evidence" className="border-t border-journal-rule bg-journal-paper-deep/40">
+        <div className="mx-auto max-w-7xl px-5 pt-16 md:px-10 md:pt-24">
+          <p className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-stamp">
+            The evidence layer · honestly labelled
+          </p>
+          <h2 className="mt-3 max-w-3xl font-serif-display text-4xl leading-[1.02] text-journal-ink md:text-6xl" style={displayFont}>
+            Every claim, <em className="italic">with its limit next to it.</em>
+          </h2>
+          <p className="mt-4 max-w-xl font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
+            The decision comes first. Here is what sits behind it — where a piece travelled,
+            where the money went, and how sure each figure is. Read from a label, estimated,
+            or still unknown: it always says which.
+          </p>
+        </div>
 
-      {/* ── Follow one hoodie ───────────────────────────────── */}
-      <section id="follow" className="border-t border-journal-rule bg-journal-paper-deep/40">
-        <div className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-24">
-          <p className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-stamp">Field notes · entry 01–06</p>
+        {/* Follow one hoodie */}
+        <div id="follow" className="mt-6">
+          <div className="mx-auto max-w-7xl px-5 py-12 md:px-10 md:py-16">
+            <p className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-stamp">Field notes · entry 01–06</p>
           <h2 className="mt-3 font-serif-display text-4xl text-journal-ink md:text-6xl" style={displayFont}>
             Follow one <em className="italic">hoodie</em>
           </h2>
@@ -508,12 +551,12 @@ export default function Landing() {
               </div>
             </div>
           </div>
+          </div>
         </div>
-      </section>
 
-      {/* ── Receipt ─────────────────────────────────────────── */}
-      <section id="receipt" className="border-t border-journal-rule">
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 md:grid-cols-[1fr_1.1fr] md:px-10 md:py-24">
+        {/* Receipt */}
+        <div id="receipt" className="border-t border-journal-rule">
+          <div className="mx-auto grid max-w-7xl gap-12 px-5 py-12 md:grid-cols-[1fr_1.1fr] md:px-10 md:py-16">
           <div className="flex flex-col justify-center">
             <p className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-stamp">The honest maths</p>
             <h2 className="mt-3 font-serif-display text-4xl leading-[1.02] text-journal-ink md:text-6xl" style={displayFont}>
@@ -529,61 +572,23 @@ export default function Landing() {
               <Stamp country="United Kingdom" code="GB" date="TILL NO. 4" rotation={4} animate={!reduce} shape="rect" />
             </div>
           </div>
-          <div className="relative flex items-center">
-            <Receipt
-              title="Jejak field receipt"
-              lines={receiptLines}
-              total={market.price}
-              currency={market.currency}
-              highlightKey="labour"
-              highlightNote={labourNote}
-              className="w-full max-w-md shadow-[0_16px_36px_-16px_rgba(30,27,22,0.3)]"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* ── Jejak does the legwork ─────────────────────────── */}
-      <section id="legwork" className="border-t border-journal-rule bg-journal-paper-deep/40">
-        <div className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-24">
-          <p className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-stamp">Automatic · runs on Base44</p>
-          <h2 className="mt-3 font-serif-display text-4xl text-journal-ink md:text-6xl" style={displayFont}>
-            Jejak does the <em className="italic">legwork</em>.
-          </h2>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {/* receipt panel */}
-            <div className="flex flex-col border border-journal-rule bg-journal-card p-5">
-              <div className="flex-1">
-                <LegworkReceipt />
-              </div>
-              <p className="mt-4 font-serif-display text-xl text-journal-ink" style={displayFont}>Snap a receipt. Every item, traced.</p>
-              <JournalButton to="/trace" variant="secondary" className="mt-2">Trace a receipt</JournalButton>
-            </div>
-            {/* story panel */}
-            <div className="flex flex-col border border-journal-rule bg-journal-card p-5">
-              <div className="flex-1 border border-journal-rule bg-journal-paper p-4">
-                <p className="font-serif-display text-lg italic text-journal-ink" style={displayFont}><TypeOnView text="Six countries in one hoodie" speed={45} /></p>
-                <p className="mt-2 font-grotesk text-[13px] leading-relaxed text-journal-ink-soft">
-                  <TypeOnView delay={900} speed={12} text={hoodieStory} />
-                </p>
-              </div>
-              <p className="mt-4 font-serif-display text-xl text-journal-ink" style={displayFont}>A story, written for every entry.</p>
-              <JournalButton to="/trace" variant="secondary" className="mt-2">Start an entry</JournalButton>
-            </div>
-            {/* letter panel */}
-            <div className="flex flex-col border border-journal-rule bg-journal-card p-5">
-              <LegworkLetter />
-              <p className="mt-4 font-serif-display text-xl text-journal-ink" style={displayFont}>Ask the brand, without the awkwardness.</p>
-              <p className="mt-1 font-grotesk text-[13px] text-journal-ink-soft">We draft a polite letter, you send it, we remind you if they go quiet.</p>
-              <JournalButton to="/journal" variant="secondary" className="mt-2">See your letters</JournalButton>
+            <div className="relative flex items-center">
+              <Receipt
+                title="Jejak field receipt"
+                lines={receiptLines}
+                total={market.price}
+                currency={market.currency}
+                highlightKey="labour"
+                highlightNote={labourNote}
+                className="w-full max-w-md shadow-[0_16px_36px_-16px_rgba(30,27,22,0.3)]"
+              />
             </div>
           </div>
         </div>
-      </section>
 
-      {/* ── The Atlas ───────────────────────────────────────── */}
-      <section className="border-t border-journal-rule">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 md:grid-cols-2 md:px-10 md:py-24">
+        {/* The Atlas */}
+        <div className="border-t border-journal-rule">
+          <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 md:grid-cols-2 md:px-10 md:py-16">
           <div className="flex flex-col justify-center">
             <p className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-stamp">The Atlas</p>
             <h2 className="mt-3 font-serif-display text-4xl text-journal-ink md:text-6xl" style={displayFont}>
@@ -609,36 +614,6 @@ export default function Landing() {
             <p className="mt-2 font-plexmono text-[9px] uppercase tracking-[0.12em] text-journal-ink-soft">Illustrative routes</p>
           </div>
         </div>
-      </section>
-
-      {/* ── Proof ───────────────────────────────────────────── */}
-      <section className="border-t border-journal-rule bg-journal-paper-deep/40">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-10 px-5 py-16 md:px-10 md:py-20">
-          <Stamp country="Verified" code="PROOF" date="JEJAK" rotation={-6} className="h-24 w-24" />
-          <div className="max-w-md">
-            <h2 className="font-serif-display text-3xl text-journal-ink md:text-4xl" style={displayFont}>Proof, if you want it.</h2>
-            <p className="mt-3 font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
-              Any entry can be fingerprinted as a public proof record, so no one — including us — can quietly change it later.
-            </p>
-            <p className="mt-3 font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft">optional public proof layer</p>
-            <MarginNote className="mt-4 -rotate-1">
-              EU rules are pushing brands to publish this data — your journal is the other half.
-            </MarginNote>
-          </div>
-        </div>
-      </section>
-
-      {/* ── For brands ───────────────────────────────── */}
-      <section className="border-t border-journal-rule">
-        <div className="mx-auto max-w-7xl px-5 py-14 md:px-10">
-          <p className="font-plexmono text-[11px] uppercase tracking-[0.18em] text-journal-stamp">For brands</p>
-          <h2 className="mt-3 max-w-2xl font-serif-display text-3xl text-journal-ink md:text-4xl" style={displayFont}>
-            The transparency request is built in.
-          </h2>
-          <p className="mt-3 max-w-xl font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
-            Every trace can become a specific, evidence-seeking question for the brand — and every good answer can become proof instead of marketing copy.
-          </p>
-          <JournalButton to="/demo" variant="secondary" className="mt-4">Try the live demo</JournalButton>
         </div>
       </section>
 
@@ -646,6 +621,9 @@ export default function Landing() {
       <footer className="border-t border-journal-rule">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-8 md:px-10">
           <span className="font-serif-display text-xl italic text-journal-ink" style={displayFont}>Jejak</span>
+          <a href="/demo" className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft underline decoration-journal-stamp underline-offset-4 hover:text-journal-ink">
+            For brands — live demo
+          </a>
           <span className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft">
             Made with Base44 · 2026
           </span>

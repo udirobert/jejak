@@ -4,6 +4,7 @@ import { useApp } from "@/lib/AppContext";
 import { formatMoney } from "@/lib/money";
 import { annotateRoute, evidenceIndex, getTradeEvidence } from "@/lib/provenance";
 import { routeDistance, haversine } from "@/lib/metrics";
+import { minor } from "@/lib/priceDesk";
 import ScreenShell from "@/components/ScreenShell";
 import RouteMap from "@/components/journal/RouteMap";
 import Globe from "@/components/Globe";
@@ -48,6 +49,9 @@ export default function Journey() {
   const evIdx = product ? evidenceIndex(product, market) : -1;
   const totalKm = product ? routeDistance(product, market) : 0;
   const price = product?.markets?.[market]?.price ?? 0;
+  const deskPiece = product && minor(price) && ["GBP", "SGD"].includes(currency)
+    ? { name: product.name, brand: product.brand || "", quantity: 1, currency, price: minor(price), source: "scan", id: product.id, adjusted: false }
+    : null;
   const [proofOpen, setProofOpen] = useState(false);
   const route = rawRoute;
   const nLegs = Math.max(route.length - 1, 1);
@@ -463,9 +467,14 @@ export default function Journey() {
               Brand name from the product; absent brand → absent card. */}
           <BrandEvidenceCard brand={product?.brand || ""} reduce={reduce} />
 
-          <div className="mt-6 flex items-center gap-4" ref={moneyBtnRef}>
-            <JournalButton onClick={() => { vibrate(8); setScreen("split"); }}>
-              Where did the {formatMoney(price, currency, { minDigits: 0, maxDigits: 0 })} go? →
+          <div className="mt-6 flex flex-wrap items-center gap-4" ref={moneyBtnRef}>
+            {deskPiece && (
+              <JournalButton to="/market" state={{ desk: "scan", pieces: [deskPiece] }}>
+                Check the price →
+              </JournalButton>
+            )}
+            <JournalButton variant="secondary" onClick={() => { vibrate(8); setScreen("split"); }}>
+              Where did the {formatMoney(price, currency, { minDigits: 0, maxDigits: 0 })} go?
             </JournalButton>
           </div>
           <div className="mt-3 max-w-md border-l-2 border-journal-stamp pl-3">

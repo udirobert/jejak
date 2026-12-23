@@ -10,6 +10,7 @@ import GuessField from "@/components/journal/GuessField";
 import { getAnonId } from "@/lib/anonId";
 import { poolUrl, setPageMeta, resetPageMeta } from "@/lib/share";
 import { useReducedMotion } from "framer-motion";
+import { selectHaptic } from "@/lib/haptics";
 import { toast } from "sonner";
 import { useSliderTick } from "@/hooks/useSliderTick";
 
@@ -44,6 +45,18 @@ const CATEGORY_ITEM = {
 const fmtViews = (n) =>
   n == null ? "" : n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : `${n}`;
 
+// The buy/wait/pass call (docs/social.md § Social decisions): local to this
+// device, one call per room, never attributed or counted publicly.
+const CALL_KEY = "jejak:pool-call:v1";
+function loadCalls() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(CALL_KEY));
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
 // A pool you can land in without tracing anything first. The wager couldn't
 // acquire anyone who hadn't scanned — this page is the fix, and it's where
 // people arrive from a shared link: same field, same truth, no account.
@@ -74,6 +87,19 @@ export default function PublicPool() {
   const [committing, setCommitting] = useState(false);
   const [pulse, setPulse] = useState(null);
   const [shared, setShared] = useState(false);
+  const [calls, setCalls] = useState(loadCalls);
+  const call = calls[category] || null;
+  const setCall = (value) => {
+    const next = { ...calls };
+    if (next[category] === value) delete next[category];
+    else next[category] = value;
+    setCalls(next);
+    try {
+      localStorage.setItem(CALL_KEY, JSON.stringify(next));
+    } catch {
+      // private mode / quota — the call still holds for this session
+    }
+  };
 
   useEffect(() => {
     if (!name) return;
@@ -219,9 +245,46 @@ export default function PublicPool() {
           {name}
         </h1>
         <p className="mt-3 max-w-md font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
-          Take a typical {item}. Out of the price, how much do you think reached the
-          people who made it? Lock your guess before the answer, then compare with the crowd.
+          Take a typical {item}. Call it first — buy, wait or pass — then guess how much of the
+          price reached the people who made it. Lock your guess before the answer, then compare
+          with the crowd.
         </p>
+
+        <div className="mt-5 border border-journal-rule bg-journal-card p-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="font-plexmono text-[10px] uppercase tracking-[0.16em] text-journal-stamp">
+              Your call · buy, wait or pass?
+            </p>
+            {call && (
+              <span className="font-plexmono text-[9px] uppercase tracking-[0.12em] text-journal-ink-soft">
+                saved on this device only
+              </span>
+            )}
+          </div>
+          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Your call on this purchase">
+            {["Buy", "Wait", "Pass"].map((label) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={call === label}
+                onClick={() => { selectHaptic(); setCall(label); }}
+                className={`pressable min-h-[44px] border px-4 py-2 font-grotesk text-sm no-tap focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp ${
+                  call === label
+                    ? "border-journal-ink bg-journal-ink font-medium text-journal-paper"
+                    : "border-journal-rule bg-journal-paper text-journal-ink-soft hover:text-journal-ink"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 font-grotesk text-[13px] leading-relaxed text-journal-ink-soft">
+            {call
+              ? `You called ${call.toLowerCase()}. Lock your maker-share guess below to see where everyone stood.`
+              : "Call it before you guess. No rankings, and nobody sees who said what — it stays on this device."}
+          </p>
+        </div>
+
         <div className="mt-4">
           <JournalButton variant="secondary" onClick={shareRoom}>
             {shared ? "Challenge copied" : "Challenge a friend"}

@@ -273,7 +273,7 @@ export default function Home() {
           What is it <em className="italic text-journal-stamp">hiding</em>?
         </h1>
         <p className="mt-3 max-w-md font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
-          Scan something before you buy it, or something you already own. Guess what the label does not tell you, then reveal the route, money split and evidence behind it.
+          Scan something before you buy it, or something you already own. Find out whether the price makes sense — then see the route, money split and evidence behind it.
         </p>
         {statusLine && streakChip}
 
@@ -376,7 +376,7 @@ export default function Home() {
             What is it <em className="italic text-journal-stamp">hiding</em>?
           </motion.h1>
           <motion.p {...reveal(0.16)} className="mt-4 max-w-md font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
-            Scan the thing in your hand. Guess what the label does not tell you, then compare the evidence-backed reveal with the crowd.
+            Scan the thing in your hand. Check whether the price makes sense, then compare the evidence-backed reveal with the crowd.
           </motion.p>
           {statusLine && (
             <motion.div {...reveal(0.2)}>{streakChip}</motion.div>

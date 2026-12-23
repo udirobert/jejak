@@ -228,10 +228,10 @@ function EmptyJournal({ atlasScans, currency, market }) {
         Nothing pressed yet
       </motion.p>
       <motion.h2 {...reveal(0.06)} className="mt-2 max-w-2xl font-serif-display text-3xl text-journal-ink md:text-4xl" style={displayFont}>
-        Give me one label. I'll trace the route, price the labour share, tell you how sure I am, and keep a proof record you can check without me.
+        Give me a link or one label. I'll tell you what it's really worth — then show the working: route, money split, and a proof record you can check without me.
       </motion.h2>
       <motion.p {...reveal(0.12)} className="mt-3 max-w-md font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
-        Start with anything below if you'd rather see the shape of it first. Each one is a real supply chain we keep on the shelf.
+        Start with anything below — an example pair or a real supply chain we keep on the shelf — and watch the verdict flip first.
       </motion.p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -516,10 +516,6 @@ export default function Journal() {
           <JournalButton to="/trace">Trace something</JournalButton>
         </div>
 
-        {observations.length > 0 && (
-          <Observations observations={observations} onAction={onObservationAction} reduce={reduce} />
-        )}
-
         {watchItems.length > 0 && (
           <section aria-label="Watching" className="mt-6 border border-dashed border-journal-rule bg-journal-card p-4">
             <p className="font-plexmono text-[11px] uppercase tracking-[0.16em] text-journal-stamp">Watching</p>
@@ -544,9 +540,15 @@ export default function Journal() {
           </section>
         )}
 
-        <div className="mt-8">
-          {(receiptParam || scans.length === 0) && receiptParam && <LiveReceiptCard receiptId={receiptParam} />}
-        </div>
+        {receiptParam && (
+          <div className="mt-8">
+            <LiveReceiptCard receiptId={receiptParam} />
+          </div>
+        )}
+
+        {observations.length > 0 && (
+          <Observations observations={observations} onAction={onObservationAction} reduce={reduce} />
+        )}
 
         {scans.length === 0 && !receiptParam && <EmptyJournal atlasScans={atlasScans} currency="GBP" market="GB" />}
 
