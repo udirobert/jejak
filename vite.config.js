@@ -79,6 +79,39 @@ function roomPreviewPlugin() {
   };
 }
 
+function verdictPreviewPlugin() {
+  return {
+    name: "jejak-verdict-previews",
+    apply: "build",
+    closeBundle() {
+      const dist = path.resolve(process.cwd(), "dist");
+      const rootHtmlPath = path.join(dist, "index.html");
+      const featuresPath = path.resolve(process.cwd(), "src/data/verdictFeatures.json");
+      if (!fs.existsSync(rootHtmlPath) || !fs.existsSync(featuresPath)) return;
+      const base = fs.readFileSync(rootHtmlPath, "utf8");
+      const features = JSON.parse(fs.readFileSync(featuresPath, "utf8"));
+      for (const feature of features) {
+        const title = `Jejak — ${feature.label}: should you buy it?`;
+        const description = feature.preview;
+        const url = `https://jejak.base44.app/verdict/${feature.slug}`;
+        let page = base.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`);
+        page = replaceMeta(page, '<meta name="description"[^>]*>', description);
+        page = replaceMeta(page, '<meta property="og:title"[^>]*>', title);
+        page = replaceMeta(page, '<meta property="og:description"[^>]*>', description);
+        page = replaceMeta(page, '<meta property="og:url"[^>]*>', url);
+        page = replaceMeta(page, '<meta name="twitter:title"[^>]*>', title);
+        page = replaceMeta(page, '<meta name="twitter:description"[^>]*>', description);
+        const tidyRoute = `<script>(function(){try{var p=location.pathname.replace(/\\/index\\.html$/,"").replace(/\\.html$/,"");if(p!==location.pathname)history.replaceState(null,"",p+location.search+location.hash)}catch(e){}})();</script>`;
+        page = page.replace("</head>", `${tidyRoute}</head>`);
+        const dir = path.join(dist, "verdict", feature.slug);
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, "index.html"), page);
+        fs.writeFileSync(path.join(dist, "verdict", `${feature.slug}.html`), page);
+      }
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
@@ -93,5 +126,6 @@ export default defineConfig({
     }),
     react(),
     roomPreviewPlugin(),
+    verdictPreviewPlugin(),
   ],
 });

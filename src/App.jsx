@@ -19,6 +19,7 @@ const Impact = React.lazy(() => import('@/pages/Impact'));
 const Explore = React.lazy(() => import('@/pages/Explore'));
 const Landing = React.lazy(() => import('@/pages/Landing'));
 const Shop = React.lazy(() => import('@/pages/Shop'));
+const Verdict = React.lazy(() => import('@/pages/Verdict'));
 const Journal = React.lazy(() => import('@/pages/Journal'));
 const PublicTrace = React.lazy(() => import('@/pages/PublicTrace'));
 const PublicPool = React.lazy(() => import('@/pages/PublicPool'));
@@ -99,6 +100,8 @@ const AuthenticatedApp = () => {
         </Route>
         <Route path="/" element={<Landing />} />
         <Route path="/shop" element={<FadeRoute><Shop /></FadeRoute>} />
+        <Route path="/verdict" element={<FadeRoute><Verdict /></FadeRoute>} />
+        <Route path="/verdict/:slug" element={<FadeRoute><Verdict /></FadeRoute>} />
         <Route path="/landing" element={<Navigate to="/" replace />} />
         <Route path="/login" element={<FadeRoute><Login /></FadeRoute>} />
         <Route path="/register" element={<FadeRoute><Register /></FadeRoute>} />

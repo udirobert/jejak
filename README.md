@@ -406,6 +406,8 @@ See [`docs/submission.md`](./docs/submission.md) for the 30-second and 2-minute 
 
 See [`docs/demo.md`](./docs/demo.md) for the four-beat live demo script, and [`docs/deploy.md`](./docs/deploy.md) for deploying and testnet-verifying the wager before you show it.
 
+For the Mindcase Break the Feed opportunity assessment, contest wedge and validation gates, see [`docs/break-the-feed.md`](./docs/break-the-feed.md).
+
 ---
 
 ## License

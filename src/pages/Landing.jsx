@@ -337,7 +337,7 @@ export default function Landing() {
           {/* One primary door (docs/consumer-feel.md §1): paste a link and get
               a decision. Everything else is a quiet text link, not a button. */}
           <motion.div {...reveal(0.8)} className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <JournalButton to="/shop">Paste a product link</JournalButton>
+            <JournalButton to="/verdict">Paste a product link</JournalButton>
             <Link to={featuredPaths.trace} className="font-grotesk text-sm text-journal-ink-soft underline decoration-journal-stamp underline-offset-4 hover:text-journal-ink">
               or try the dungarees
             </Link>
