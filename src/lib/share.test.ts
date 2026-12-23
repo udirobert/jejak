@@ -24,7 +24,9 @@ Deno.test("traceUrl — the link is short enough for a text message", () => {
 });
 
 Deno.test("poolUrl — a guess-first pool shares the room, not the app", () => {
-  assertEquals(poolUrl("6110"), `${APP_URL}/pool/6110`);
+  // Shared links use the .html path so chat crawlers get the room's own
+  // preview HTML; the browser tidies it back to /pool/6110 on boot.
+  assertEquals(poolUrl("6110"), `${APP_URL}/pool/6110.html`);
   assertStringIncludes(poolUrl("6110"), "/pool/");
   assertEquals(poolUrl(null), APP_URL);
 });

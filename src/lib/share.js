@@ -46,7 +46,10 @@ export function poolPath(categoryId) {
 
 export function poolUrl(categoryId) {
   if (!categoryId) return appOrigin();
-  return `${appOrigin()}/pool/${encodeURIComponent(categoryId)}`;
+  // The .html path lets the host serve the crawler-visible preview file (see
+  // the room-preview plugin in vite.config.js); the browser tidies the address
+  // to the app's own /pool/<category> route on boot.
+  return `${appOrigin()}/pool/${encodeURIComponent(categoryId)}.html`;
 }
 
 export function tracePath(scanId) {

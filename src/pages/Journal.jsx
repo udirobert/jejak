@@ -27,9 +27,86 @@ import { useCountUp } from "@/lib/useCountUp";
 import { deriveObservations, openThreadSummary } from "@/lib/observations";
 import { minor, receiptPieces } from "@/lib/priceDesk";
 import { delegationState } from "@/lib/delegation";
+import { listLocalDecisions } from "@/lib/decisionReceipt";
 import { toast } from "sonner";
 
 const displayFont = { fontVariationSettings: '"opsz" 144, "SOFT" 50, "WONK" 1' };
+const POOL_CALL_KEY = "jejak:pool-call:v1";
+const ROOM_LABELS = {
+  "6110": "Hoodies & jumpers",
+  "6404": "Trainers",
+  "090111": "Coffee",
+  "392690": "Phone cases",
+};
+
+function decisionLine(d) {
+  const cur = d.currency || "GBP";
+  const v = d.verdict || {};
+  if (d.mode === "buy" && Number.isFinite(v.per_wear_minor)) {
+    return `${formatMoney(v.per_wear_minor / 100, cur)} a wear`;
+  }
+  if (d.mode === "resell" && Number.isFinite(v.net_minor)) {
+    return `${formatMoney(v.net_minor / 100, cur)} net`;
+  }
+  if (d.mode === "stock" && Number.isFinite(v.contribution_minor)) {
+    return `${formatMoney(v.contribution_minor / 100, cur)} a unit`;
+  }
+  return d.mode === "buy" ? "buy check" : d.mode === "resell" ? "resell check" : "stock check";
+}
+
+function LocalDecisionsSection({ localDecisions, poolCalls }) {
+  if (localDecisions.length === 0 && poolCalls.length === 0) return null;
+  return (
+    <section aria-label="Your decisions" className="mt-6 border border-dashed border-journal-rule bg-journal-card p-4">
+      <p className="font-plexmono text-[11px] uppercase tracking-[0.16em] text-journal-stamp">Your decisions</p>
+      <p className="mt-1 font-grotesk text-[12px] text-journal-ink-soft">
+        Kept on this device only — the calls you made and the scenarios you sealed, so you can pick them back up.
+      </p>
+      {localDecisions.length > 0 && (
+        <ul className="mt-3 space-y-1.5">
+          {localDecisions.slice(0, 6).map((d) => (
+            <li key={d.hashHex} className="flex flex-wrap items-baseline gap-x-2 border-t border-dotted border-journal-rule pt-1.5 text-sm">
+              <span className="font-medium text-journal-ink">{d.pieceName || "Unnamed piece"}</span>
+              <span className="font-grotesk text-[13px] text-journal-ink-soft">
+                {d.mode} · {decisionLine(d)}
+              </span>
+              <span className="ml-auto font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-ink-soft">
+                sealed {new Date(d.sealedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                {d.explorerUrl && (
+                  <>
+                    {" · "}
+                    <a
+                      href={d.explorerUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline decoration-journal-stamp/40 underline-offset-2 hover:text-journal-stamp"
+                    >
+                      proof ↗
+                    </a>
+                  </>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {poolCalls.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-dotted border-journal-rule pt-2.5">
+          {poolCalls.map(([cat, call]) => (
+            <Link
+              key={cat}
+              to={`/pool/${cat}`}
+              className="inline-flex min-h-[36px] items-center gap-1.5 border border-journal-rule bg-journal-paper px-2.5 py-1 font-grotesk text-[13px] text-journal-ink no-tap hover:border-journal-stamp"
+            >
+              <span>{ROOM_LABELS[cat] || cat}</span>
+              <span className="font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-stamp">{call}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
 
 function LiveReceiptCard({ receiptId }) {
   const [rec, setRec] = useState(null);
@@ -327,6 +404,21 @@ export default function Journal() {
   const [nudgeFor, setNudgeFor] = useState(null);
   const receiptParam = searchParams.get("receipt");
 
+  // Local-only decision history: sealed desk scenarios and pool-room calls.
+  // Neither is sent anywhere; both are kept on this device so a shopper can
+  // pick up a decision where they left it.
+  const [localDecisions] = useState(() => listLocalDecisions());
+  const [poolCalls] = useState(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(POOL_CALL_KEY));
+      return raw && typeof raw === "object"
+        ? Object.entries(raw).filter(([, v]) => typeof v === "string")
+        : [];
+    } catch {
+      return [];
+    }
+  });
+
   const [loaded, setLoaded] = useState(false);
 
   // One fetch path for mount and pull-to-refresh (docs/consumer-feel.md §7).
@@ -476,6 +568,9 @@ export default function Journal() {
           </p>
           <div className="mt-6"><JournalButton onClick={navigateToLogin}>Sign in</JournalButton></div>
         </div>
+        <div className="px-5">
+          <LocalDecisionsSection localDecisions={localDecisions} poolCalls={poolCalls} />
+        </div>
         <EmptyJournal atlasScans={atlasScans} currency="GBP" market="GB" />
       </ScreenShell>
     );
@@ -545,6 +640,8 @@ export default function Journal() {
             <LiveReceiptCard receiptId={receiptParam} />
           </div>
         )}
+
+        <LocalDecisionsSection localDecisions={localDecisions} poolCalls={poolCalls} />
 
         {observations.length > 0 && (
           <Observations observations={observations} onAction={onObservationAction} reduce={reduce} />

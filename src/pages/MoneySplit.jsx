@@ -71,6 +71,8 @@ export default function MoneySplit() {
   const [poolResult, setPoolResult] = useState(null);
   const [poolSize, setPoolSize] = useState(0); // how many people have guessed this one
   const [anchorState, setAnchorState] = useState("idle"); // idle | anchoring | anchored | failed
+  const [commitState, setCommitState] = useState("idle"); // idle | committing | failed
+  const [resolveState, setResolveState] = useState("idle"); // idle | loading | failed
   const [claimState, setClaimState] = useState({ status: "idle" }); // idle | claiming | claimed | failed
   const [proofOpen, setProofOpen] = useState(false);
   const [editingPrice, setEditingPrice] = useState(false);
@@ -191,36 +193,98 @@ export default function MoneySplit() {
   // jacket can see each other's guesses. Identity is resolved from auth on
   // the server (or from a browser-local id); the client never says who it
   // is.
-  const commitGuess = () => {
-    const productId = poolKey;
+  const anchorGuess = (guessId, anonId) => {
+    if (!guessId) return;
     setAnchorState("anchoring");
     base44.functions
       .invoke("guessPool", {
+        action: "anchor_commit",
+        guess_id: guessId,
+        product_id: poolKey,
+        anon_id: anonId,
+      })
+      .then((ar) => (ar?.data || ar))
+      .then((ad) => {
+        if (ad?.ok && ad.commit_tx) {
+          setGuessProof((p) => ({ ...(p || {}), ...ad, ok: true }));
+          setAnchorState("anchored");
+        } else {
+          console.warn("[guessPool] anchor did not land:", ad);
+          setAnchorState("failed");
+        }
+      })
+      .catch((err) => {
+        console.warn("[guessPool] anchor failed:", err);
+        setAnchorState("failed");
+      });
+  };
+
+  const settlePool = (anonId) => {
+    base44.functions
+      .invoke("guessPool", {
+        action: "settle",
+        product_id: poolKey,
+        labour_pct: labour.pct?.mid ?? 0,
+        anon_id: anonId,
+      })
+      .then((sr) => {
+        const sd = sr?.data || sr;
+        if (sd?.ok) setPoolResult((prev) => (prev ? { ...prev, ...sd } : sd));
+      })
+      .catch(() => {});
+  };
+
+  const resolvePool = (anonId) => {
+    setResolveState("loading");
+    base44.functions
+      .invoke("guessPool", {
+        action: "resolve",
+        product_id: poolKey,
+        labour_pct: labour.pct?.mid ?? 0,
+        anon_id: anonId,
+        defer_settle: true,
+      })
+      .then((r) => {
+        const data = r?.data || r;
+        if (!data?.ok) throw new Error(data?.error || data?.reason || "resolve failed");
+        setResolveState("idle");
+        setPoolResult(data);
+        if (data.settling) settlePool(anonId);
+      })
+      .catch((err) => {
+        console.warn("[guessPool] field resolve failed:", err);
+        setResolveState("failed");
+      });
+  };
+
+  const commitGuess = () => {
+    const anonId = getAnonId();
+    setCommitState("committing");
+    setAnchorState("idle");
+    setResolveState("idle");
+    // Consumer-speed lock: the guess is recorded and the field opens at once;
+    // the ledger anchor and pot settlement land behind the reveal.
+    base44.functions
+      .invoke("guessPool", {
         action: "commit",
-        product_id: productId,
+        product_id: poolKey,
         product_name: product?.name || "",
         guess_pct: guess,
-        anon_id: getAnonId(),
+        anon_id: anonId,
+        defer_anchor: true,
       })
       .then((r) => {
         const data = r?.data || r;
         if (!data?.ok) throw new Error(data?.error || data?.reason || "commit rejected");
         setGuessProof(data);
-        setAnchorState("anchored");
-        return base44.functions.invoke("guessPool", {
-          action: "resolve",
-          product_id: productId,
-          labour_pct: labour.pct?.mid ?? 0,
-          anon_id: getAnonId(),
-        });
-      })
-      .then((r) => {
-        const data = r?.data || r;
-        if (data?.ok) setPoolResult(data);
+        setCommitState("idle");
+        // The proof of timing catches up in the background.
+        anchorGuess(data.guess_id, anonId);
+        resolvePool(anonId);
       })
       .catch((err) => {
-        console.warn("[guessPool] anchor failed:", err);
-        setAnchorState("failed");
+        console.warn("[guessPool] commit failed:", err);
+        setCommitState("failed");
       });
   };
 
@@ -336,15 +400,42 @@ export default function MoneySplit() {
                     </JournalButton>
                   </div>
                 )}
-                {(anchorState === "anchoring" || anchorState === "failed") && (
-                  <div className="mt-1 max-w-md font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
-                    {anchorState === "anchoring" && <span>committing your guess…</span>}
-                    {anchorState === "failed" && (
+                {(commitState === "committing" ||
+                  commitState === "failed" ||
+                  resolveState === "failed" ||
+                  ((anchorState === "anchoring" || anchorState === "failed") && guessProof && !guessProof.commit_tx)) && (
+                  <div
+                    className="mt-1 max-w-md font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft"
+                    role={commitState === "failed" || anchorState === "failed" ? "alert" : "status"}
+                  >
+                    {commitState === "committing" && <span>recording your guess…</span>}
+                    {commitState === "failed" && (
                       <span className="text-journal-stamp">
-                        the commit failed — your guess is still revealed locally.
+                        Your guess wasn't recorded — the reveal above is only local.
                         <button type="button" onClick={commitGuess}
                           className="ml-2 underline decoration-journal-stamp/40 underline-offset-2 hover:text-journal-ink no-tap">
-                          retry
+                          try again
+                        </button>
+                      </span>
+                    )}
+                    {commitState !== "failed" && resolveState === "failed" && (
+                      <span>
+                        Your guess is counted, but the crowd field didn't load.
+                        <button type="button" onClick={() => resolvePool(getAnonId())}
+                          className="ml-2 underline decoration-journal-stamp/40 underline-offset-2 hover:text-journal-ink no-tap">
+                          reload field
+                        </button>
+                      </span>
+                    )}
+                    {commitState !== "failed" && resolveState !== "failed" && anchorState === "anchoring" && guessProof && !guessProof.commit_tx && (
+                      <span>writing the ledger proof behind your guess…</span>
+                    )}
+                    {commitState !== "failed" && resolveState !== "failed" && anchorState === "failed" && guessProof && !guessProof.commit_tx && (
+                      <span className="text-journal-stamp">
+                        Your guess counts, but its ledger timestamp didn't land — there's no proof link yet.
+                        <button type="button" onClick={() => anchorGuess(guessProof.guess_id, getAnonId())}
+                          className="ml-2 underline decoration-journal-stamp/40 underline-offset-2 hover:text-journal-ink no-tap">
+                          retry proof
                         </button>
                       </span>
                     )}

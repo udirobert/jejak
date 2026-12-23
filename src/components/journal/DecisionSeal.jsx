@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import {
   buildDecisionRecord,
   buildEnvelope,
+  saveLocalDecision,
   sha256Hex,
   stableStringify,
   tamperedCopy,
@@ -125,6 +126,24 @@ export default function DecisionSeal({
         explorerUrl:
           data.explorerUrl || `https://stellar.expert/explorer/testnet/tx/${data.hash}`,
       });
+      try {
+        saveLocalDecision({
+          id: data.recordHashHex || hashHex,
+          hashHex: data.recordHashHex || hashHex,
+          txHash: data.hash,
+          ledger: data.ledger || null,
+          explorerUrl:
+            data.explorerUrl || `https://stellar.expert/explorer/testnet/tx/${data.hash}`,
+          pieceName: record.piece?.name || "",
+          brand: record.piece?.brand || "",
+          currency: record.piece?.currency || "GBP",
+          mode: record.desk_mode || mode,
+          verdict: record.verdict || null,
+          sealedAt: record.sealed_at || new Date().toISOString(),
+        });
+      } catch {
+        // Local history is a convenience; the sealed receipt above is the record.
+      }
       vibrate([0, 30, 40, 60]);
       onSealChange?.(true);
     } catch (e) {

@@ -33,6 +33,33 @@ export async function sha256Hex(str) {
     .join("");
 }
 
+// Local history of sealed decisions — a convenience shelf, not the proof.
+// The receipt JSON and the ledger entry remain the record; this only lets
+// the Journal show what was sealed on this device.
+export const LOCAL_DECISIONS_KEY = "jejak:decision-receipts:v1";
+
+export function listLocalDecisions() {
+  if (typeof localStorage === "undefined") return [];
+  try {
+    const raw = JSON.parse(localStorage.getItem(LOCAL_DECISIONS_KEY));
+    if (!Array.isArray(raw)) return [];
+    return raw.filter((d) => d && typeof d.hashHex === "string" && d.hashHex);
+  } catch {
+    return [];
+  }
+}
+
+export function saveLocalDecision(entry) {
+  if (typeof localStorage === "undefined" || !entry?.hashHex) return listLocalDecisions();
+  try {
+    const next = [entry, ...listLocalDecisions().filter((d) => d.hashHex !== entry.hashHex)].slice(0, 30);
+    localStorage.setItem(LOCAL_DECISIONS_KEY, JSON.stringify(next));
+    return next;
+  } catch {
+    return listLocalDecisions();
+  }
+}
+
 const int = (v) => (Number.isSafeInteger(v) ? v : null);
 
 // A citation row is the one offer the scenario is pinned to, if any. Only
