@@ -27,7 +27,7 @@ export interface ReviewExcerpt {
 
 export interface VerdictProduct {
   key: string;
-  source: "amazon";
+  source: "amazon" | "google";
   asin: string | null;
   url: string;
   title: string;
@@ -298,6 +298,46 @@ export function normalizeAmazonProduct(
     excerpts: pickExcerpts(rows),
     fetchedAt,
     sourceLabel: "Amazon product and review rows via Mindcase",
+  };
+}
+
+/**
+ * Shape one Mindcase `google/shopping` row into the normalized evidence the
+ * verdict engine reads. Google Shopping supplies aggregate rating and review
+ * count, not individual review text; those unknowns stay explicit.
+ */
+export function normalizeGoogleShoppingProduct(
+  productRow: any,
+  fetchedAt: string = new Date().toISOString(),
+): VerdictProduct | null {
+  if (!productRow || typeof productRow !== "object") return null;
+  const title = cleanText(productRow.title, 240);
+  if (!title) return null;
+  const productId = cleanText(productRow.productId, 80);
+  const url = cleanText(productRow.productUrl, 500) || "";
+  return {
+    key: `google:${(productId || url || title).toLowerCase()}`,
+    source: "google",
+    asin: null,
+    url,
+    title,
+    brand: null,
+    marketplace: null,
+    currency: cleanText(productRow.currency, 8)?.toUpperCase() || "USD",
+    priceMinor: toMinor(productRow.priceValue) ?? toMinor(productRow.price),
+    listPriceMinor: null,
+    rating: toNumber(productRow.rating),
+    ratingsCount: toPositiveInt(productRow.reviewCount ?? productRow.reviews),
+    boughtPastMonthMin: null,
+    imageUrl: cleanText(productRow.image, 800),
+    reviewSample: 0,
+    verifiedReviews: null,
+    lowStarShare: null,
+    lowStarSource: null,
+    reviewSummary: null,
+    excerpts: [],
+    fetchedAt,
+    sourceLabel: "Google Shopping row via Mindcase",
   };
 }
 
