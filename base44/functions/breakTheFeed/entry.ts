@@ -3,7 +3,7 @@
 // Transport and cost ceilings live here; judgment and evidence labeling live
 // in base44/shared/verdict.ts. The function is intentionally cautious:
 //   - only Amazon product links / ASINs in this first slice;
-//   - hot-product cache in VerdictCache (server-only RLS), TTL 12h;
+//   - hot-product cache in VerdictCache (server-only RLS), TTL 24h;
 //   - a stale cached snapshot is shown only on upstream failure, visibly dated;
 //   - no key, quota, rate limit, empty rows or malformed rows never fabricate
 //     a verdict — the client renders a labelled unavailable/insufficient state.

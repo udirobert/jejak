@@ -1,8 +1,8 @@
 # Break the Feed — Mindcase contest assessment and entry plan
 
-> Status: **first slice deployed and live-verified 23 Dec 2026**, not yet a submitted entry; Gate 1 data and Gate 2 speed passed on 23 Dec. This file owns the contest-specific wedge, scope, gates, distribution and operations. Operational status stays in [`progress.md`](./progress.md); consumer behaviour stays in [`consumer-feel.md`](./consumer-feel.md); social boundaries stay in [`social.md`](./social.md).
+> Status: **verdict slice deployed and live-verified 23 Dec 2026**, not yet a submitted entry; Gate 1 data and Gate 2 speed passed on 23 Dec; a nine-product shelf across six categories is live with a verdict-card share CTA and crawler previews verified for all nine. This file owns the contest-specific wedge, scope, gates, distribution and operations. Operational status stays in [`progress.md`](./progress.md); consumer behaviour stays in [`consumer-feel.md`](./consumer-feel.md); social boundaries stay in [`social.md`](./social.md).
 
-Contest: <https://mindcase.co/break-the-feed>. Official timeline: **register from 22 Dec 2026**, submit the tool link **26 Dec 2026 → 17 Jan 2027 11:59 PM PT**, winners announced **25 Jan 2027**, and the public tool must stay live until winners are announced. Ranking is by **verified real users** — Mindcase verifies counts, and bots, fake accounts and paid or rewarded sign-ups are disqualified. One tool per person; teams enter once and share the prize. Registration includes **$20 in Mindcase API credits**. Posting on X or elsewhere is optional; only users count. Owners keep 100% of their work.
+Contest: <https://mindcase.co/break-the-feed>. Official timeline: **register from 22 Dec 2026**, submit the tool link **26 Dec 2026 → 17 Jan 2027 11:59 PM PT**, winners announced **25 Jan 2027**, and the public tool must stay live until winners are announced. Ranking is by **verified real users** — Mindcase verifies counts, and bots, fake accounts and paid or rewarded sign-ups are disqualified. One tool per person; teams enter once and share the prize. Registration includes **$20 in Mindcase API credits**. Posting on X or elsewhere is optional; only users count. Owners keep 100% of their work. **Live page re-read 23 Dec 2026:** 321 participants; FAQ defines a user as “A real person who uses your tool. We check counts with you before winners are announced.” Direct confirmation of the verification method is still pending with @mindcase_co.
 
 ## Verdict
 
@@ -85,6 +85,19 @@ Do not commit the entry until these pass. Gate numbers are deliberately concrete
 6. **Cost proof:** hot-product caching (key, TTL, stale fallback) keeps expected API spend inside the $20 free-credit budget through 25 Jan; define a hard monthly cap and a simulated 100-user spike; include cache hits and row caps in the calculation.
 7. **Failure proof:** API failure, rate limit, 401/402 quota exhaustion and product-not-found each produce a labelled insufficient-evidence state or a visibly dated cached snapshot, never fabricated certainty.
 
+### Gate 3 comprehension test — five-minute script
+
+Run with 10 people who have not seen the page. Do not explain the product before they finish; record only what they say. Pass = at least 7/10 can state the call (Buy, Wait or Pass) and name one assumption that changes it.
+
+1. Send them a featured verdict link (for example `/verdict/jbl-vibe-beam.html?uses=20&cap=200&s=1&ref=gate3`). Do not name the verdict.
+2. Ask: “What is this page telling you to do with this product?” Record the call: Buy / Wait / Pass / unsure.
+3. Ask: “What would have to be true for that answer to change?” Record any assumption — uses, price per use, review share — in their words.
+4. Let them move one slider or change one value. Ask: “Did the answer change? Why?”
+5. Ask: “What part of this is a guess, and what part comes from the product data?” Optional diagnostic; not required for a pass.
+6. Thank them and do not coach an answer mid-task.
+
+Score each tester pass/fail and keep raw notes privately; do not publish tester identities. Current score: **0/10**.
+
 ## Distribution and organic-user plan
 
 Build is only half the contest. With verified real users as the ranking, distribution is a first-class failure mode. Posting is optional under the rules, but a repeated, specific, non-rewarded pattern is how real users arrive.
@@ -97,6 +110,24 @@ Build is only half the contest. With verified real users as the ranking, distrib
 - **Track by source:** attach a non-personal `ref` code for each channel (X post, community, DM) so we know which community produces real verdict completions, without rewarding anyone.
 - **Named owner:** one person owns the posting calendar and replies through 17 Jan; if nobody can own distribution, the entry is not ready.
 
+### Launch post drafts — hold until 26 Dec 2026
+
+X, TikTok and YouTube are logged in via ego-browser; no public post has gone out before the submission window. Copy rules: no emojis, no stake language, no fake counts or urgency, no claims about labour, durability or environmental truth. Use one featured link per channel with its `ref` code; send the reader to a specific verdict and one testable assumption.
+
+**X (launch, 26 Dec):**
+> Paste an Amazon link. Jejak reads the current price and owner reviews, then calls it Buy, Wait or Pass — and shows the assumption that changes the answer. Here is Roku Streaming Stick HD at 20 uses and a $2 per-use mark: https://jejak.base44.app/verdict/roku-streaming-stick-hd.html?uses=20&cap=200&s=1&ref=x
+> Is $0.95 a use worth it to you?
+
+**X follow-up:**
+> Apple AirPods 5 at 20 uses is $5.00 a use, so Jejak says Wait; it gets under a $2 mark at 50 uses. Move the slider and see what changes: https://jejak.base44.app/verdict/airpods-5.html?uses=20&cap=200&s=1&ref=x
+
+**TikTok (caption; pair with a screen recording of the JBL slider flipping Wait to Pass):**
+> $29.95 JBL Vibe Beam at 20 uses is $1.50 a use. Jejak says Wait because 30% of the sampled owner reviews sit at 2 stars or below. Change the uses to 4 and it flips to Pass. Would you actually use it that much? Link in bio: https://jejak.base44.app/verdict/jbl-vibe-beam.html?uses=20&cap=200&s=1&ref=tiktok
+
+**YouTube (Community post / Shorts description):**
+> A 30-second look at Jejak's Break the Feed check: one Amazon product, current price, owner evidence, and one assumption that can flip the verdict. Try the Roku Streaming Stick HD check: https://jejak.base44.app/verdict/roku-streaming-stick-hd.html?uses=20&cap=200&s=1&ref=youtube
+> What would you need to know before buying it?
+
 ## Operations through 25 Jan
 
 The tool must stay live and public until winners are announced. Define who watches it and what happens when upstream breaks:
@@ -106,15 +137,24 @@ The tool must stay live and public until winners are announced. Define who watch
 - Keep a rollback path and a clear maintenance state; never let an upstream failure render a blank or fake verdict.
 - Refresh any featured shelf data on a schedule and show the fetched-at date on every verdict.
 
+### Failure-state verification runbook
+
+Already live-verified: `not_found` (`B08N5WRWNW`), unsupported input, missing-evidence INSUFFICIENT (Google AirPods Pro 3), and the successful budget-check path on live runs. The remaining failure paths need controlled upstream or secret conditions; do not mutate production secrets or cache rows while users may be active.
+
+- **Missing/invalid key:** in a staging function or maintenance window, unset or replace `MINDCASE_API_KEY` with a non-`mk_live_` value → expect `evidence_unavailable` and a labelled unavailable UI, never a verdict.
+- **401 / 402 / 429 / outage:** point a staging function at a failing mock or induce an upstream error → expect `evidence_unavailable` (or `upstream_code`), optionally a visibly dated stale snapshot when a cached product exists.
+- **Budget cap:** in staging, set `MINDCASE_BALANCE_FLOOR_USD` above the live balance → expect `budget_capped` on a cold product and a dated stale snapshot when a cached product exists; no new paid Mindcase run.
+- **Record for each:** request, response code, `upstream_code`, `stale`, `fetched_at`, and whether the UI showed a labelled unavailable/stale state. Add the result to this file and `docs/progress.md`; do not mark Gate 7 passed until all four upstream classes are exercised.
+
 ## Current build slice — deployed and live-verified 23 Dec 2026
 
 - **Access:** `MINDCASE_API_KEY` is configured in Base44 secrets (never in the client; the Mindcase console showed the account wallet with $20.00 credits). The function fails closed when the secret or upstream is unavailable.
 - **Deployed:** backend/entities published via sandbox writes and checkpoint `6b2b3f747734bdf4e83d96d5` (`POST /api/apps/…/deploy`, 23 Dec 2026); site built with `npx base44 --app-id 6ace77fd3de4615d81326900 build` (bundle carries the app id) and deployed with `site deploy --no-build -y`.
 - **What is live:**
   - `base44/shared/verdict.ts` — pure BUY / WAIT / PASS / INSUFFICIENT engine + Amazon and Google Shopping row normalisation, observed/reported/assumed/unknown tiers, cost-per-use flip, 16 tests.
-  - `base44/functions/breakTheFeed/entry.ts` — Mindcase Amazon products + reviews, two-stage cold lookup (`stage:"product"` starts/polls the `amazon/products` job and returns the product row as a provisional verdict; `stage:"reviews"` folds the 50-review sample into the cached row). The cold lookup has a 14s server budget (15s with response margin): if the product job is still queued/running it stores a pending-job marker in `VerdictCache` and returns `still_checking: true`; the next `stage:"product"` call resumes that same job instead of starting and charging a new one. 12h `VerdictCache` with truthful stale fallback, honest not-found/unavailable/partial states, allowlisted `VerdictEvent` tracking. A diagnostic `gate1Proof` action runs five fixed Google Shopping queries through `normalizeGoogleShoppingProduct` and returns the normalized product + verdict; the query list is allowlisted so it is not an open Mindcase proxy, and Google Shopping is not exposed in the UI yet.
-  - `src/pages/Verdict.jsx` + `/verdict` and `/verdict/:slug` routes — signed-out lookup, three-product curated shelf (`src/data/verdictFeatures.json`), verdict card, assumption sliders, evidence tiers, owner excerpts, unknowns and share copy.
-  - Build-generated crawler previews for the three featured verdicts at `/verdict/<slug>.html` plus `/verdict/<slug>/index.html`; the browser tidies the URL to `/verdict/<slug>`. Featured shares use the `.html` link with `uses`, `cap` and `s=1`; pasted non-featured links still use `/verdict?url=…` and have no static crawler preview yet.
+  - `base44/functions/breakTheFeed/entry.ts` — Mindcase Amazon products + reviews, two-stage cold lookup (`stage:"product"` starts/polls the `amazon/products` job and returns the product row as a provisional verdict; `stage:"reviews"` folds the 50-review sample into the cached row). The cold lookup has a 14s server budget (15s with response margin): if the product job is still queued/running it stores a pending-job marker in `VerdictCache` and returns `still_checking: true`; the next `stage:"product"` call resumes that same job instead of starting and charging a new one. 24h `VerdictCache` with truthful stale fallback, honest not-found/unavailable/partial states, allowlisted `VerdictEvent` tracking. Before every new paid Mindcase run it checks `GET /v1/balance` and refuses with `budget_capped` if the run would leave less than a $2.00 wallet floor (configurable via `MINDCASE_BALANCE_FLOOR_USD`); cached hits and resumed pending jobs skip that check, and an unreadable balance fails closed as `budget_unavailable`. A diagnostic `gate1Proof` action runs five fixed Google Shopping queries through `normalizeGoogleShoppingProduct` and returns the normalized product + verdict; the query list is allowlisted so it is not an open Mindcase proxy, and Google Shopping is not exposed in the UI yet.
+  - `src/pages/Verdict.jsx` + `/verdict` and `/verdict/:slug` routes — signed-out lookup, nine-product curated shelf across six categories (`src/data/verdictFeatures.json`: wireless earbuds, wired earbuds, Bluetooth tracker, streaming device, tablet, smart speaker), verdict card with the share CTA inside it, assumption sliders, evidence tiers, owner excerpts and unknowns. Hook copy tightened to “Paste an Amazon link. I'll read the current price and owner evidence, call it Buy, Wait or Pass, and show the assumption that changes my mind.”
+  - Build-generated crawler previews for all nine featured verdicts at `/verdict/<slug>.html` plus `/verdict/<slug>/index.html`; the browser tidies the URL to `/verdict/<slug>`. Featured shares use the `.html` link with `uses`, `cap` and `s=1`; pasted non-featured links still use `/verdict?url=…` and therefore keep the generic site OG card — fallback is the share text itself, which carries the verdict headline, per-use figure and “test the assumption” link (documented limitation, no static per-ASIN page).
 - **Live data smoke test (Amazon via Mindcase, 23 Dec 2026):**
 
 | ASIN | Product | Observed row | Default call (20 uses, $2 mark) | Cold time |
@@ -125,16 +165,30 @@ The tool must stay live and public until winners are announced. Define who watch
 
 `B08N5WRWNW` returned the labelled `not_found` state after ~10s. The cached JBL call returned `cached: true` in 2.07s. Production browser checks: the shelf opens the cached AirPods verdict, `/verdict/jbl-vibe-beam.html` tidies to `/verdict/jbl-vibe-beam` with the dated snapshot, the JBL uses slider flips Wait → Pass, and the copied featured share link contains `/verdict/jbl-vibe-beam.html?uses=20&cap=200&s=1`.
 
+**Nine-product featured shelf — verified live 23 Dec 2026.** Expanded `src/data/verdictFeatures.json` from 3 earbuds to 9 Amazon products across 6 categories; all 9 rows were already cached from the 23 Dec checks (no new Mindcase spend). Production browser check: `/verdict` lists the shelf (including AirTag, Roku Streaming Stick HD, iPad 11-inch and Echo Dot), clicking Roku renders **Buy** and the verdict card shows “Share this verdict”. All nine `/verdict/<slug>.html` pages return verdict-specific `og:title` / `og:description` live.
+
+| Featured product | ASIN | Category | Observed row | Default call |
+|---|---|---|---|---|
+| JBL Vibe Beam | `B0BQPNMXQV` | Wireless earbuds | $29.95 · 4.2★ · 42,642 ratings · 50 sampled · 30% ≤2★ | Wait |
+| Soundcore P20i | `B0BTYCRJSS` | Wireless earbuds | $22.99 · 4.4★ · 123,423 ratings · 50 sampled · 22% ≤2★ | Wait |
+| AirPods Pro 3 | `B0FQFB8FMG` | Wireless earbuds | $149.99 · 4.5★ · 20,288 ratings · 50 sampled · 14% ≤2★ | Pass |
+| Apple AirPods 5 | `B0HJB69GJL` | Wireless earbuds | $99.99 · 4.5★ · 1,306 ratings · 50 sampled · 14% ≤2★ | Wait |
+| Apple EarPods (USB-C) | `B0DCH8VDXF` | Wired earbuds | $19.00 · 4.5★ · 21,624 ratings · 50 sampled · 20% ≤2★ | Wait |
+| Apple AirTag (2nd gen) | `B0GJTFXNRX` | Bluetooth tracker | $23.00 · 4.6★ · 15,320 ratings · 50 sampled · 24% ≤2★ | Wait |
+| Roku Streaming Stick HD | `B0DXXYS4BJ` | Streaming device | $19.00 · 4.6★ · 28,360 ratings · 50 sampled · 10% ≤2★ | Buy |
+| Apple iPad 11-inch (A16) | `B0DZ77D5HL` | Tablet | $449.00 · 4.7★ · 31,455 ratings · 50 sampled · 8% ≤2★ | Pass |
+| Amazon Echo Dot (5th gen) | `B09B8V1LZ3` | Smart speaker | $39.99 · 4.7★ · 203,853 ratings · 50 sampled · 22% ≤2★ | Wait |
+
 - **Gate status after smoke test:**
-  - Gate 0 access: passed (key in Base44 secrets, $20 credits visible; contest terms recorded above; verified-user method still to confirm with Mindcase).
+  - Gate 0 access: passed (key in Base44 secrets, $20 credits visible; contest terms recorded above; live FAQ defines a user as “A real person who uses your tool. We check counts with you before winners are announced.” Direct confirmation of the verification method from @mindcase_co is still pending).
   - Gate 1 data: **passed on 23 Dec 2026** — 10 live products across two Mindcase sources (5 Amazon via product + review stages, 5 Google Shopping via the allowlisted `gate1Proof` action), **9/10 clean ingestion (90%, gate ≥80%)**. Every row flowed to a verdict without manual repair; the one failure (Google `Apple AirPods Pro 3`, no rating/review count) rendered INSUFFICIENT instead of a guessed call. Full table below. Google Shopping is proof-only and not exposed in the UI yet.
   - Gate 2 speed: **passed on the 23 Dec sample** — 15s cold-lookup deadline + still-checking state deployed via checkpoint `6b2bdf182ec745ab9e275b7b` (git hash `a3536e820917d4b5701b88253977765322fdf421`, `deployed_at` `2026-12-23T14:48:18.097637Z`). `stage:"product"` now starts the `amazon/products` job and polls it server-side within a 14s budget; if still queued/running it returns `still_checking: true` and stores a pending-job marker so the next call resumes the same job (no duplicate charge). Live Mindcase cold sample of 14 fresh ASINs: first response p50 **9.48s**, p95 **14.20s** (all ≤15s); 3/14 returned the honest still-checking state at 14.10–14.20s and resumed to the product row 1.28–2.49s later on the same job; the other 11 returned a product row on the first call (8.71–11.17s). Cached product rows measured **0.30s, 0.34s, 1.23s**; cached full verdict `B09B8V1LZ3` **0.56s** (cached p50 well inside ≤5s). Earlier browser check on `B0D1XD1ZV3` still stands for provisional call (2.5s) and review firm-up (28.7s). Not yet exercised in a real browser: the new still-checking card (API state verified live; UI branch built and linted). Two fresh rows from the earlier sample (Echo Dot 3rd gen, MacBook Air M3) returned no price and would render INSUFFICIENT — kept as data-quality observations; the formal Gate 1 proof below passes.
   - Gate 3 comprehension: not run (needs 7/10 testers).
-  - Gate 4 share: static preview pages exist and were checked by curl + browser, but real chat-client unfurling (iMessage/WhatsApp/Discord/X/LinkedIn) is still untested; non-featured pasted links have no static preview.
-  - Gate 5 honesty: not-found and insufficient-evidence states verified live; partial/stale, API failure/rate-limit/quota states are implemented but not yet exercised live.
-  - Gate 6 cost: live testing across the smoke test, speed sample and Gate 1 proof is roughly $0.65 at Mindcase list rates — confirm against billing; 12h cache, bounded polling and a 50-review cap are in place, but a hard monthly cap / simulated 100-user spike calculation remains.
-  - Gate 7 failure: `not_found` and the missing-evidence INSUFFICIENT path verified; outage/quota/rate-limit states still need live fault tests.
-- **Still pending:** comprehension test, real chat-client share test, cost/failure fault tests, organic distribution owner/calendar, and submission.
+  - Gate 4 share: all nine featured `.html` URLs now serve verdict-specific title/OG metadata to a live curl check, and the share CTA is inside the verdict card. X, TikTok and YouTube are logged in via ego-browser for launch; the X composer accepts the AirPods 5 preview link, but X shows no card preview until a post is published and no public post was made before the 26 Dec submission window. Real posted unfurling in X and other chat clients is still open; non-featured pasted links fall back to generic site OG metadata with the verdict headline/per-use in the share text.
+  - Gate 5 honesty: not-found and insufficient-evidence states verified live; partial/stale, API failure/rate-limit/quota and `budget_capped`/`budget_unavailable` states are implemented but not yet exercised live.
+  - Gate 6 cost: **guard and spike calculation in place; actual wallet reconciliation still open** — 24h cache, 50-review cap and the $2.00 balance floor hard stop are deployed; with 9 featured products, worst-case daily shelf refresh is $23.41 (above the $18 ceiling, so the floor stops late paid runs and cached/stale snapshots serve), the 100-unique-product spike is $7.65, and testing to date is ~$0.65; confirm actual Mindcase billing/wallet. Full calculation below.
+  - Gate 7 failure: `not_found` and the missing-evidence INSUFFICIENT path verified; outage/quota/rate-limit and budget-refusal states still need live fault tests (the balance check itself ran successfully on live cold/proof calls).
+- **Still pending:** comprehension test, real posted chat-client share test, live outage/quota/rate-limit fault tests, actual Mindcase billing reconciliation, organic distribution owner/calendar (accounts for X/TikTok/YouTube are logged in and ready from 26 Dec), and submission.
 
 ### Gate 1 data proof — 23 Dec 2026
 
@@ -154,6 +208,21 @@ Method: 5 Amazon ASINs through `stage:"product"` then `stage:"reviews"` (the fix
 | Google | PlayStation 5 Slim Console (GameStop) | $689.99 · 4.6★ · 20,000 reviews | Pass | yes |
 
 **Result: 9/10 clean (90%) — Gate 1 passes.** Ingestion failure: the Google Shopping row for `Apple AirPods Pro 3` returned no rating or review count; it was kept as a visible failure and produced INSUFFICIENT rather than a guessed verdict.
+
+### Gate 6 cost proof — 23 Dec 2026
+
+Deployed in checkpoint `6b2be8268360010c591eb212` (git hash `561b91ec6a0b713b581582db838e4348f055e350`, `deployed_at` `2026-12-23T15:26:58.883284Z`).
+
+**Pricing and caps.** Mindcase list rates: Amazon products $0.0015/product; Amazon reviews $0.0015/review; Google Shopping $0.003/result. The function caps reviews at 50 rows, so one cold Amazon product with a full review sample costs at most **$0.0765** ($0.0015 + 50 × $0.0015). Product cache TTL is **24h**; repeated checks inside the TTL are $0. The proof-only Google action requests one result ($0.003).
+
+**Hard ceiling.** Before every new paid Mindcase run the function reads `GET /v1/balance`; if the run would leave less than the **$2.00** floor it returns `budget_capped` (or a dated cached snapshot), and an unreadable balance fails closed as `budget_unavailable`. That caps total contest-window spend at **$18.00** of the $20 credits and, unlike a monthly cap, does not reset at a month boundary. `MINDCASE_BALANCE_FLOOR_USD` can raise the floor. Cached hits and resumed pending jobs do not start a new charge and skip the check. Limitation: the balance check is pre-flight, not an atomic ledger — concurrent in-flight runs could overshoot by at most their own cost (≤$0.0765 each for Amazon).
+
+**Shelf cost update — 9 featured products (23 Dec 2026).** The shelf grew from 3 to 9 products, all already cached from the earlier Gate 1/speed checks; no new Mindcase spend was needed to populate it.
+- Worst-case daily refresh of all nine featured products for 34 days: 9 × $0.0765 × 34 = **$23.41** — above the $18.00 cap and the $20 credits, so if every featured product were refreshed every day the $2.00 balance floor would stop new paid runs before 25 Jan (cached/stale snapshots still serve; no overspend).
+- Realistic shelf cost depends on which featured checks people open: one full day of all nine is **$0.69**; one hot product refresh is **$0.0765**. Featured product rows already cached today are $0.
+- 100-user spike where every user pastes a unique cold Amazon product: 100 × $0.0765 = **$7.65**.
+- Live testing to date: roughly **$0.65** at list rates (unchanged; shelf rows were cached).
+- Combined worst-case shelf + 100 unique cold products: **$31.71**, which the $2.00 floor caps at $18.00 of spend; the function returns the labelled capped/stale state rather than overspending. Monitor usage and consider trimming/aging the shelf if refresh spend runs hot before 25 Jan.
 
 ## Main risks
 

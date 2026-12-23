@@ -99,7 +99,7 @@ const VERDICT_COLOR = {
   INSUFFICIENT: "var(--j-ink-soft)",
 };
 
-function VerdictCard({ result, product, uses }) {
+function VerdictCard({ result, product, uses, onShare, shared }) {
   const currency = product.currency;
   const verdictCode = result.verdict === "INSUFFICIENT" ? "NO CALL" : result.verdict;
   return (
@@ -149,6 +149,14 @@ function VerdictCard({ result, product, uses }) {
           <MarginNote tone="stamp">{result.whatWouldChange}</MarginNote>
         </div>
       )}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-journal-rule pt-3">
+        <p className="font-grotesk text-[12px] leading-relaxed text-journal-ink-soft">
+          Send it to someone — they can move the slider and test the assumption.
+        </p>
+        <JournalButton onClick={onShare} className="min-h-[40px]">
+          {shared ? "Verdict copied" : "Share this verdict"}
+        </JournalButton>
+      </div>
     </motion.div>
   );
 }
@@ -165,6 +173,7 @@ export default function Verdict() {
   const startedFromShare = searchParams.get("s") === "1";
   const refCode = (searchParams.get("ref") || "").slice(0, 40);
   const visitorId = useMemo(() => getVisitorId(), []);
+  const featuredCategoryCount = useMemo(() => new Set(featuredVerdicts.map((item) => item.category)).size, []);
 
   const [input, setInput] = useState(initialInput);
   const [status, setStatus] = useState("idle"); // idle | loading | checking | ready | unavailable
@@ -444,8 +453,8 @@ export default function Verdict() {
             Should you <em className="italic text-journal-stamp">buy it?</em>
           </h1>
           <p className="mt-4 max-w-xl font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
-            Paste an Amazon product. I&rsquo;ll read the current price and owner evidence, then call it
-            buy, wait or pass — and show what would change my mind.
+            Paste an Amazon link. I&rsquo;ll read the current price and owner evidence, call it
+            Buy, Wait or Pass, and show the assumption that changes my mind.
           </p>
         </motion.div>
 
@@ -465,7 +474,7 @@ export default function Verdict() {
               placeholder="https://www.amazon.com/dp/..."
               className="min-h-[44px] flex-1 border border-journal-rule bg-journal-paper px-3 py-2 font-grotesk text-sm text-journal-ink placeholder:text-journal-ink-soft/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
             />
-            <JournalButton type="submit" disabled={status === "loading" || status === "checking"} className="min-h-[44px]">
+            <JournalButton type="submit" disabled={status === "loading" || status === "checking"} className="min-h-[44px] w-full sm:w-auto">
               {status === "loading" || status === "checking" ? "Reading the evidence…" : "Get the verdict"}
             </JournalButton>
           </div>
@@ -478,7 +487,7 @@ export default function Verdict() {
           <div className="mt-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-stamp">
-                Featured checks · live Mindcase rows
+                Featured checks · {featuredVerdicts.length} live Mindcase rows · {featuredCategoryCount} categories
               </p>
               <span className="font-plexmono text-[9px] uppercase tracking-[0.1em] text-journal-ink-soft">
                 cached with fetched time · no account
@@ -505,7 +514,7 @@ export default function Verdict() {
               ))}
             </div>
             <p className="mt-2 font-grotesk text-[12px] leading-relaxed text-journal-ink-soft">
-              The shelf uses the same Mindcase rows as a pasted link; each verdict shows when its evidence was fetched.
+              Each featured row is already cached, so it opens quickly; each verdict shows when its evidence was fetched. Pasted Amazon links use the same flow.
             </p>
           </div>
         )}
@@ -596,7 +605,7 @@ export default function Verdict() {
               </div>
             </div>
 
-            <VerdictCard result={result} product={product} uses={uses} />
+            <VerdictCard result={result} product={product} uses={uses} onShare={shareVerdict} shared={shared} />
 
             <div className="border border-journal-rule bg-journal-card p-5">
               <p className="font-plexmono text-[10px] uppercase tracking-[0.16em] text-journal-stamp">
@@ -727,9 +736,6 @@ export default function Verdict() {
             )}
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-2">
-              <JournalButton onClick={shareVerdict}>
-                {shared ? "Verdict copied" : "Share this verdict"}
-              </JournalButton>
               <JournalButton variant="secondary" onClick={reset}>
                 Check another product
               </JournalButton>

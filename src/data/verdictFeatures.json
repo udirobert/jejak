@@ -19,5 +19,47 @@
     "label": "AirPods Pro 3",
     "category": "Wireless earbuds",
     "preview": "Snapshot 23 Dec 2026: at 20 uses, $149.99 is $7.50 per use — more than three times a $2.00 mark, so Jejak says Pass. Open it to see the dated evidence and change the assumption."
+  },
+  {
+    "slug": "airpods-5",
+    "asin": "B0HJB69GJL",
+    "label": "Apple AirPods 5",
+    "category": "Wireless earbuds",
+    "preview": "Snapshot 23 Dec 2026: at 20 uses, $99.99 is $5.00 per use — above a $2.00 mark, so Jejak says Wait; it reaches that mark at 50 uses. Open it to change the assumption."
+  },
+  {
+    "slug": "earpods-usbc",
+    "asin": "B0DCH8VDXF",
+    "label": "Apple EarPods (USB-C)",
+    "category": "Wired earbuds",
+    "preview": "Snapshot 23 Dec 2026: at 20 uses, $19.00 is $0.95 per use — under a $2.00 mark, but 20% of 50 sampled owner reviews sit at 2★ or below, so Jejak says Wait. Open it to change the assumption."
+  },
+  {
+    "slug": "airtag-2nd-gen",
+    "asin": "B0GJTFXNRX",
+    "label": "Apple AirTag (2nd gen)",
+    "category": "Bluetooth tracker",
+    "preview": "Snapshot 23 Dec 2026: at 20 uses, $23.00 is $1.15 per use — under a $2.00 mark, but 24% of 50 sampled owner reviews sit at 2★ or below, so Jejak says Wait. Open it to change the assumption."
+  },
+  {
+    "slug": "roku-streaming-stick-hd",
+    "asin": "B0DXXYS4BJ",
+    "label": "Roku Streaming Stick HD",
+    "category": "Streaming device",
+    "preview": "Snapshot 23 Dec 2026: at 20 uses, $19.00 is $0.95 per use — under a $2.00 mark, and 10% of 50 sampled owner reviews sit at 2★ or below, so Jejak says Buy. Open it to change the assumption."
+  },
+  {
+    "slug": "ipad-11-a16",
+    "asin": "B0DZ77D5HL",
+    "label": "Apple iPad 11-inch (A16)",
+    "category": "Tablet",
+    "preview": "Snapshot 23 Dec 2026: at 20 uses, $449.00 is $22.45 per use — more than three times a $2.00 mark, so Jejak says Pass. Open it to see the dated evidence and change the assumption."
+  },
+  {
+    "slug": "echo-dot-5th-gen",
+    "asin": "B09B8V1LZ3",
+    "label": "Amazon Echo Dot (5th gen)",
+    "category": "Smart speaker",
+    "preview": "Snapshot 23 Dec 2026: at 20 uses, $39.99 is $2.00 per use — at a $2.00 mark, but 22% of 50 sampled owner reviews sit at 2★ or below, so Jejak says Wait. Open it to change the assumption."
   }
 ]
