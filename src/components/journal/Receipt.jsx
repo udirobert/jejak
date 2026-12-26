@@ -4,9 +4,9 @@ import { formatMoney } from "@/lib/money";
 import MarginNote from "./MarginNote";
 
 const zigzagMask = {
-  WebkitMaskImage:
+  WebkitMask:
     "conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 14px 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 51% repeat-x, linear-gradient(#000 0 0) center / 100% calc(100% - 20px) no-repeat",
-  maskImage:
+  mask:
     "conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 14px 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 51% repeat-x, linear-gradient(#000 0 0) center / 100% calc(100% - 20px) no-repeat",
 };
 
