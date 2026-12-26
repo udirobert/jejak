@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { motion, animate, useReducedMotion } from "framer-motion";
+import { motion, animate, useReducedMotion, useInView } from "framer-motion";
 import { useApp } from "@/lib/AppContext";
 import { featuredDungarees as item, featuredPaths } from "@/data/featuredDungarees";
 import { defaultScenario, trueCost, wearDecision } from "@/lib/priceDesk";
@@ -93,6 +93,68 @@ function EarbudArt() {
       </g>
       <path d="M30 84 Q60 76 92 84" fill="none" stroke="var(--j-rule)" strokeWidth="2.4" strokeDasharray="4 5" />
     </svg>
+  );
+}
+
+// The specimen film, moved verbatim from the legacy landing rows: same
+// in-view autoplay/pause logic, same controls and accessibility.
+function JournalFilm() {
+  const ref = useRef(null);
+  const videoRef = useRef(null);
+  const inView = useInView(ref, { margin: "-12% 0px -12% 0px" });
+  const reduce = useReducedMotion();
+  const userPaused = useRef(false);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (inView && !reduce && !userPaused.current) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  }, [inView, reduce]);
+
+  const toggle = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      userPaused.current = false;
+      video.play().catch(() => {});
+    } else {
+      userPaused.current = true;
+      video.pause();
+    }
+  };
+
+  return (
+    <figure ref={ref} className="ld-film">
+      <video
+        ref={videoRef}
+        src="/assets/adobe/field-journal-loop.mp4"
+        poster="/assets/adobe/key-art.jpg"
+        className="ld-film-video"
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        aria-label="A hand-drawn field journal opens to a blank specimen page"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      />
+      <div className="ld-film-scrim" aria-hidden="true" />
+      <figcaption className="ld-film-overlay-caption">
+        specimen film · the journal opens
+      </figcaption>
+      <button
+        type="button"
+        onClick={toggle}
+        className="ld-film-toggle"
+      >
+        {playing ? "Pause film" : "Play film"}
+      </button>
+    </figure>
   );
 }
 
@@ -383,49 +445,84 @@ export default function LandingDecision() {
       <section id="how" className="ld-how" aria-label="What is behind the numbers">
         <p className="ld-kicker">Understand</p>
         <h2 className="ld-h2" style={displayFont}>What&rsquo;s behind the numbers?</h2>
-        <details id="ld-receipt" className="ld-receipt">
-          <summary className="ld-receipt-summary">
-            <span className="ld-receipt-tab">How I calculated cost per wear</span>
-            <span className="ld-receipt-total">{money(cost.delivered)}</span>
-          </summary>
-          <div className="ld-receipt-body">
-            <p className="ld-receipt-line">
-              <span>{item.name} — {item.detail}</span>
-              <span>{money(item.price)}</span>
+        <div className="ld-receipt-wrap">
+          <article id="ld-receipt" className="ld-receipt" tabIndex={-1} aria-label="Cost-per-wear workings, written out">
+            <header className="ld-receipt-head">
+              <p className="ld-receipt-title">Jejak · cost-per-wear workings</p>
+              <p className="ld-receipt-checked">— checked {item.checked} —</p>
+            </header>
+            <div className="ld-receipt-lines">
+              <p className="ld-receipt-line">
+                <span className="ld-receipt-label">
+                  {item.name}
+                  <span className="ld-receipt-variant">{item.detail}</span>
+                </span>
+                <span className="ld-leader" aria-hidden="true" />
+                <span className="ld-receipt-amount">{money(item.price)}</span>
+              </p>
+              <p className="ld-receipt-line">
+                <span className="ld-receipt-label">Delivery, standard</span>
+                <span className="ld-leader" aria-hidden="true" />
+                <span className="ld-receipt-amount">{money(item.shipping)}</span>
+              </p>
+              <p className="ld-receipt-line ld-receipt-line--total">
+                <span className="ld-receipt-label">Delivered</span>
+                <span className="ld-leader" aria-hidden="true" />
+                <span className="ld-receipt-amount">{money(cost.delivered)}</span>
+              </p>
+            </div>
+            <p className="ld-receipt-maths">
+              <span className="ld-receipt-maths-text">
+                {money(cost.delivered)} ÷ {wears} {wearWord} = {money(cost.perWear)} a wear
+              </span>
+              <svg className="ld-receipt-maths-ellipse" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true">
+                <path
+                  d="M 14 32 C 10 12, 140 4, 248 8 C 294 11, 298 28, 292 42 C 284 60, 100 61, 44 56 C 12 53, 4 44, 13 26"
+                  fill="none"
+                  stroke="var(--j-stamp)"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+              </svg>
             </p>
-            <p className="ld-receipt-line">
-              <span>Delivery, standard</span>
-              <span>{money(item.shipping)}</span>
-            </p>
-            <p className="ld-receipt-line ld-receipt-line--total">
-              <span>Delivered</span>
-              <span>{money(cost.delivered)}</span>
-            </p>
-            <p className="ld-receipt-formula">
-              {money(cost.delivered)} ÷ {wears} {wearWord} = {money(cost.perWear)} per wear
-            </p>
-            <dl className="ld-receipt-facts">
-              <div>
-                <dt>
+            <ul className="ld-receipt-facts">
+              <li className="ld-receipt-fact-row">
+                <span className="ld-chip ld-chip--source">Source</span>
+                <span className="ld-receipt-fact">
                   <a href={item.url} target="_blank" rel="noreferrer">{money(item.price)} price</a>
                   {" + "}
                   <a href={item.deliveryUrl} target="_blank" rel="noreferrer">{money(item.shipping)} delivery</a>
-                </dt>
-                <dd>source · brand listing, checked {item.checked}</dd>
-              </div>
-              <div>
-                <dt>{wears} {wearWord} · {money(cost.delivered)} pair</dt>
-                <dd>Assumption · adjustable on the tape</dd>
-              </div>
-              <div>
-                <dt>{price(defaults.alternativeCost)} pair · {defaults.alternativeWears} wears</dt>
-                <dd>Assumption · illustrative stand-in, not a real listing</dd>
-              </div>
-              <div>
-                <dt>{money(cost.perWear)} vs {decision ? money(decision.alternativePerWear) : "—"} per wear</dt>
-                <dd>Derived · same numbers, live</dd>
-              </div>
-            </dl>
+                  <span className="ld-receipt-fact-note">brand listing, checked {item.checked}</span>
+                </span>
+              </li>
+              <li className="ld-receipt-fact-row">
+                <span className="ld-chip ld-chip--assumption">Assumption</span>
+                <span className="ld-receipt-fact">
+                  {wears} {wearWord} · {money(cost.delivered)} pair
+                  <span className="ld-receipt-fact-note">adjustable on the tape</span>
+                </span>
+                <span className="ld-receipt-aside">
+                  <svg viewBox="0 0 34 20" className="ld-receipt-aside-arrow" aria-hidden="true">
+                    <path d="M 32 2 C 22 3, 12 7, 5 15 M 5 15 l -2 -6 M 5 15 l 6 -2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  you control this one
+                </span>
+              </li>
+              <li className="ld-receipt-fact-row">
+                <span className="ld-chip ld-chip--assumption">Assumption</span>
+                <span className="ld-receipt-fact">
+                  {price(defaults.alternativeCost)} pair · {defaults.alternativeWears} wears
+                  <span className="ld-receipt-fact-note">illustrative stand-in, not a real listing</span>
+                </span>
+              </li>
+              <li className="ld-receipt-fact-row">
+                <span className="ld-chip ld-chip--derived">Derived</span>
+                <span className="ld-receipt-fact">
+                  {money(cost.perWear)} vs {decision ? money(decision.alternativePerWear) : "—"} per wear
+                  <span className="ld-receipt-fact-note">same numbers, live</span>
+                </span>
+              </li>
+            </ul>
             <p className="ld-receipt-back">
               <a
                 href="#decide"
@@ -438,26 +535,35 @@ export default function LandingDecision() {
                 ← Adjust the wears
               </a>
             </p>
-          </div>
-        </details>
+          </article>
+        </div>
       </section>
 
       {/* ── 04 · Remember ─────────────────────────────────────── */}
       <section className="ld-remember" aria-label="Keep the receipt of your decision">
-        <p className="ld-kicker">Remember</p>
-        <h2 className="ld-h2" style={displayFont}>Remember why you bought it.</h2>
-        <p className="ld-remember-copy">
-          Keep the prices and the assumptions, and check later whether they changed.
-          It records what you <em>assumed</em>, not what&rsquo;s true.
-        </p>
-        <div className="ld-sealcard">
-          <p className="ld-sealcard-badge">Example · not sealed</p>
-          <p className="ld-sealcard-line">
-            {item.name} · {wears} {wearWord} · {money(cost.perWear)} per wear
-          </p>
-          <Link to={featuredPaths.market} onClick={openExample} className="ld-cta-quiet">
-            Continue to seal this example →
-          </Link>
+        <div className="ld-remember-inner">
+          <div className="ld-remember-copycol">
+            <p className="ld-kicker">Remember</p>
+            <h2 className="ld-h2" style={displayFont}>Remember why you bought it.</h2>
+            <p className="ld-remember-copy">
+              Keep the prices and the assumptions, and check later whether they changed.
+              It records what you <em>assumed</em>, not what&rsquo;s true.
+            </p>
+            <div className="ld-sealcard">
+              <p className="ld-sealcard-badge">Example · not sealed</p>
+              <p className="ld-sealcard-line">
+                {item.name} · {wears} {wearWord} · {money(cost.perWear)} per wear
+              </p>
+              <p className="ld-sealcard-print">fingerprint: written when you seal it</p>
+              <Link to={featuredPaths.market} onClick={openExample} className="ld-cta-quiet">
+                Continue to seal this example →
+              </Link>
+            </div>
+          </div>
+          <div className="ld-film-specimen">
+            <JournalFilm />
+            <p className="ld-film-caption">the journal · every decision gets a page</p>
+          </div>
         </div>
       </section>
     </div>

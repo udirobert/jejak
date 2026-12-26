@@ -568,115 +568,239 @@
 
 .ld-how {
   border-top: 1px solid var(--j-rule);
-  padding: 2rem 1rem 2.5rem;
+  padding: 2rem 1rem 3rem;
 }
-@media (min-width: 768px) { .ld-how { padding: 3rem 2.5rem 3.5rem; } }
+@media (min-width: 768px) { .ld-how { padding: 3rem 2.5rem 4rem; } }
 .ld-how > * { max-width: 720px; margin-left: auto; margin-right: auto; }
 .ld-how > .ld-h2 { margin-top: 0.4rem; }
 
-.ld-receipt {
-  margin-top: 1.25rem;
-  border: 1px solid var(--j-rule);
-  background: var(--j-card);
-  /* perforated top edge */
-  clip-path: polygon(
-    0% 6px, 3% 0%, 9% 6px, 15% 0%, 21% 6px, 27% 0%, 33% 6px, 39% 0%,
-    45% 6px, 51% 0%, 57% 6px, 63% 0%, 69% 6px, 75% 0%, 81% 6px, 87% 0%,
-    93% 6px, 100% 0%, 100% 100%, 0% 100%
-  );
-  box-shadow: 0 10px 26px -14px rgba(30, 27, 22, 0.3);
+/* The receipt is a physical artifact: the wrap carries the rotation, the
+   hard offset shadow and the washi pin, because the zigzag mask on the
+   receipt itself would clip all three. */
+.ld-receipt-wrap {
+  position: relative;
+  margin-top: 2rem;
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 430px;
+  transform: rotate(-1deg);
+  filter: drop-shadow(5px 6px 0 rgba(30, 27, 22, 0.16));
 }
-.ld-receipt-summary {
-  list-style: none;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.85rem 1rem 0.65rem;
-  min-height: 44px;
-  cursor: pointer;
+/* washi tape pin */
+.ld-receipt-wrap::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 92px;
+  height: 22px;
+  opacity: 0.85;
+  background: color-mix(in srgb, var(--ld-ochre) 45%, transparent);
+  transform: translateX(-50%) rotate(2deg);
+  clip-path: polygon(2% 4%, 98% 0, 100% 96%, 0 100%);
+  z-index: 2;
 }
-.ld-receipt-summary::-webkit-details-marker { display: none; }
-.ld-receipt-summary:focus-visible {
+.ld-receipt-wrap:has(.ld-receipt:focus-visible) {
   outline: 2px solid var(--j-stamp);
-  outline-offset: -2px;
+  outline-offset: 8px;
 }
-.ld-receipt-tab {
+
+/* thermal paper: zigzag-torn top AND bottom, same conic-gradient mask
+   technique as the Receipt primitive */
+.ld-receipt {
+  --ld-zigzag:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 14px 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 51% repeat-x,
+    linear-gradient(#000 0 0) center / 100% calc(100% - 20px) no-repeat;
+  /* the mask shorthand, not mask-image: the longhand rejects the
+     position/size/repeat layers and the whole zigzag computes to none */
+  -webkit-mask: var(--ld-zigzag);
+  mask: var(--ld-zigzag);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 26px, rgba(30, 27, 22, 0.018) 26px 27px),
+    linear-gradient(#f8f2e4, var(--j-card) 30%);
+  padding: 2.3rem 1.35rem 2.3rem;
   font-family: var(--font-mono, monospace);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--j-ink-soft);
-}
-.ld-receipt-tab::before {
-  content: "+ ";
-  color: var(--j-stamp);
-  font-weight: 700;
-}
-.ld-receipt[open] .ld-receipt-tab::before { content: "– "; }
-.ld-receipt-total {
-  font-family: var(--font-display, serif);
-  font-size: 22px;
   color: var(--j-ink);
 }
-.ld-receipt-body {
+.ld-receipt:focus { outline: none; }
+
+.ld-receipt-head { text-align: center; }
+.ld-receipt-title {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--j-ink);
+}
+.ld-receipt-checked {
+  margin-top: 0.2rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--j-ink-soft);
+}
+
+.ld-receipt-lines {
+  margin-top: 0.9rem;
   border-top: 1px dashed var(--j-rule);
-  padding: 0.9rem 1rem 1rem;
+  padding-top: 0.7rem;
 }
 .ld-receipt-line {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-family: var(--font-mono, monospace);
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.22rem 0;
   font-size: 12px;
-  color: var(--j-ink);
-  padding: 0.2rem 0;
+}
+.ld-receipt-label { flex-shrink: 1; min-width: 0; }
+.ld-receipt-variant {
+  display: block;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--j-ink-soft);
+}
+.ld-leader {
+  flex: 1 0 12px;
+  border-bottom: 2px dotted color-mix(in srgb, var(--j-ink-soft) 65%, transparent);
+  transform: translateY(-3px);
+}
+.ld-receipt-amount {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 .ld-receipt-line--total {
-  border-top: 1px dashed var(--j-rule);
-  margin-top: 0.35rem;
-  padding-top: 0.45rem;
+  border-top: 3px double var(--j-ink);
+  margin-top: 0.4rem;
+  padding-top: 0.5rem;
   font-weight: 700;
 }
-.ld-receipt-formula {
-  margin-top: 0.5rem;
-  border: 1px solid var(--j-rule);
-  background: var(--j-paper);
-  padding: 0.4rem 0.6rem;
-  font-family: var(--font-mono, monospace);
-  font-size: 12px;
-  font-weight: 700;
+
+/* the live calculation — pencil maths, the emotional centre */
+.ld-receipt-maths {
+  position: relative;
+  margin-top: 1.15rem;
+  padding: 0.55rem 0.4rem;
   text-align: center;
+}
+.ld-receipt-maths-text {
+  position: relative;
+  z-index: 1;
+  font-family: "Caveat", cursive;
+  font-size: clamp(24px, 7vw, 30px);
+  line-height: 1.15;
   color: var(--j-ink);
+  transform: rotate(-1deg);
+  display: inline-block;
 }
+.ld-receipt-maths-ellipse {
+  position: absolute;
+  inset: -4px -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 8px);
+  pointer-events: none;
+}
+
+/* fact rows with ink stamps */
 .ld-receipt-facts {
-  margin-top: 0.9rem;
+  margin-top: 1rem;
+  border-top: 1px dashed var(--j-rule);
+  padding: 0.8rem 0 0;
   display: grid;
-  gap: 0.6rem;
+  gap: 0.7rem;
+  list-style: none;
 }
-.ld-receipt-facts dt {
+.ld-receipt-fact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.55rem;
+}
+.ld-chip {
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-top: 0.1rem;
+  display: inline-block;
+  border: 1.5px solid var(--j-ink);
+  border-radius: 2px;
+  padding: 0.06rem 0.34rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.ld-chip--source {
+  color: var(--j-ink);
+  border-color: var(--j-ink);
+  transform: rotate(-2deg);
+}
+.ld-chip--assumption {
+  color: var(--j-stamp);
+  border-color: var(--j-stamp);
+  transform: rotate(1.4deg);
+}
+.ld-chip--derived {
+  color: var(--j-ink-soft);
+  border-color: var(--j-ink-soft);
+  border-style: dashed;
+  transform: rotate(-1deg);
+}
+.ld-receipt-fact {
+  flex: 1 1 180px;
   font-family: var(--font-body, sans-serif);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--j-ink);
 }
-.ld-receipt-facts dt a {
+.ld-receipt-fact a {
   color: var(--j-ink);
   text-decoration: underline;
   text-decoration-color: var(--j-stamp);
   text-underline-offset: 3px;
 }
-.ld-receipt-facts dd {
+.ld-receipt-fact a:focus-visible {
+  outline: 2px solid var(--j-stamp);
+  outline-offset: 2px;
+}
+.ld-receipt-fact-note {
+  display: block;
   font-family: var(--font-mono, monospace);
-  font-size: 10px;
+  font-size: 9px;
+  font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.09em;
   color: var(--j-ink-soft);
 }
+.ld-receipt-aside {
+  flex-basis: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.15rem;
+  margin: -0.15rem 0 0 1.2rem;
+  font-family: "Caveat", cursive;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--j-ink-soft);
+  transform: rotate(-1.5deg);
+}
+.ld-receipt-aside-arrow {
+  width: 26px;
+  height: 15px;
+  flex-shrink: 0;
+  margin-top: -2px;
+}
+
 .ld-receipt-back {
-  margin-top: 0.9rem;
+  margin-top: 1rem;
   border-top: 1px dashed var(--j-rule);
-  padding-top: 0.6rem;
+  padding-top: 0.65rem;
+  text-align: center;
 }
 .ld-receipt-back a {
   font-family: var(--font-body, sans-serif);
@@ -700,7 +824,20 @@
 }
 @media (min-width: 768px) { .ld-remember { padding: 3rem 2.5rem 4rem; } }
 .ld-remember > * { max-width: 720px; margin-left: auto; margin-right: auto; }
-.ld-remember > .ld-h2 { margin-top: 0.4rem; }
+.ld-remember > .ld-remember-inner { max-width: 1000px; }
+.ld-remember .ld-h2 { margin-top: 0.4rem; }
+
+.ld-remember-inner {
+  display: grid;
+  gap: 2.25rem;
+}
+@media (min-width: 900px) {
+  .ld-remember-inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    gap: 3rem;
+  }
+}
 
 .ld-remember-copy {
   margin-top: 0.8rem;
@@ -710,32 +847,167 @@
   color: var(--j-ink-soft);
 }
 
+/* the seal preview as a physical ticket — same torn edge as the spread
+   tickets, carried on ::before so it can't clip the diagonal stamp */
 .ld-sealcard {
-  margin-top: 1.1rem;
+  position: relative;
+  margin-top: 1.5rem;
+  padding: 1.85rem 1.1rem 1rem;
+  transform: rotate(-1.1deg);
+  filter: drop-shadow(3px 4px 0 rgba(30, 27, 22, 0.14));
+}
+.ld-sealcard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   border: 1px solid var(--j-rule);
   background: var(--j-paper);
-  padding: 1rem 1.1rem;
-  transform: rotate(-0.8deg);
-  box-shadow: 0 10px 24px -14px rgba(30, 27, 22, 0.35);
+  clip-path: polygon(
+    0% 3%, 5% 0%, 13% 2.5%, 23% 0%, 34% 2.5%, 45% 0%, 56% 2.5%, 67% 0%,
+    78% 2.5%, 89% 0%, 97% 2.5%, 100% 0%, 100% 97%, 95% 100%, 87% 97.5%,
+    77% 100%, 66% 97.5%, 55% 100%, 44% 97.5%, 33% 100%, 22% 97.5%, 12% 100%,
+    4% 97.5%, 0% 100%
+  );
 }
+/* the stamp straddles the ticket's torn top edge, half in half out —
+   the extra top padding keeps it clear of the content line */
 .ld-sealcard-badge {
+  position: absolute;
+  top: -0.72rem;
+  right: 0.9rem;
   display: inline-block;
-  border: 1.5px solid var(--j-ink-soft);
+  border: 2px solid var(--j-stamp);
+  border-radius: 3px;
+  padding: 0.14rem 0.5rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  white-space: nowrap;
+  color: var(--j-stamp);
+  transform: rotate(-8deg);
+  background: color-mix(in srgb, var(--j-paper) 82%, transparent);
+}
+.ld-sealcard-line {
+  margin-top: 0.35rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--j-ink);
+}
+.ld-sealcard-print {
+  display: inline-block;
+  margin-top: 0.6rem;
+  border: 1px dashed color-mix(in srgb, var(--j-ink-soft) 75%, transparent);
   border-radius: 2px;
-  padding: 0.1rem 0.45rem;
+  padding: 0.18rem 0.45rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  color: var(--j-ink-soft);
+}
+.ld-sealcard .ld-cta-quiet { display: inline-block; margin-top: 0.7rem; }
+
+/* the specimen film, pinned up with washi tape */
+.ld-film-specimen {
+  position: relative;
+  margin-top: 0.5rem;
+  transform: rotate(0.9deg);
+}
+@media (min-width: 900px) {
+  .ld-film-specimen { margin-top: 0; }
+}
+.ld-film-specimen::before,
+.ld-film-specimen::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  height: 21px;
+  opacity: 0.85;
+  z-index: 2;
+}
+.ld-film-specimen::before {
+  left: 7%;
+  width: 78px;
+  background: color-mix(in srgb, var(--j-stamp) 30%, transparent);
+  transform: rotate(-5deg);
+  clip-path: polygon(2% 0, 98% 4%, 100% 96%, 0 100%);
+}
+.ld-film-specimen::after {
+  right: 6%;
+  width: 70px;
+  background: color-mix(in srgb, var(--ld-ochre) 45%, transparent);
+  transform: rotate(4deg);
+  clip-path: polygon(0 4%, 96% 0, 100% 100%, 2% 96%);
+}
+.ld-film-caption {
+  margin-top: 0.6rem;
+  text-align: center;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--j-ink-soft);
+}
+
+/* the film itself — same look it had in the legacy rows */
+.ld-film {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--j-rule);
+  background: var(--j-card);
+  box-shadow: 0 20px 46px -22px rgba(30, 27, 22, 0.38);
+  margin: 0;
+}
+.ld-film-video {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  display: block;
+}
+.ld-film-scrim {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 6rem;
+  background: linear-gradient(to top, rgba(30, 27, 22, 0.45), transparent);
+}
+.ld-film-overlay-caption {
+  pointer-events: none;
+  position: absolute;
+  bottom: 0.75rem;
+  left: 1rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: color-mix(in srgb, var(--j-paper) 95%, transparent);
+}
+.ld-film-toggle {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 0.75rem;
+  min-height: 36px;
+  border: 1px solid color-mix(in srgb, var(--j-paper) 60%, transparent);
+  background: rgba(30, 27, 22, 0.45);
+  padding: 0.25rem 0.625rem;
   font-family: var(--font-mono, monospace);
   font-size: 9px;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--j-ink-soft);
+  letter-spacing: 0.12em;
+  color: var(--j-paper);
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+  transition: background 140ms ease;
 }
-.ld-sealcard-line {
-  margin-top: 0.6rem;
-  font-family: var(--font-mono, monospace);
-  font-size: 12px;
-  color: var(--j-ink);
+.ld-film-toggle:hover { background: rgba(30, 27, 22, 0.65); }
+.ld-film-toggle:focus-visible {
+  outline: 2px solid var(--j-stamp);
+  outline-offset: 2px;
 }
-.ld-sealcard .ld-cta-quiet { display: inline-block; margin-top: 0.6rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .ld-ticket, .ld-spread, .ld-shelf-card { transform: none; }

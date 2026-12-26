@@ -128,66 +128,6 @@ function LegworkLetter() {
 
 const displayFont = { fontVariationSettings: '"opsz" 144, "SOFT" 50, "WONK" 1' };
 
-function JournalFilm() {
-  const ref = useRef(null);
-  const videoRef = useRef(null);
-  const inView = useInView(ref, { margin: "-12% 0px -12% 0px" });
-  const reduce = useReducedMotion();
-  const userPaused = useRef(false);
-  const [playing, setPlaying] = useState(false);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (inView && !reduce && !userPaused.current) {
-      video.play().catch(() => {});
-    } else {
-      video.pause();
-    }
-  }, [inView, reduce]);
-
-  const toggle = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) {
-      userPaused.current = false;
-      video.play().catch(() => {});
-    } else {
-      userPaused.current = true;
-      video.pause();
-    }
-  };
-
-  return (
-    <figure ref={ref} className="relative overflow-hidden border border-journal-rule bg-journal-card shadow-[0_20px_46px_-22px_rgba(30,27,22,0.38)]">
-      <video
-        ref={videoRef}
-        src="/assets/adobe/field-journal-loop.mp4"
-        poster="/assets/adobe/key-art.jpg"
-        className="aspect-video h-auto w-full object-cover"
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        aria-label="A hand-drawn field journal opens to a blank specimen page"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-      />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-journal-ink/45 to-transparent" />
-      <figcaption className="pointer-events-none absolute bottom-3 left-4 font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-paper/95">
-        specimen film · the journal opens
-      </figcaption>
-      <button
-        type="button"
-        onClick={toggle}
-        className="absolute bottom-3 right-3 min-h-[36px] border border-journal-paper/60 bg-journal-ink/45 px-2.5 py-1 font-plexmono text-[9px] uppercase tracking-[0.12em] text-journal-paper backdrop-blur-sm transition-colors no-tap hover:bg-journal-ink/65 focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
-      >
-        {playing ? "Pause film" : "Play film"}
-      </button>
-    </figure>
-  );
-}
-
 // One scrolling entry in the "Follow one hoodie" story.
 function StopEntry({ stop, index, total, onActive }) {
   const ref = useRef(null);
@@ -266,10 +206,8 @@ export default function Landing() {
             href="#how"
             onClick={(e) => {
               e.preventDefault();
-              const receipt = document.getElementById("ld-receipt");
-              if (receipt) receipt.open = true;
               document.getElementById("how")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
-              receipt?.querySelector("summary")?.focus({ preventScroll: true });
+              document.getElementById("ld-receipt")?.focus({ preventScroll: true });
             }}
             className="inline-flex min-h-[44px] items-center font-grotesk text-sm text-journal-ink underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
           >
@@ -411,13 +349,6 @@ export default function Landing() {
                   />
                 </div>
               </div>
-            </LegacyRow>
-
-            <LegacyRow
-              title="Watch the journal open"
-              note="A short specimen film."
-            >
-              <JournalFilm />
             </LegacyRow>
 
             <LegacyRow
