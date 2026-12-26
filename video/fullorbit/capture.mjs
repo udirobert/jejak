@@ -1,6 +1,7 @@
-// Capture rig for the Full Orbit demo film — Playwright in the Daytona sandbox.
-// Each beat records in its own browser context so every segment lands as a
-// separate webm in out/. Cursor overlay + DOM clicks ported from ../ego/lib.mjs.
+// Capture rig for the Full Orbit demo film v2 — Playwright in the Daytona sandbox.
+// v2 beats: the redesigned desk (verdict-first, adjust drawer), the seal ritual
+// rail, the explorer of the SAME tx that ritual just sealed, and the terminal
+// verification closer (real transcripts staged in terminal.html).
 //
 // Usage: node capture.mjs [segmentName]   (omit to run all)
 import { chromium } from "playwright";
@@ -59,7 +60,7 @@ async function cleanChrome(page) {
 
 async function cursorClick(page, text) {
   const box = await page.evaluate((t) => {
-    const el = [...document.querySelectorAll("button, a")].find((x) => x.textContent.trim().toLowerCase().includes(t.toLowerCase()));
+    const el = [...document.querySelectorAll("button, a, summary")].find((x) => x.textContent.trim().toLowerCase().includes(t.toLowerCase()));
     if (!el) return null;
     el.scrollIntoView({ block: "center", behavior: "instant" });
     const r = el.getBoundingClientRect();
@@ -70,7 +71,7 @@ async function cursorClick(page, text) {
   await page.waitForTimeout(650);
   const p = page.evaluate(() => window.__cursor?.click());
   await page.evaluate((t) => {
-    const el = [...document.querySelectorAll("button, a")].find((x) => x.textContent.trim().toLowerCase().includes(t.toLowerCase()));
+    const el = [...document.querySelectorAll("button, a, summary")].find((x) => x.textContent.trim().toLowerCase().includes(t.toLowerCase()));
     el?.click();
   }, text);
   await p;
@@ -108,7 +109,6 @@ async function newSegment(browser, name) {
 
 async function closeSegment(ctx, name) {
   await ctx.close();
-  // playwright writes one webm per context into the dir; rename deterministically
   const files = (await fs.readdir(`${OUT}${name}`)).filter((f) => f.endsWith(".webm"));
   if (files.length === 1) {
     await fs.rename(`${OUT}${name}/${files[0]}`, `${OUT}${name}.webm`);
@@ -120,43 +120,71 @@ async function closeSegment(ctx, name) {
 
 const wait = (page, ms) => page.waitForTimeout(ms);
 
-// ── Beat 1: the desk is live — click a chip, the verdict flips ─────────────
+// ── Beat 1: the desk answers live — open the adjust drawer, flip the verdict ─
 async function segDesk(browser) {
   const { ctx, page } = await newSegment(browser, "seg-desk");
   await page.goto(APP, { waitUntil: "networkidle" });
   await cleanChrome(page);
   await injectCursor(page);
-  await wait(page, 2500); // let the desk settle on screen
+  await wait(page, 3000); // hold the first viewport: tickets, chart, break-even
 
-  // scroll the wear comparison into view
+  // scroll the adjust teaser into view and open the drawer
   await page.evaluate(() => {
-    const el = [...document.querySelectorAll("button")].find((b) => b.textContent.includes("twice as often"));
+    const el = [...document.querySelectorAll("button, a")].find((b) => /change my mind/i.test(b.textContent));
     el?.scrollIntoView({ block: "center", behavior: "instant" });
   });
   await wait(page, 1500);
+  await cursorClick(page, "change my mind");
+  await wait(page, 2200); // drawer opens
 
-  // click the verdict-flipping chip
-  await cursorClick(page, "Wear the other pair twice as often");
-  await wait(page, 3200); // numbers + verdict animate
+  // the shortcut chips live inside the drawer — flip the verdict with one
+  await page.evaluate(() => {
+    const el = [...document.querySelectorAll("button")].find((b) => /twice as often/i.test(b.textContent));
+    el?.scrollIntoView({ block: "center", behavior: "instant" });
+  });
+  await wait(page, 1300);
+  await cursorClick(page, "twice as often");
+  await wait(page, 3600); // the numbers recompute — the verdict responds
 
-  await cursorClick(page, "60 wears");
-  await wait(page, 3200);
+  // and the wears slider for the continuous feel — drag it right
+  const slider = await page.evaluate(() => {
+    const r = [...document.querySelectorAll("input[type=range]")][0];
+    if (!r) return null;
+    r.scrollIntoView({ block: "center", behavior: "instant" });
+    const b = r.getBoundingClientRect();
+    return { x: b.x, y: b.y + b.height / 2, w: b.width, min: +r.min, max: +r.max, val: +r.value };
+  });
+  if (slider) {
+    const startX = slider.x + ((slider.val - slider.min) / (slider.max - slider.min)) * slider.w;
+    const endX = slider.x + slider.w * 0.55;
+    await page.evaluate(([x, y]) => window.__cursor?.move(x, y), [startX, slider.y]);
+    await wait(page, 500);
+    await page.mouse.move(startX, slider.y);
+    await page.mouse.down();
+    for (let i = 1; i <= 14; i++) {
+      const x = startX + ((endX - startX) * i) / 14;
+      await page.mouse.move(x, slider.y);
+      await page.evaluate(([x, y]) => window.__cursor?.move(x, y), [x, slider.y]);
+      await wait(page, 70);
+    }
+    await page.mouse.up();
+    await wait(page, 2800); // hold the settled state
+  }
 
   await page.evaluate(() => window.__cursor?.hide());
-  await wait(page, 1200);
+  await wait(page, 800);
   await closeSegment(ctx, "seg-desk");
   console.log("seg-desk captured");
 }
 
-// ── Beat 2: seal — the stamp lands, ledger number appears ──────────────────
-async function segSeal(browser) {
-  const { ctx, page } = await newSegment(browser, "seg-seal");
+// ── Beat 2: the ritual — seal lands, the rail stamps step 1, step 2 pulses ──
+async function segRitual(browser) {
+  const { ctx, page } = await newSegment(browser, "seg-ritual");
   await page.goto(APP, { waitUntil: "networkidle" });
   await cleanChrome(page);
   await injectCursor(page);
   await wait(page, 1800);
 
-  // scroll the seal card into view
   await page.evaluate(() => {
     const el = [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Seal this decision");
     el?.scrollIntoView({ block: "center", behavior: "instant" });
@@ -164,93 +192,72 @@ async function segSeal(browser) {
   await wait(page, 1600);
 
   await cursorClick(page, "Seal this decision");
-  // sealing takes seconds — the stamp animates in when the tx lands
   await page.waitForFunction(
-    () => document.body.innerText.includes("SEALED") || document.body.innerText.includes("could not seal"),
+    () => document.body.innerText.includes("ledger") && /open the transaction/i.test(document.body.innerText),
     { timeout: 45000 }
   );
-  await wait(page, 4500); // hold on the sealed state — ledger + fingerprint visible
+  // the rail is up: step 1 stamped, ledger number, step 2 pulsing — hold it
+  await wait(page, 5500);
+
+  // capture this seal's tx hash so the explorer beat shows the SAME transaction
+  const tx = await page.evaluate(() => {
+    const a = [...document.querySelectorAll("a")].find((x) => /open the transaction/i.test(x.textContent) || /stellar\.expert/.test(x.href));
+    const m = (a?.href || "").match(/tx\/([0-9a-f]{64})/);
+    return m ? m[1] : null;
+  });
+  if (tx) {
+    await fs.writeFile(`${OUT}ritual-tx.txt`, tx);
+    console.log("ritual tx:", tx.slice(0, 12) + "…");
+  }
 
   await page.evaluate(() => window.__cursor?.hide());
   await wait(page, 600);
-  await closeSegment(ctx, "seg-seal");
-  console.log("seg-seal captured");
+  await closeSegment(ctx, "seg-ritual");
+  console.log("seg-ritual captured");
 }
 
-// ── Beat 3: the ledger — stellar.expert shows the memo hash, timestamped ────
-async function segExplorer(browser, txHash) {
+// ── Beat 3: the ledger — the SAME transaction, timestamped, public ─────────
+async function segExplorer(browser) {
+  let txHash = "4a641304b84845abd15c6ba1a35228220e90be23eb3f2105dfc1e0c62ce1dbc2"; // signed sample fallback
+  try {
+    txHash = (await fs.readFile(`${OUT}ritual-tx.txt`, "utf8")).trim() || txHash;
+  } catch {}
   const { ctx, page } = await newSegment(browser, "seg-explorer");
   await page.goto(`https://stellar.expert/explorer/testnet/tx/${txHash}`, { waitUntil: "domcontentloaded" });
-  await wait(page, 5000); // explorer is JS-heavy
-  // slow scroll down the transaction page — memo + timestamp visible
+  await wait(page, 5000);
   await smoothScroll(page, 500, 2200);
   await wait(page, 2600);
   await closeSegment(ctx, "seg-explorer");
-  console.log("seg-explorer captured");
+  console.log("seg-explorer captured (tx", txHash.slice(0, 10) + "…)");
 }
 
-// ── Beat 4+5: verify match, then one penny breaks it ───────────────────────
-async function segVerify(browser) {
-  const { ctx, page } = await newSegment(browser, "seg-verify");
-  await page.goto(APP, { waitUntil: "networkidle" });
-  await cleanChrome(page);
-  await injectCursor(page);
-  await wait(page, 1800);
-
-  // seal first (off-camera-quick) so the verify buttons exist
-  await page.evaluate(() => {
-    const el = [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Seal this decision");
-    el?.scrollIntoView({ block: "center", behavior: "instant" });
-    el?.click();
-  });
-  await page.waitForFunction(
-    () => document.body.innerText.includes("SEALED") || document.body.innerText.includes("could not seal"),
-    { timeout: 45000 }
-  );
-  // jump cut: scroll so the verify buttons are centred
-  await page.evaluate(() => {
-    const el = [...document.querySelectorAll("button")].find((b) => /check the fingerprint/i.test(b.textContent));
-    el?.scrollIntoView({ block: "center", behavior: "instant" });
-  });
-  await wait(page, 1800);
-
-  await cursorClick(page, "check the fingerprint");
-  await page.waitForFunction(
-    () => /exactly what was sealed|no match/i.test(document.body.innerText),
-    { timeout: 20000 }
-  );
-  await wait(page, 3200); // hold the match verdict
-
-  await cursorClick(page, "penny");
-  await page.waitForFunction(
-    () => /one penny changed|fingerprint broke/i.test(document.body.innerText),
-    { timeout: 20000 }
-  );
-  await wait(page, 4200); // hold the mismatch — the money shot
-
-  await page.evaluate(() => window.__cursor?.hide());
-  await wait(page, 600);
-  await closeSegment(ctx, "seg-verify");
-  console.log("seg-verify captured");
+// ── Beat 4: the terminal — verify the signed receipt, then break it ─────────
+async function segTerminal(browser) {
+  const { ctx, page } = await newSegment(browser, "seg-terminal");
+  await page.goto("file://" + new URL("./terminal.html", import.meta.url).pathname, { waitUntil: "load" });
+  await wait(page, 900);
+  await page.evaluate(() => window.termStart());
+  await page.waitForFunction(() => window.termDone === true, { timeout: 60000 });
+  await wait(page, 900);
+  await closeSegment(ctx, "seg-terminal");
+  console.log("seg-terminal captured");
 }
 
 const segments = {
   "seg-desk": segDesk,
-  "seg-seal": segSeal,
+  "seg-ritual": segRitual,
   "seg-explorer": segExplorer,
-  "seg-verify": segVerify,
+  "seg-terminal": segTerminal,
 };
 
 const only = process.argv[2];
-const txHash = process.argv[3] || "a79f7937e3ec5b1636b0669a97de587f9b268c158869075b80ea88e071a0b711";
-
 const browser = await chromium.launch({
-  args: ["--disable-dev-shm-usage", "--force-color-profile=srgb"],
+  args: ["--disable-dev-shm-usage", "--force-color-profile=srgb", "--allow-file-access-from-files"],
 });
 for (const [name, fn] of Object.entries(segments)) {
   if (only && name !== only) continue;
   try {
-    await fn(browser, txHash);
+    await fn(browser);
   } catch (e) {
     console.error(`${name} failed:`, e.message);
   }

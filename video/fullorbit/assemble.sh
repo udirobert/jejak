@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")"
 OUT=out
 FONT=IBMPlexMono-Medium.ttf
-FINAL=jejak-fullorbit-demo.mp4
+FINAL=jejak-fullorbit-demo-v2.mp4
 
 # Caption overlay style: lower-third, plex mono, ink on paper — the journal voice.
 cap() {
@@ -38,19 +38,19 @@ card() {
 # --- edit decisions -------------------------------------------------------
 # trim values: SS DUR — reviewed from the raw captures
 card card-title 3.5
-seg  seg-desk     "${DESK_SS:-2.0}"     "${DESK_DUR:-13}"  "every assumption is yours to change — the desk answers live" 1.5 11.5
-seg  seg-seal     "${SEAL_SS:-1.5}"     "${SEAL_DUR:-13}"  "sealing freezes this exact scenario — its fingerprint goes to stellar testnet" 2.5 11.5
-seg  seg-explorer "${EXP_SS:-1.0}"      "${EXP_DUR:-9}"    "memo type: hash — timestamped, public, uneditable by anyone" 1.0 8.0
-seg  seg-verify   "${VER_SS:-2.0}"      "${VER_DUR:-24}"   "re-hash the receipt: match. change one penny: the fingerprint breaks." 10.0 22.5
+seg  seg-desk     "${DESK_SS:-1.0}"     "${DESK_DUR:-16.5}" "every assumption is yours to change — the desk answers live" 2.0 15.0
+seg  seg-ritual   "${RIT_SS:-1.5}"      "${RIT_DUR:-13}"   "sealing freezes this exact scenario — its fingerprint goes to stellar testnet" 3.0 11.5
+seg  seg-explorer "${EXP_SS:-1.0}"      "${EXP_DUR:-8}"    "the same transaction — timestamped, public, uneditable by anyone" 1.0 7.0
+seg  seg-terminal "${TERM_SS:-0.5}"     "${TERM_DUR:-19}"  "clone the repo. check it all — then one penny breaks every check." 2.0 17.5
 card card-end    5.5
 
 # 3. Concat with a subtle crossfade-free hard cut chain (journal pacing)
 cat > "$OUT/concat.txt" <<EOF
 file 'n-card-title.mp4'
 file 'n-seg-desk.mp4'
-file 'n-seg-seal.mp4'
+file 'n-seg-ritual.mp4'
 file 'n-seg-explorer.mp4'
-file 'n-seg-verify.mp4'
+file 'n-seg-terminal.mp4'
 file 'n-card-end.mp4'
 EOF
 ffmpeg -y -v error -f concat -safe 0 -i "$OUT/concat.txt" -c copy "$OUT/cut-nosound.mp4"
