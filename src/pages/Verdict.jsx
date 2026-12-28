@@ -9,6 +9,8 @@ import Stamp from "@/components/journal/Stamp";
 import AnimatedFigure from "@/components/journal/AnimatedFigure";
 import { useSliderTick } from "@/hooks/useSliderTick";
 import { selectHaptic, successHaptic } from "@/lib/haptics";
+import { BREAK_THE_FEED_KEY, mindcaseFinish, mindcaseStart } from "@/lib/breakTheFeed";
+import MindcaseBadge from "@/components/MindcaseBadge";
 import { toast } from "sonner";
 import featuredVerdicts from "@/data/verdictFeatures.json";
 import {
@@ -233,6 +235,7 @@ export default function Verdict() {
     setProduct(null);
     setMeta({ cached: false, stale: false, partial: false, pending: false, fetchedAt: null, note: "" });
     track("verdict_start", startKey);
+    mindcaseStart();
     fireSharedActivation(startKey);
     try {
       // Stage 1: the product row returns fast and renders a provisional call.
@@ -347,6 +350,7 @@ export default function Verdict() {
     if (status === "ready" && product && completedRef.current !== product.key) {
       completedRef.current = product.key;
       track("verdict_complete", product.key);
+      mindcaseFinish();
     }
   }, [status, product, track]);
 
@@ -441,6 +445,7 @@ export default function Verdict() {
 
   return (
     <ScreenShell section="Buying verdict" showHelp={false}>
+      <MindcaseBadge />
       <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-6 lg:px-10 lg:pt-10">
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 14 }}
@@ -751,6 +756,11 @@ export default function Verdict() {
             Reviews and ratings describe what owners say, not how a product was made or how long it will last.
             No account, no wager and no ledger involved in this verdict.
           </p>
+          {BREAK_THE_FEED_KEY ? (
+            <p className="mt-2 font-plexmono text-[9px] uppercase tracking-[0.08em] text-journal-ink-soft">
+              This page carries a “Built with Mindcase” contest badge that counts verified users; it stores a scrambled IP address and which button was used.
+            </p>
+          ) : null}
         </div>
       </div>
     </ScreenShell>
