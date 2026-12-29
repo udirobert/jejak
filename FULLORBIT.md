@@ -66,9 +66,12 @@ the core is verified end-to-end.
 ### Out of scope (stated so nobody expects it)
 
 - No mainnet. Testnet only, labelled "Demo wallet (testnet)" everywhere.
-- No true smart-account `__check_auth` invocation for the co-sign (passkey
-  signature verified on-chain by the WebAuthn verifier contract). That is the
-  real protocol-level version of the co-sign and is future work, disclosed.
+- On-chain passkey verification shipped 29 Dec: the signature is simulated
+  against a Soroban WebAuthn/secp256r1 verifier contract (live at
+  `CC7EKIHQ…OM3F`) and the verification is recorded on the ledger, all from
+  the browser. The remaining scope line is narrower: no smart-account
+  `__check_auth` path where the account itself authorizes invocations — that
+  is future work, disclosed.
 - No new markets, tokens or payments. The receipts are records, not financial
   instruments.
 
@@ -105,8 +108,34 @@ equal to the receipt SHA-256, timestamped inside the window:
 - [x] Decision anchor tx (browser-driven, clicked through the real UI): `9d799fff3c201004ac682178553bc7f44bfd4680fa8133b99cb793e399a6d92f` — ledger **6366804**, 2026-12-21T12:54:36Z · [explorer](https://stellar.expert/explorer/testnet/tx/9d799fff3c201004ac682178553bc7f44bfd4680fa8133b99cb793e399a6d92f)
 - [x] Verify round-trip: the sealed receipt re-hashes to the anchored memo — **match**, browser-verified ("exactly what was sealed, down to the penny")
 - [x] Tamper test: one penny added to the sealed price — **mismatch**, browser-verified ("edit anything and the seal no longer speaks for it")
-- [x] Passport-signed decision receipt: `4a641304b84845abd15c6ba1a35228220e90be23eb3f2105dfc1e0c62ce1dbc2` — ledger **6390845**, sealed in the live UI on 22 Dec and signed with a real Touch ID passkey; the exact envelope is `examples/sample-receipt.json`. `node scripts/verify-receipt.mjs examples/sample-receipt.json` passes all three checks — receipt hash, ledger memo, and the WebAuthn signature offline · [explorer](https://stellar.expert/explorer/testnet/tx/4a641304b84845abd15c6ba1a35228220e90be23eb3f2105dfc1e0c62ce1dbc2). The narrower remaining limitation is unchanged: the passkey signature is not yet verified on-chain by the smart account's WebAuthn verifier contract.
+- [x] Passport-signed decision receipt: `4a641304b84845abd15c6ba1a35228220e90be23eb3f2105dfc1e0c62ce1dbc2` — ledger **6390845**, sealed in the live UI on 22 Dec and signed with a real Touch ID passkey; the exact envelope is `examples/sample-receipt.json`. `node scripts/verify-receipt.mjs examples/sample-receipt.json` passes all four checks — receipt hash, ledger memo, receipt-registry contract entry, and the WebAuthn signature offline · [explorer](https://stellar.expert/explorer/testnet/tx/4a641304b84845abd15c6ba1a35228220e90be23eb3f2105dfc1e0c62ce1dbc2).
 - [x] Stretch — field attestation tx: `2f95ceb903dd0ebda9dba1f2095b1f86d62605bdc5d6aff3b081b0a9ba921af5` — ledger **6369490**, memo hash `9e188b5b…`, manageData `jejak_field` · [explorer](https://stellar.expert/explorer/testnet/tx/2f95ceb903dd0ebda9dba1f2095b1f86d62605bdc5d6aff3b081b0a9ba921af5) — canonical `jejak.field.v1` re-hashes byte-for-byte to the ledger memo (verified 21 Dec)
+
+
+**Deadline-day additions — 29 Dec 2026, verified in production:**
+
+- [x] Soroban receipt-registry contract written in Rust, deployed to testnet:
+  `CAO4SIOFRRSDATFUP63IUVKKK7ECNYHQYFCFIGAQHTPXEL7R7FXRQY6M` — source in
+  `contract/jejak-receipt-registry`. `anchor(hash)` stores the fingerprint
+  with its ledger sequence; `check(hash)` reads it back. The sample receipt's
+  fingerprint is anchored in it — `check` returns ledger **6507326**; unknown
+  hashes return 0.
+- [x] Client-direct seal architecture (`src/lib/stellarDirect.js`): the
+  browser funds its own throwaway testnet keypair and writes the same memo
+  transaction — no jejak backend in the loop. Production-verified on
+  jejak.base44.app with every backend function returning 402: seal in ~13s,
+  "Check the fingerprint" → match, "Change one penny" → no match (browser
+  automation, real Chromium).
+- [x] On-chain passkey verification: WebAuthn/secp256r1 verifier contract live
+  at `CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F`; the browser
+  simulates the signature against it and records the verification on the
+  ledger.
+- [x] `/verify` second-party page: anyone can drop a receipt JSON and get an
+  independent verdict — fingerprint, ledger memo, on-chain passkey simulation
+  — no account, no jejak backend.
+- [x] Verifier hardened: genuine sample exits 0 with four passes; one penny
+  changed exits 1; a fully self-consistent forgery with stripped anchors exits
+  3 unverified instead of passing.
 
 **Verified in production the same day** (21 Dec 2026), app-domain invoke path
 on `jejak.base44.app`, both transactions independently confirmed on Horizon:
