@@ -416,7 +416,7 @@ export default function JejakPassportSheet({
                 <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-3">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-slate-700">
-                      Daily spending limit
+                      Daily limit (note only, not enforced)
                     </span>
                     <span className="font-extrabold text-slate-900">
                       {formatMoney(
@@ -459,11 +459,11 @@ export default function JejakPassportSheet({
                       onClick={handleAddRecovery}
                       className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-xs font-extrabold text-slate-800 hover:bg-slate-200 no-tap"
                     >
-                      <Plus size={13} /> Add recovery device
+                      <Plus size={13} /> Note a recovery device
                     </button>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
-                      <ShieldCheck size={14} /> Recovery device added
+                      <ShieldCheck size={14} /> Recovery device noted (not a signer)
                     </span>
                   )}
 

@@ -3,7 +3,6 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useApp } from "@/lib/AppContext";
 import { formatMoney } from "@/lib/money";
 import { updateSpendingLimitPolicy } from "@/lib/wallet";
-import { formatShortWalletAddress } from "@/components/JejakPassportSheet";
 import { vibrate, coinClink } from "@/lib/haptics";
 import {
   Sliders,
@@ -26,9 +25,9 @@ const CATEGORIES = [
 const PRESET_AMOUNTS = [15, 25, 50, 100];
 
 // Bank "Set limit" sheet:
-// Lets the user pick an amount + category, signs & writes the spending-limit policy
-// to the user's smart account via passkey + fee relayer, animates Anchoring -> Anchored (✓),
-// and records the signed action under "Your passport".
+// Lets the user pick an amount + category and writes it as a manageData note on
+// the relayer account — no policy contract, nothing enforced — animates
+// Anchoring -> Anchored (✓), and records the action under "Your passport".
 export default function BankSpendLimitSheet({ open, onClose }) {
   const { currency, walletSession, setWalletSession } = useApp();
   const reduce = useReducedMotion();
@@ -73,7 +72,7 @@ export default function BankSpendLimitSheet({ open, onClose }) {
     } catch (err) {
       setPhase("failed");
       setErrorMsg(
-        err?.message || "Could not anchor spending limit on Stellar Testnet."
+        err?.message || "Could not write the limit note on Stellar Testnet."
       );
     }
   };
@@ -95,7 +94,7 @@ export default function BankSpendLimitSheet({ open, onClose }) {
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label="Set smart account spending limit"
+            aria-label="Note a daily spending limit"
             initial={reduce ? { opacity: 0 } : { y: "100%" }}
             animate={reduce ? { opacity: 1 } : { y: 0 }}
             exit={reduce ? { opacity: 0 } : { y: "100%" }}
@@ -106,7 +105,7 @@ export default function BankSpendLimitSheet({ open, onClose }) {
 
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-extrabold text-slate-600">
-                <Sliders size={11} /> Smart-account policy · Stellar Testnet
+                <Sliders size={11} /> Demo note · Stellar Testnet
               </span>
               <button
                 type="button"
@@ -119,14 +118,11 @@ export default function BankSpendLimitSheet({ open, onClose }) {
             </div>
 
             <h2 className="mt-2.5 text-lg font-extrabold tracking-tight text-slate-900">
-              Set daily spending limit
+              Note a daily spending limit
             </h2>
             <p className="mt-0.5 text-xs font-semibold text-slate-500">
-              Writes an on-chain spending-limit policy to your Jejak passport (
-              <span className="font-mono">
-                {formatShortWalletAddress(walletSession?.address)}
-              </span>
-              ).
+              Records your chosen limit as a note on Stellar testnet. It is not an
+              on-chain policy and nothing enforces it yet.
             </p>
 
             <form onSubmit={handleSubmit} className="mt-3.5 space-y-3">
@@ -195,10 +191,10 @@ export default function BankSpendLimitSheet({ open, onClose }) {
                 <div className="flex items-center justify-between rounded-2xl bg-jejak-navy px-3.5 py-3 text-xs text-white">
                   <span className="inline-flex items-center gap-2 font-extrabold text-amber-300">
                     <Loader2 size={14} className="animate-spin" />
-                    Anchoring policy on Stellar Testnet…
+                    Writing the note on Stellar Testnet…
                   </span>
                   <span className="font-mono text-[10px] text-white/65">
-                    Passkey signed
+                    Sending…
                   </span>
                 </div>
               )}
@@ -212,7 +208,7 @@ export default function BankSpendLimitSheet({ open, onClose }) {
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-extrabold text-emerald-800">
                       <CheckCircle2 size={15} className="text-emerald-600" />
-                      Anchored · {formatMoney(amount, currency)}/day ({category})
+                      Noted · {formatMoney(amount, currency)}/day ({category})
                     </span>
                     {lastTx?.explorerUrl && (
                       <a
@@ -263,7 +259,7 @@ export default function BankSpendLimitSheet({ open, onClose }) {
                   <span>
                     {phase === "anchoring"
                       ? "Anchoring…"
-                      : `Sign & set ${formatMoney(amount, currency)}/day limit`}
+                      : `Note ${formatMoney(amount, currency)}/day limit`}
                   </span>
                 </button>
               )}

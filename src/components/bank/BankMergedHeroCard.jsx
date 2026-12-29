@@ -315,7 +315,7 @@ export default function BankMergedHeroCard({
                     walletSession.spendingLimit.dailyCapAmount,
                     currency
                   )}/d · ${walletSession.spendingLimit.category || "All"}`
-                : "Set limit"}
+                : "Note limit"}
             </span>
           </button>
         </div>

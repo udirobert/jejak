@@ -11,9 +11,7 @@
 
 ## Why Stellar (the argument, weak → strong)
 
-1. **The pot can't be custodial.** CAP-23 claimable balances are a native protocol
-   primitive: stakes sit on-ledger, the winner claims directly. Jejak never holds
-   funds. A backend database cannot make that claim.
+1. **The pot is an on-ledger object.** CAP-23 claimable balances are a native protocol primitive. Correction, 29 Dec 2026: the demo derives the winner's key server-side, so the pot is custodial in practice.
 2. **Guesses are provably fair.** Guess → SHA-256 commit anchored onchain at
    guess-time → anyone re-hashes after reveal and confirms nothing was edited or
    reordered. "Provably fair" needs a public timestamped ledger; a DB can't do it.

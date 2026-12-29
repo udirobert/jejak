@@ -172,8 +172,8 @@ export default function DecisionSeal({
       });
       const data = res?.data || {};
       setVerifyResult({
-        matched: tampered ? false : Boolean(data.verified),
-        unverifiable: !tampered && data.verificationStatus === "unverifiable",
+        matched: Boolean(data.verified),
+        unverifiable: !data.verificationStatus || data.verificationStatus === "unverifiable",
         recomputedHex,
         onChainHashHex: data.onChainHashHex || null,
         tampered,
@@ -188,7 +188,7 @@ export default function DecisionSeal({
     } catch {
       setVerifyResult({
         matched: false,
-        unverifiable: !tampered,
+        unverifiable: true,
         recomputedHex: null,
         onChainHashHex: null,
         tampered,

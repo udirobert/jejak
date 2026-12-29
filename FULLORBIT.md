@@ -159,9 +159,8 @@ works, in plain language.
 **The organizers say what they want.** The hackathon page: *"or something
 that connects two tracks from the mixtape."* The decision receipt is exactly
 a cross-track composition and the submission should say so, naming them:
-smart-account delegation/passkeys (the '26 mixtape's Smart Account Kit and
-X-Ray delegated auth) + sub-cent anchoring at scale + CAP-23 claimable
-balances.
+smart-account passkeys (Protocol 27 Smart Account deployments) + sub-cent
+anchoring at scale + CAP-23 claimable balances.
 
 **Honesty is explicitly rewarded.** *"If something is unfinished or mocked,
 say so… anything the judges can't confirm counts as not done."* No other
@@ -210,6 +209,6 @@ deadline is deliberately small:
 - [x] README section: Full Orbit architecture, in-window/prior-work split, tx hashes, run instructions — done 21 Dec
 - [x] Fresh in-window testnet txs cited above with explorer links
 - [x] Run instructions verified from a clean clone — 21 Dec: fresh clone → `npm install` → `.env` with the two public values → `npm run dev` → sealed on testnet, ledger 6367631. Found and fixed: `base44 dev` dead-ends at login for judges; the zero-login path is now documented first
-- [x] Demo video: 53.5s, the four beats captured in the live production app — 21 Dec, `video/fullorbit/` (recipe tracked; published unlisted: https://youtu.be/CCPXTlBPa4w, output gitignored)
+- [x] Demo video: 53.5s, the four beats captured in the live production app — 21 Dec, `video/fullorbit/` (recipe tracked; published unlisted: https://youtu.be/CCPXTlBPa4w, output gitignored). Superseded by v2 (65s): https://youtu.be/NyQjgfrDV_w
 - [x] Real-device passkey proof — 22 Dec: `examples/sample-receipt.json` signed with a real Touch ID passkey; the independent verifier passes all three checks
 - [x] **Submitted on DoraHacks** — 21 Dec: build page https://dorahacks.io/build/55816 (video auto-embeds at top), status "under review", editable until judging. Contact: user's Telegram/Discord on file with organizers.

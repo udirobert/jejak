@@ -50,7 +50,7 @@ function shortHash(hash) {
 
 // Impact -> On-chain tab:
 // Section 1: "Trace records" (anchored by Jejak's server account)
-// Section 2: "Your passport" (actions signed by the user's passkey wallet: created, limit set, recovery signer added)
+// Section 2: "Your passport" (actions recorded for the user's passkey wallet: created, limit noted, recovery device noted)
 export default function ImpactOnChainView({ traceRecords = [], reduce = false }) {
   const { walletSession, reset } = useApp();
   const navigate = useNavigate();
@@ -73,7 +73,7 @@ export default function ImpactOnChainView({ traceRecords = [], reduce = false })
     if (walletSession.spendingLimit?.txHash) {
       list.push({
         id: "act-limit-fallback",
-        type: "Limit set",
+        type: "Limit noted",
         detail: `${walletSession.spendingLimit.dailyCapAmount || 25}/day · ${
           walletSession.spendingLimit.category || "All categories"
         }`,
@@ -86,7 +86,7 @@ export default function ImpactOnChainView({ traceRecords = [], reduce = false })
       if (s.type === "ed25519_recovery" && s.txHash) {
         list.push({
           id: `act-rec-${s.id}`,
-          type: "Recovery signer added",
+          type: "Recovery device noted",
           detail: s.label || "Backup device",
           hash: s.txHash,
           explorerUrl: `https://stellar.expert/explorer/testnet/tx/${s.txHash}`,
@@ -229,7 +229,7 @@ export default function ImpactOnChainView({ traceRecords = [], reduce = false })
                 }}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-jejak-navy/10 hover:bg-jejak-navy/15 px-3 py-1.5 text-[11px] font-extrabold text-jejak-navy no-tap"
               >
-                <Sliders size={12} /> Set limit in Bank
+                <Sliders size={12} /> Note a limit in Bank
               </button>
             </div>
           </div>

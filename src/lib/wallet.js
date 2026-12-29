@@ -652,7 +652,8 @@ export async function signTraceRecord({ recordHash, label, kind = "trace" } = {}
 }
 
 /**
- * Add a secondary recovery signer to the OpenZeppelin threshold policy.
+ * Note a recovery device on the relayer account via manageData — a record only,
+ * no signer is added to any policy and nothing is enforced.
  */
 export async function addRecoverySigner(label = "Recovery backup key") {
   const session = loadStoredSession();
@@ -683,7 +684,7 @@ export async function addRecoverySigner(label = "Recovery backup key") {
   const nowIso = new Date().toISOString();
   const actionEntry = {
     id: `act-rec-${Date.now()}`,
-    type: "Recovery signer added",
+    type: "Recovery device noted",
     detail: label,
     hash: relayRes.data.hash,
     ledger: relayRes.data.ledger,
@@ -712,9 +713,9 @@ export async function addRecoverySigner(label = "Recovery backup key") {
 }
 
 /**
- * Update the OpenZeppelin smart-account spending-limit policy (`CABXBYJNZ...`)
- * with amount + category, write it to Stellar Testnet via the fee relayer,
- * and append it to `passportActions` under "Your passport".
+ * Write the chosen spending limit as a manageData note on the relayer account
+ * via Stellar Testnet — a note only, no policy contract is called and nothing
+ * is enforced — and append it to `passportActions` under "Your passport".
  */
 export async function updateSpendingLimitPolicy(input) {
   const session = loadStoredSession();
@@ -757,7 +758,7 @@ export async function updateSpendingLimitPolicy(input) {
   const sym = currency === "SGD" ? "S$" : "£";
   const actionEntry = {
     id: `act-limit-${Date.now()}`,
-    type: "Limit set",
+    type: "Limit noted",
     detail: `${sym}${dailyCapAmount}/day · ${category}`,
     amount: dailyCapAmount,
     category,

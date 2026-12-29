@@ -13,23 +13,23 @@ Built with **Base44**. The frontend, data, auth, AI, automations and hosting all
 
 ## Stellar Hacks: Full Orbit — verifiable decision receipts
 
-**Demo video (54s, live production app):** https://youtu.be/CCPXTlBPa4w
+**Demo video (65s, live production app):** https://youtu.be/NyQjgfrDV_w
 
 **Try it in one minute, no account:** open the [Price Desk](https://jejak.base44.app/market?piece=lucy-yak-original), change any assumption, then press **Seal this decision**. The exact scenario — prices, your assumptions, the verdict, the dated evidence behind it — freezes into a canonical `jejak.decision.v1` record whose SHA-256 is written to Stellar testnet as a transaction memo hash. Then press **check the fingerprint**: the receipt re-hashes to what the ledger holds. Press **change one penny**: it doesn't. The seal says what you assumed, not what is true — that distinction is the product.
 
 Most anchors on chain prove *transactions*. This one proves *reasoning*: what the evidence said, what you assumed, and when you decided.
 
-**Verify a receipt yourself — no trust in us required.** Every seal downloads as a self-contained envelope: the canonical record, its chain-of-custody, and (once signed) the passkey signature with everything needed to check it. One script, no dependencies — and the repo carries a real **passkey-signed** receipt so all three checks — hash, ledger memo, and the biometric signature itself — pass ten seconds after cloning, before even opening the app:
+**Verify a receipt yourself — without our server.** Every seal downloads as a self-contained envelope: the canonical record, its chain-of-custody, and (once signed) the passkey signature with everything needed to check it. One script, no dependencies — and the repo carries a real **passkey-signed** receipt so all three checks — hash, ledger memo, and the biometric signature itself — pass ten seconds after cloning, before even opening the app:
 
 ```bash
 node scripts/verify-receipt.mjs examples/sample-receipt.json
 ```
 
-It re-computes the fingerprint, reads the memo straight off Horizon (a public API anyone can run), and verifies the passkey's ECDSA signature offline against the embedded public key. One penny changed anywhere and all three checks fail — hash, ledger, and the signature itself. The bundled sample was sealed in the live app and signed with a real Touch ID passkey on 22 Dec; if you seal without signing, the script honestly reports that receipt as platform-anchored only.
+It re-computes the fingerprint, reads the memo straight off Horizon (a public API anyone can run), and verifies the passkey's ECDSA signature offline against the embedded public key. One penny changed anywhere and all three checks fail — hash, ledger, and the signature itself. If the ledger can't be checked, the script says so and exits 3. The bundled sample was sealed in the live app and signed with a real Touch ID passkey on 22 Dec; if you seal without signing, the script honestly reports that receipt as platform-anchored only.
 
-Under every seal the app offers a **passport co-sign**: your passkey signs the full receipt hash as the WebAuthn challenge, and the assertion — public key, authenticator data, signature — travels inside the receipt envelope. Anyone can verify it offline against your key with zero trust in jejak (`node scripts/verify-receipt.mjs` does exactly that). The signing moment is also journaled on-chain by the fee-sponsoring relayer. Stated honestly, as the app does: the on-chain verification of the passkey signature by the smart account's own WebAuthn verifier contract is real future work, disclosed in `FULLORBIT.md`, not hidden — today's proof is offline-cryptographic, and it is complete.
+Under every seal the app offers a **passport co-sign**: your passkey signs the full receipt hash as the WebAuthn challenge, and the assertion — public key, authenticator data, signature — travels inside the receipt envelope. Anyone can verify it offline against the public key in the envelope (`node scripts/verify-receipt.mjs` does exactly that). The signing moment is also journaled on-chain by the fee-sponsoring relayer. Stated honestly, as the app does: the on-chain verification of the passkey signature by the smart account's own WebAuthn verifier contract is real future work, disclosed in `FULLORBIT.md`, not hidden — today's proof is offline-cryptographic only.
 
-**Mixtape tracks it connects** (the 2026 Stellar year-in-review this hackathon celebrates): passkey smart accounts + fee-sponsored signing (Smart Account Kit / X-Ray delegated auth — the passport co-sign), sub-cent transactions that make per-record anchoring viable at consumer scale, and CAP-23 claimable balances (the wager's non-custodial pots).
+**Stellar pieces it uses:** passkey smart accounts deployed from the OpenZeppelin Protocol 27 WASM with fee-sponsored deployment, sub-cent transactions that make per-record anchoring viable at consumer scale, and CAP-23 claimable balances (the wager's pots).
 
 **Proof a judge can check** (Stellar testnet, inside the hackathon window):
 
@@ -42,6 +42,15 @@ Under every seal the app offers a **passport co-sign**: your passkey signs the f
 Open either transaction on the explorer: memo type `hash`, timestamped 21 Dec 2026. The memo bytes are the receipt's SHA-256 — the verify panel in the app recomputes it from the receipt JSON you can download.
 
 **In-window vs prior work, plainly:** the Price Desk (`/market`) and everything about decision receipts — the `jejak.decision.v1` schema, the seal UI, the anchor/verify integration, all evidence above — was built inside the window (from 14 Dec). The underlying anchor *path* (Memo.hash machinery), the wager pools, and the passkey/passport machinery predate the window (HackMeridian, Oct–Nov) and are disclosed as such. Full disclosure table, schema spec and evidence log: [`FULLORBIT.md`](./FULLORBIT.md).
+
+### Limits, stated plainly
+
+- **The passkey signature is checked offline, not on-chain.** The smart account is really deployed (`createContractV2`), but its `__check_auth` is never invoked. The public key travels inside the receipt and is not tied to an identity.
+- **A seal proves time and content, not authorship.** The ledger memo shows that this exact record existed by that ledger. Anyone can anchor a record of their own; the verifier prints the source account so you can see who did.
+- **The demo's testnet signing keys are not secret.** The anchor signer, fee relayer and pool accounts are derived from fixed strings in this repo, so anyone can sign as them, and the demo payment action is unauthenticated. Acceptable only for a testnet demo; before anything real they move to stored secrets.
+- **Spending limit and recovery device are notes, not controls.** The relayer writes a `manageData` entry on its own account. No policy contract is called and nothing is enforced.
+- **The wager pot is custodial in practice.** It is a real CAP-23 claimable balance, but the server derives the winner's key and signs the claim.
+- **Some older payment and provenance actions fall back to a cached testnet transaction** when testnet is unreachable, flagged `cachedFallback` in the response. Decision sealing never does: it fails and says nothing was anchored.
 
 ## Why
 
@@ -253,7 +262,7 @@ Stellar is a **first-class provenance and settlement primitive** in Jejak:
 - **Live Stellar Testnet & Horizon Integration (`base44/functions/stellarMakerPayout/entry.ts`):**
   - Real `MEMO_HASH` provenance anchoring, live Horizon transaction lookup and SHA-256 verification, live `payment` and `createClaimableBalance` operations on Stellar Testnet, and live Horizon account telemetry on the Impact screen.
 - **Jejak Passport Smart Wallet (`src/lib/wallet.js`, `base44/functions/stellarFeeRelayer/entry.ts`):**
-  - **Real** Soroban Testnet contract deployment via `createContractV2` — each passport is a real `C...` smart-account instance, fee-sponsored by an isolated relayer account. Admin actions (recovery signer, spending policy) are journaled on the sponsor account rather than executed — labelled honestly as such.
+  - **Real** Soroban Testnet contract deployment via `createContractV2` — each passport is a real `C...` smart-account instance, fee-sponsored by an isolated relayer account. Admin actions (recovery signer, spending policy) are notes written on the sponsor account, not executed; nothing is enforced.
 - **Trade data (UN Comtrade snapshot):**
   - Import shares by partner country for 14 HS product codes in both markets (`src/data/trade/imports.json`), from the UN Comtrade public preview API, latest year. Committed snapshot, no live calls at runtime — regenerate with `node scripts/fetch-trade-snapshot.mjs`. It shows which countries supply a market, not which factory made your item.
 - **Live Atlas (`/atlas`):**

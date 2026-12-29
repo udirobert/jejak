@@ -34,7 +34,7 @@ export default function PassportSign({ recordHash, label, kind, onSigned, embedd
       const action = session?.passportActions?.[0] || null;
       setResult(action);
       onSigned?.(action);
-      toast.success("Signed. Your key is on the ledger now.");
+      toast.success("Signed with your passkey. A note of the signing was logged on testnet.");
     } catch (e) {
       const msg =
         e?.code === "PASSKEY_CANCELLED"
@@ -91,7 +91,7 @@ export default function PassportSign({ recordHash, label, kind, onSigned, embedd
           rel="noreferrer"
           className="mt-1 inline-flex items-center gap-1 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-stamp underline decoration-journal-stamp/40 underline-offset-2 no-tap hover:text-journal-ink"
         >
-          the signing, on the ledger
+          the logged note, on testnet
           <ExternalLink size={11} />
         </a>
       )}

@@ -221,7 +221,7 @@ export default function Embedded() {
     } else {
       setOpenLimitAfterPassport(true);
       setPassportPromptReason(
-        "Create your passport first to set an on-chain spending limit"
+        "Create your passport first to note a spending limit"
       );
       setPassportSheetOpen(true);
     }
@@ -343,7 +343,7 @@ export default function Embedded() {
           pendingActionLabel={passportPromptReason}
         />
 
-        {/* Real Smart-Account Spending Limit Policy Sheet (Amount + Category -> Passkey -> Stellar) */}
+        {/* Spending limit note sheet (Amount + Category -> manageData note on Stellar; not enforced) */}
         <BankSpendLimitSheet
           open={spendLimitSheetOpen}
           onClose={() => setSpendLimitSheetOpen(false)}

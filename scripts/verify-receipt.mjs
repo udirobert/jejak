@@ -160,27 +160,34 @@ async function main() {
 
   // 2 — on-chain memo
   const txHash = txFlag || parsed.chain_of_custody?.stellar_testnet?.tx_hash || parsed.stellar_testnet_proof?.tx_hash;
+  let ledgerChecked = false;
   if (!txHash) {
     console.log(`${WARN} no transaction reference — ledger check skipped (pass --tx <hash>)`);
   } else {
     const url = `https://horizon-testnet.stellar.org/transactions/${txHash}`;
-    const res = await fetch(url);
-    if (!res.ok) {
-      console.log(`${WARN} Horizon returned ${res.status} — ledger check indeterminate`);
-    } else {
-      const tx = await res.json();
-      if (tx.memo_type !== "hash") {
-        console.log(`${FAIL} transaction memo type is "${tx.memo_type}", not "hash"`);
-        failures++;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) {
+        console.log(`${WARN} Horizon returned ${res.status} — ledger check indeterminate`);
       } else {
-        const memoHex = hex(Buffer.from(tx.memo, "base64"));
-        const match = memoHex === recomputed;
-        console.log(
-          `${match ? PASS : FAIL} ledger memo ${match ? "matches" : "does NOT match"} the receipt fingerprint`,
-        );
-        console.log(`  tx ${txHash.slice(0, 16)}… · ledger ${tx.ledger} · ${tx.created_at}`);
-        if (!match) failures++;
+        const tx = await res.json();
+        ledgerChecked = true;
+        if (tx.memo_type !== "hash") {
+          console.log(`${FAIL} transaction memo type is "${tx.memo_type}", not "hash"`);
+          failures++;
+        } else {
+          const memoHex = hex(Buffer.from(tx.memo, "base64"));
+          const match = memoHex === recomputed;
+          console.log(
+            `${match ? PASS : FAIL} ledger memo ${match ? "matches" : "does NOT match"} the receipt fingerprint`,
+          );
+          console.log(`  tx ${txHash.slice(0, 16)}… · ledger ${tx.ledger} · ${tx.created_at}`);
+          console.log(`  anchored by account ${tx.source_account}`);
+          if (!match) failures++;
+        }
       }
+    } catch (e) {
+      console.log(`${WARN} ledger check could not reach Horizon — ${e?.message || e}`);
     }
   }
 
@@ -192,18 +199,22 @@ async function main() {
     for (const sig of sigs) {
       const verdict = await verifyPasskey(recomputed, sig);
       console.log(
-        `${verdict.ok ? PASS : FAIL} passport signature ${verdict.ok ? "verifies" : "fails"} — ${verdict.ok ? "the passkey holder signed exactly this receipt" : verdict.reason}`,
+        `${verdict.ok ? PASS : FAIL} passport signature ${verdict.ok ? "verifies" : "fails"} — ${verdict.ok ? "the holder of the embedded key signed exactly this receipt" : verdict.reason}`,
       );
       if (!verdict.ok) failures++;
     }
   }
 
-  console.log(
-    failures === 0
-      ? `\n${PASS} everything that can be checked, checks.`
-      : `\n${FAIL} ${failures} check${failures === 1 ? "" : "s"} failed.`,
-  );
-  process.exit(failures === 0 ? 0 : 1);
+  if (failures > 0) {
+    console.log(`\n${FAIL} ${failures} check${failures === 1 ? "" : "s"} failed.`);
+    process.exit(1);
+  }
+  if (!ledgerChecked) {
+    console.log(`\n${FAIL} incomplete — the ledger was not checked, so this receipt is not verified.`);
+    process.exit(3);
+  }
+  console.log(`\n${PASS} everything that can be checked, checks.`);
+  process.exit(0);
 }
 
 main().catch((e) => {
