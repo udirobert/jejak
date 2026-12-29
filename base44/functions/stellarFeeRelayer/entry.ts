@@ -11,6 +11,9 @@ import {
   Address,
   StrKey,
   rpc,
+  Account,
+  Contract,
+  scValToNative,
 } from "npm:@stellar/stellar-sdk@16.0.1";
 
 const HORIZON_URL = "https://horizon-testnet.stellar.org";
@@ -60,13 +63,16 @@ function checkRateLimit(callerKey) {
 const sha256 = (data) =>
   crypto.subtle.digest("SHA-256", data).then((d) => new Uint8Array(d));
 
-// Isolated deterministic keypair for the fee-sponsoring relayer ONLY
-// Separate from stellarMakerPayout so the relayer has its own capped fee account.
+// The fee-sponsoring relayer account. The signing secret lives in the
+// JEJAK_RELAYER_SECRET env (Base44 secret); without it each instance uses an
+// ephemeral random keypair — never a repo-derived one.
+// Public key only: accounts deployed while the sponsor was the legacy
+// repo-derived key still resolve via this address on the sign-in path.
+const LEGACY_SPONSOR_PUBKEY =
+  "GDAAB55WAH5BPKSFFSJ4XFCGCT6C2FOCM5I24WJIBQLEJ4C3VRCDGUGQ";
 async function getRelayerSponsorKeypair(server) {
-  const digest = await sha256(
-    new TextEncoder().encode("jejak-isolated-fee-relayer-sponsor-v1")
-  );
-  const kp = Keypair.fromRawEd25519Seed(digest);
+  const secret = Deno.env.get("JEJAK_RELAYER_SECRET");
+  const kp = secret ? Keypair.fromSecret(secret) : Keypair.random();
   try {
     await server.loadAccount(kp.publicKey());
   } catch {
@@ -212,6 +218,216 @@ async function deploySmartAccount(sponsorKp, pubkey65, credentialIdBytes) {
   return { contractId, hash: sendRes.hash, ledger: getRes.ledger, alreadyDeployed: false };
 }
 
+// --- verify_passkey_onchain -------------------------------------------------
+// Ask the OpenZeppelin WebAuthn verifier contract (CC7EKIHQ…) whether a
+// receipt's passkey signature is valid. Simulates first; on a `true` result,
+// sponsors a real transaction so the verification is on the ledger.
+const P256_ORDER =
+  0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
+
+// DER ECDSA signature → raw r||s with s normalised low (verifier requirement).
+function derToP1363Low(der) {
+  if (!(der instanceof Uint8Array) || der.length < 8 || der[0] !== 0x30) {
+    throw new Error("signature is not a DER sequence");
+  }
+  if (der[1] !== der.length - 2) throw new Error("DER length mismatch");
+  let offset = 2;
+  const readInt = () => {
+    if (der[offset] !== 0x02) throw new Error("expected DER integer");
+    const len = der[offset + 1];
+    const start = offset + 2;
+    const end = start + len;
+    if (end > der.length) throw new Error("DER integer overruns signature");
+    let bytes = der.slice(start, end);
+    if (len > 33 || (len > 32 && bytes[0] !== 0)) {
+      throw new Error("DER integer too wide for P-256");
+    }
+    while (bytes.length > 32 && bytes[0] === 0) bytes = bytes.slice(1);
+    if (bytes.length > 32) throw new Error("DER integer too wide for P-256");
+    const out = new Uint8Array(32);
+    out.set(bytes, 32 - bytes.length);
+    offset = end;
+    return out;
+  };
+  const r = readInt();
+  const sBytes = readInt();
+  let s = BigInt(`0x${bytesToHex(sBytes)}`);
+  if (s > P256_ORDER / 2n) s = P256_ORDER - s;
+  const sLow = new Uint8Array(
+    Buffer.from(s.toString(16).padStart(64, "0"), "hex")
+  );
+  const out = new Uint8Array(64);
+  out.set(r, 0);
+  out.set(sLow, 32);
+  return out;
+}
+
+function buildSigDataScVal({ authenticatorData, clientDataJSON, signature64 }) {
+  const entry = (k, v) =>
+    new xdr.ScMapEntry({
+      key: xdr.ScVal.scvSymbol(k),
+      val: xdr.ScVal.scvBytes(Buffer.from(v)),
+    });
+  return xdr.ScVal.scvMap([
+    entry("authenticator_data", Buffer.from(authenticatorData)),
+    entry("client_data", Buffer.from(clientDataJSON)),
+    entry("signature", Buffer.from(signature64)),
+  ]);
+}
+
+function buildVerifyTx(payloadBytes, keyDataBytes, sigDataXdr) {
+  const src = new Account(Keypair.random().publicKey(), "0");
+  return new TransactionBuilder(src, {
+    fee: "100",
+    networkPassphrase: Networks.TESTNET,
+  })
+    .addOperation(
+      new Contract(WEBAUTHN_VERIFIER).call(
+        "verify",
+        xdr.ScVal.scvBytes(Buffer.from(payloadBytes)),
+        xdr.ScVal.scvBytes(Buffer.from(keyDataBytes)),
+        xdr.ScVal.scvBytes(Buffer.from(sigDataXdr))
+      )
+    )
+    .setTimeout(30)
+    .build();
+}
+
+async function handleVerifyPasskeyOnchain(body) {
+  const hex = String(body.receiptHashHex || "").toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(hex)) {
+    return Response.json(
+      { ok: false, code: "BAD_INPUT", error: "receiptHashHex must be 64 hex chars." },
+      { status: 400 }
+    );
+  }
+  const c = body.companion || {};
+  const publicKey = base64UrlToBytes(c.publicKey || "");
+  const authenticatorData = base64UrlToBytes(c.authenticatorData || "");
+  const clientDataJSON = base64UrlToBytes(c.clientDataJSON || "");
+  const derSig = base64UrlToBytes(c.signature || "");
+
+  let signature64;
+  try {
+    if (publicKey.length !== 65 || publicKey[0] !== 0x04) {
+      throw new Error("publicKey must be a 65-byte uncompressed P-256 key");
+    }
+    if (authenticatorData.length < 37 || authenticatorData.length > 1024) {
+      throw new Error("authenticatorData must be 37–1024 bytes");
+    }
+    if (clientDataJSON.length === 0 || clientDataJSON.length > 1024) {
+      throw new Error("clientDataJSON must be 1–1024 bytes");
+    }
+    signature64 = derToP1363Low(derSig);
+  } catch (e) {
+    return Response.json(
+      { ok: false, code: "BAD_INPUT", error: String(e?.message || e) },
+      { status: 400 }
+    );
+  }
+
+  const rpcServer = new rpc.Server(RPC_URL);
+  const payload = new Uint8Array(Buffer.from(hex, "hex"));
+  const sigDataXdr = buildSigDataScVal({
+    authenticatorData,
+    clientDataJSON,
+    signature64,
+  }).toXDR();
+  const tx = buildVerifyTx(payload, publicKey, sigDataXdr);
+
+  let sim;
+  try {
+    sim = await rpcServer.simulateTransaction(tx);
+  } catch (e) {
+    return Response.json({
+      ok: false,
+      code: "VERIFIER_UNREACHABLE",
+      error: `Simulation failed: ${String(e?.message || e).slice(0, 200)}`,
+    });
+  }
+  if (rpc.Api.isSimulationError(sim)) {
+    const msg = String(sim.error || "");
+    if (msg.includes("Error(Contract, #31") || msg.includes("Error(Crypto")) {
+      return Response.json({
+        ok: true,
+        verified: false,
+        reason: msg.split("\n")[0].slice(0, 200),
+        verifierContract: WEBAUTHN_VERIFIER,
+      });
+    }
+    return Response.json({
+      ok: false,
+      code: "VERIFIER_UNREACHABLE",
+      error: `Simulation error: ${msg.split("\n")[0].slice(0, 200)}`,
+    });
+  }
+  const accepted = scValToNative(sim.result.retval);
+  if (accepted !== true) {
+    return Response.json({
+      ok: true,
+      verified: false,
+      reason: `verifier returned ${JSON.stringify(accepted)}`,
+      verifierContract: WEBAUTHN_VERIFIER,
+    });
+  }
+
+  // Verified by simulation — now put the verification itself on the ledger.
+  try {
+    const server = new Horizon.Server(HORIZON_URL);
+    const sponsorKp = await getRelayerSponsorKeypair(server);
+    const sponsorAccount = await rpcServer.getAccount(sponsorKp.publicKey());
+    const submitTx = new TransactionBuilder(sponsorAccount, {
+      fee: "100000",
+      networkPassphrase: Networks.TESTNET,
+    })
+      .addOperation(
+        new Contract(WEBAUTHN_VERIFIER).call(
+          "verify",
+          xdr.ScVal.scvBytes(Buffer.from(payload)),
+          xdr.ScVal.scvBytes(Buffer.from(publicKey)),
+          xdr.ScVal.scvBytes(Buffer.from(sigDataXdr))
+        )
+      )
+      .setTimeout(30)
+      .build();
+    const prepared = await rpcServer.prepareTransaction(submitTx);
+    prepared.sign(sponsorKp);
+    const sendRes = await rpcServer.sendTransaction(prepared);
+    if (!sendRes || !sendRes.hash || sendRes.status === "ERROR") {
+      throw new Error(`submit rejected: ${sendRes?.status || "no hash"}`);
+    }
+    let ledger = null;
+    for (let i = 0; i < 10; i++) {
+      await new Promise((r) => setTimeout(r, 2000));
+      const got = await rpcServer.getTransaction(sendRes.hash);
+      if (got.status === "SUCCESS") {
+        ledger = got.ledger || null;
+        break;
+      }
+      if (got.status === "FAILED") {
+        throw new Error(`verification transaction failed: ${sendRes.hash}`);
+      }
+    }
+    if (ledger === null) throw new Error("confirmation timed out");
+    return Response.json({
+      ok: true,
+      verified: true,
+      txHash: sendRes.hash,
+      ledger,
+      explorerUrl: `https://stellar.expert/explorer/testnet/tx/${sendRes.hash}`,
+      verifierContract: WEBAUTHN_VERIFIER,
+    });
+  } catch (e) {
+    return Response.json({
+      ok: true,
+      verified: true,
+      txHash: null,
+      verifierContract: WEBAUTHN_VERIFIER,
+      note: `simulated only — ${String(e?.message || e).slice(0, 160)}`,
+    });
+  }
+}
+
 export default async function (req: Request) {
   try {
     const forwarded =
@@ -239,6 +455,12 @@ export default async function (req: Request) {
       body.targetContract ||
         "CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F"
     ).trim();
+
+    // On-chain signature verification needs no contractId — handle it before
+    // the allow-list checks (still rate-limited above).
+    if (action === "verify_passkey_onchain") {
+      return handleVerifyPasskeyOnchain(body);
+    }
 
     // Enforce strict action allow-list
     if (!ALLOWED_ACTIONS.has(action)) {
@@ -280,6 +502,7 @@ export default async function (req: Request) {
       let deployed = null;
       let deployError = null;
       let expectedContractId = null;
+      let salt = null;
       try {
         const credentialIdBytes = base64UrlToBytes(body.credentialId);
         const pubkey65 = base64UrlToBytes(body.passkeyPublicKey);
@@ -287,7 +510,7 @@ export default async function (req: Request) {
           credentialIdBytes.length >= 8 && credentialIdBytes.length <= 128;
         const keyOk = pubkey65.length === 65 && pubkey65[0] === 0x04;
         if (credOk) {
-          const salt = await sha256(
+          salt = await sha256(
             new TextEncoder().encode(
               `jejak-passport:${bytesToHex(credentialIdBytes)}`
             )
@@ -308,10 +531,23 @@ export default async function (req: Request) {
           // Sign-in path: passkey assertions don't expose the public key, so a
           // fresh deploy isn't possible — but the account may already exist
           // (deployed from the passkey's original device). Report truthfully.
+          // Passports deployed while the sponsor was the legacy repo-derived
+          // key resolve at the address derived from that public key.
           const rpcServer = new rpc.Server(RPC_URL);
+          const legacyContractId = await contractIdForDeploy(
+            Networks.TESTNET,
+            StrKey.decodeEd25519PublicKey(LEGACY_SPONSOR_PUBKEY),
+            salt
+          );
+          let found = null;
           if (await contractDeployed(rpcServer, expectedContractId)) {
+            found = expectedContractId;
+          } else if (await contractDeployed(rpcServer, legacyContractId)) {
+            found = legacyContractId;
+          }
+          if (found) {
             deployed = {
-              contractId: expectedContractId,
+              contractId: found,
               hash: null,
               ledger: null,
               alreadyDeployed: true,

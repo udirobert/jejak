@@ -18,7 +18,9 @@
 //   4. If a passport signature is attached, the passkey's ECDSA signature
 //      verifies against the embedded public key, and its challenge is the
 //      receipt hash itself — proof the holder of that key signed exactly
-//      this receipt, checked entirely offline.
+//      this receipt, checked entirely offline. The same signature is then
+//      simulated against the on-chain WebAuthn verifier contract
+//      (CC7EKIHQ…) — transaction XDR encoded by hand, no SDK.
 //
 // Usage:
 //   node scripts/verify-receipt.mjs <receipt.json> [--tx <txHash>]
@@ -195,6 +197,153 @@ async function registryLookup(hashHexStr) {
   return { anchored: true, ledgerSeq: seq };
 }
 
+// --- check 4 helpers: simulate the verifier contract, XDR by hand -----------
+// Calls verify(signature_payload, key_data, sig_data) on the OpenZeppelin
+// WebAuthn verifier contract through simulateTransaction. The envelope is
+// encoded field by field — verified byte-for-byte against stellar-sdk.
+const VERIFIER_CONTRACT = "CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F";
+const SOROBAN_RPC_URL =
+  process.env.JEJAK_SOROBAN_RPC || "https://soroban-testnet.stellar.org";
+const P256_ORDER = BigInt(
+  "0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551",
+);
+
+function xdrPad(bytes) {
+  const p = (4 - (bytes.length % 4)) % 4;
+  return p ? concatBytes(bytes, new Uint8Array(p)) : bytes;
+}
+function scvBytes(b) {
+  return concatBytes(u32be(13), xdrPad(concatBytes(u32be(b.length), b)));
+}
+function scvSymbol(s) {
+  const b = new TextEncoder().encode(s);
+  return concatBytes(u32be(15), xdrPad(concatBytes(u32be(b.length), b)));
+}
+function scvMap(entries) {
+  const inner = [u32be(entries.length)];
+  for (const [k, v] of entries) inner.push(k, v);
+  return concatBytes(u32be(17), u32be(1), ...inner);
+}
+// SCSymbol / opaque-style string (length + padded bytes, no type tag)
+function opaqueString(s) {
+  const b = new TextEncoder().encode(s);
+  return xdrPad(concatBytes(u32be(b.length), b));
+}
+function i64be(n) {
+  const b = new Uint8Array(8);
+  new DataView(b.buffer).setBigInt64(0, BigInt(n), false);
+  return b;
+}
+
+// Signature with s normalised low, as the verifier contract requires.
+function normaliseLowS(sig64) {
+  const r = sig64.slice(0, 32);
+  let s = BigInt(`0x${hex(sig64.slice(32))}`);
+  if (s > P256_ORDER / 2n) s = P256_ORDER - s;
+  const sLow = hexToBytes(s.toString(16).padStart(64, "0"));
+  return concatBytes(r, sLow);
+}
+
+// TransactionEnvelope{ENVELOPE_TYPE_TX, tx{ed25519 source, fee, seq 0,
+// precond none, memo none, [op{no source, INVOKE_HOST_FUNCTION}], ext none},
+// signatures[]}.
+function buildSimTxXdr(contractStrkey, payload, keyData, sigDataScVal, opts = {}) {
+  const contractBytes = base32Decode(contractStrkey).slice(1, 33);
+  const srcBytes =
+    opts.sourceBytes || base32Decode(SIMULATION_SOURCE_ACCOUNT).slice(1, 33);
+  const invoke = concatBytes(
+    u32be(0), // HOST_FUNCTION_TYPE_INVOKE_CONTRACT
+    concatBytes(u32be(1), contractBytes), // SCAddress SC_ADDRESS_TYPE_CONTRACT
+    opaqueString("verify"), // SCSymbol function name
+    u32be(3),
+    scvBytes(payload),
+    scvBytes(keyData),
+    sigDataScVal, // already a complete ScVal (SCV_BYTES wrapping the map XDR)
+  );
+  const op = concatBytes(
+    u32be(0), // no per-op source account
+    u32be(24), // OperationBody INVOKE_HOST_FUNCTION
+    invoke,
+    u32be(0), // op ext
+  );
+  const tx = concatBytes(
+    u32be(0), // MuxedAccount KEY_TYPE_ED25519
+    srcBytes,
+    u32be(100), // fee
+    i64be(opts.seqNum ?? 1), // account seq 0 + 1, as TransactionBuilder does
+    u32be(1), // Preconditions TIME
+    i64be(0), // minTime
+    i64be(opts.maxTime ?? 0xffffffff), // maxTime: far future, deterministic
+    u32be(0), // Memo NONE
+    u32be(1), // operation count
+    op,
+    u32be(0), // TransactionExt NONE
+  );
+  return concatBytes(u32be(2), tx, u32be(0)); // envelope + 0 signatures
+}
+// Any valid account works for simulation; use a real testnet account's key so
+// the RPC's SDK-side unmarshal accepts the envelope. Deterministic, public.
+const SIMULATION_SOURCE_ACCOUNT =
+  "GDAAB55WAH5BPKSFFSJ4XFCGCT6C2FOCM5I24WJIBQLEJ4C3VRCDGUGQ";
+
+async function simulateVerifierOnce(hashHex, companion) {
+  const der = base64UrlToBytes(companion.signature);
+  const sig64 = normaliseLowS(derToP1363(der));
+  const sigData = scvMap([
+    [scvSymbol("authenticator_data"), scvBytes(base64UrlToBytes(companion.authenticatorData))],
+    [scvSymbol("client_data"), scvBytes(base64UrlToBytes(companion.clientDataJSON))],
+    [scvSymbol("signature"), scvBytes(sig64)],
+  ]);
+  const env = buildSimTxXdr(
+    VERIFIER_CONTRACT,
+    hexToBytes(hashHex),
+    base64UrlToBytes(companion.publicKey),
+    scvBytes(sigData), // sig_data is Bytes holding the XDR of the map
+  );
+  const res = await fetch(SOROBAN_RPC_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "simulateTransaction",
+      params: { transaction: Buffer.from(env).toString("base64") },
+    }),
+  });
+  if (!res.ok) return { indeterminate: `soroban RPC returned ${res.status}` };
+  const json = await res.json();
+  const errStr = json?.result?.error || json?.error?.data || json?.error?.message;
+  if (errStr) {
+    const first = String(errStr).split("\n")[0].slice(0, 200);
+    if (first.includes("Error(Contract") || first.includes("Error(Crypto")) {
+      return { rejected: first };
+    }
+    return { indeterminate: first };
+  }
+  const xdrB64 = json?.result?.results?.[0]?.xdr;
+  if (!xdrB64) return { indeterminate: "no result in simulation reply" };
+  const b = new Uint8Array(Buffer.from(xdrB64, "base64"));
+  if (b.length === 8 && new DataView(b.buffer).getUint32(0, false) === 0) {
+    return { accepted: b[7] === 1 };
+  }
+  return { indeterminate: "unexpected simulation result" };
+}
+
+// One retry for the network leg only.
+async function simulateVerifier(hashHex, companion) {
+  let last;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const out = await simulateVerifierOnce(hashHex, companion);
+      if (!out.indeterminate) return out;
+      last = out;
+    } catch (e) {
+      last = { indeterminate: String(e?.message || e).slice(0, 200) };
+    }
+  }
+  return last;
+}
+
 // --- checks ----------------------------------------------------------------
 async function verifyPasskey(receiptHashHex, companion) {
   const clientDataBytes = base64UrlToBytes(companion.clientDataJSON);
@@ -314,7 +463,8 @@ async function main() {
     console.log(`${WARN} registry lookup failed — ${e?.message || e}`);
   }
 
-  // 4 — passkey signature
+  // 4 — passkey signature (offline), then the same signature on-chain
+  let checkSkipped = false;
   const sigs = parsed.signatures || [];
   if (!sigs.length) {
     console.log(`${WARN} no passport signature attached — the seal is platform-anchored only`);
@@ -324,7 +474,26 @@ async function main() {
       console.log(
         `${verdict.ok ? PASS : FAIL} passport signature ${verdict.ok ? "verifies" : "fails"} — ${verdict.ok ? "the holder of the embedded key signed exactly this receipt" : verdict.reason}`,
       );
-      if (!verdict.ok) failures++;
+      if (!verdict.ok) {
+        failures++;
+        continue; // no point asking the contract about a broken signature
+      }
+      const onchain = await simulateVerifier(recomputed, sig);
+      if (onchain.accepted === true) {
+        console.log(
+          `${PASS} Stellar verifier contract accepts the signature (CC7EKIHQ…, simulated on testnet)`,
+        );
+      } else if (onchain.accepted === false || onchain.rejected) {
+        console.log(
+          `${FAIL} Stellar verifier contract rejects the signature — ${onchain.rejected || "contract returned false"}`,
+        );
+        failures++;
+      } else {
+        console.log(
+          `${WARN} on-chain signature check could not run — ${onchain.indeterminate}`,
+        );
+        checkSkipped = true;
+      }
     }
   }
 
@@ -332,15 +501,28 @@ async function main() {
     console.log(`\n${FAIL} ${failures} check${failures === 1 ? "" : "s"} failed.`);
     process.exit(1);
   }
-  if (!ledgerChecked) {
-    console.log(`\n${FAIL} incomplete — the ledger was not checked, so this receipt is not verified.`);
+  if (!ledgerChecked || checkSkipped) {
+    console.log(`\n${FAIL} incomplete — not every check could run, so this receipt is not verified.`);
     process.exit(3);
   }
   console.log(`\n${PASS} everything that can be checked, checks.`);
   process.exit(0);
 }
 
-main().catch((e) => {
-  console.error(`${FAIL} verification errored: ${e?.message || e}`);
-  process.exit(1);
-});
+export const __internals = {
+  buildSimTxXdr,
+  scvMap,
+  scvSymbol,
+  scvBytes,
+  normaliseLowS,
+  VERIFIER_CONTRACT,
+};
+
+const invokedAsScript =
+  process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
+if (invokedAsScript) {
+  main().catch((e) => {
+    console.error(`${FAIL} verification errored: ${e?.message || e}`);
+    process.exit(1);
+  });
+}

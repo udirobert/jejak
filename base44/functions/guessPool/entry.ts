@@ -48,8 +48,12 @@ const HORIZON_URL = "https://horizon-testnet.stellar.org";
 const FRIENDBOT_URL = "https://friendbot.stellar.org";
 const EXPLORER_TX = (h: string) => `https://stellar.expert/explorer/testnet/tx/${h}`;
 const POT_XLM = "10"; // sponsored demo pot per pool — the guesser stakes nothing
-const POOL_SEED = "jejak-guess-pool-signer-v1";
-const WINNER_SEED_PREFIX = "jejak-guess-winner-v2";
+// The pool account's secret lives in JEJAK_POOL_SECRET (Base44 secret);
+// without it each instance uses an ephemeral random keypair. The winner seed
+// is JEJAK_WINNER_SEED, or derived from the pool secret — never a constant.
+// The legacy winner prefix remains only so pots created before this change
+// can still be claimed (matched against the stored winner_claim_address).
+const LEGACY_WINNER_SEED_PREFIX = "jejak-guess-winner-v2";
 
 // The claimable balance a settle just created. The Horizon transaction
 // response does not expose a parsed operation result (reading
@@ -138,7 +142,10 @@ export default async function (req: Request) {
   const base44 = createClientFromRequest(req);
   const sr = base44.asServiceRole;
   const server = new Horizon.Server(HORIZON_URL);
-  const poolKp = await deriveKp(POOL_SEED);
+  const poolSecret = Deno.env.get("JEJAK_POOL_SECRET");
+  const poolKp = poolSecret ? Keypair.fromSecret(poolSecret) : Keypair.random();
+  const winnerSeed = Deno.env.get("JEJAK_WINNER_SEED") || poolKp.secret();
+  const winnerKpFor = (userId: string) => deriveKp(`${winnerSeed}:${userId}`);
 
   try {
     const body = await req.json();
@@ -201,7 +208,7 @@ export default async function (req: Request) {
           .setNetworkPassphrase(Networks.TESTNET)
           .setTimeout(120)
           .build();
-        tx.sign(await deriveKp(POOL_SEED));
+        tx.sign(poolKp);
         const res = await server.submitTransaction(tx);
         await sr.entities.Guess.update(record.id, {
           commit_tx: res.hash,
@@ -275,7 +282,7 @@ export default async function (req: Request) {
           .setNetworkPassphrase(Networks.TESTNET)
           .setTimeout(120)
           .build();
-        tx.sign(await deriveKp(POOL_SEED));
+        tx.sign(poolKp);
         const res = await server.submitTransaction(tx);
         await sr.entities.Guess.update(record.id, {
           commit_tx: res.hash,
@@ -373,7 +380,7 @@ export default async function (req: Request) {
         const winner = ranked[0];
         // The winner's claim address is derived from their real account id,
         // so only they can claim it.
-        const winnerKp = await deriveKp(`${WINNER_SEED_PREFIX}:${winner.g.user_id}`);
+        const winnerKp = await winnerKpFor(winner.g.user_id);
 
         // If a closer guess has come in since the last settle, the pot moves.
         // The previous winner's claim is voided so only one pot is live.
@@ -579,8 +586,14 @@ export default async function (req: Request) {
       }
 
       // The claim is signed by the winner's own derived key — the claimant
-      // address the pot was created for.
-      const winnerKp = await deriveKp(`${WINNER_SEED_PREFIX}:${mine.user_id}`);
+      // address the pot was created for. Pots created before the seed moved
+      // to secrets are claimed with the legacy derivation, chosen by matching
+      // the stored claim address.
+      let winnerKp = await winnerKpFor(mine.user_id);
+      if (mine.winner_claim_address && winnerKp.publicKey() !== mine.winner_claim_address) {
+        const legacy = await deriveKp(`${LEGACY_WINNER_SEED_PREFIX}:${mine.user_id}`);
+        if (legacy.publicKey() === mine.winner_claim_address) winnerKp = legacy;
+      }
       const acct = await ensureFunded(server, winnerKp.publicKey());
       const tx = new TransactionBuilder(acct, { fee: "200" })
         .addOperation(

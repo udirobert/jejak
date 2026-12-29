@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, Download, ExternalLink, Fingerprint, Loader2, XCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -49,6 +49,7 @@ export default function DecisionSeal({
   const [showJson, setShowJson] = useState(false);
   const [passkeySig, setPasskeySig] = useState(null);
   const [sigVerdict, setSigVerdict] = useState(null);
+  const [onchain, setOnchain] = useState(null);
 
   const previewRecord = useMemo(
     () =>
@@ -79,6 +80,7 @@ export default function DecisionSeal({
     // the old hash only and must never leak into this one's envelope.
     setPasskeySig(null);
     setSigVerdict(null);
+    setOnchain(null);
     const record = buildDecisionRecord({
       piece,
       mode,
@@ -156,6 +158,49 @@ export default function DecisionSeal({
     }
   };
 
+  // Once the passkey has signed the sealed hash, ask the Stellar WebAuthn
+  // verifier contract to check the same signature on-chain.
+  useEffect(() => {
+    if (!sealed || !passkeySig || onchain) return;
+    let cancelled = false;
+    setOnchain({ status: "pending" });
+    (async () => {
+      try {
+        const res = await base44.functions.invoke("stellarFeeRelayer", {
+          action: "verify_passkey_onchain",
+          receiptHashHex: sealed.hashHex,
+          companion: passkeySig,
+        });
+        const data = res?.data || {};
+        if (cancelled) return;
+        if (!data.ok) {
+          setOnchain({ status: "error" });
+        } else if (data.verified === false) {
+          setOnchain({ status: "rejected", reason: data.reason });
+        } else if (data.verified === true && data.txHash) {
+          setOnchain({
+            status: "verified",
+            txHash: data.txHash,
+            ledger: data.ledger || null,
+            verifierContract: data.verifierContract || null,
+            explorerUrl:
+              data.explorerUrl ||
+              `https://stellar.expert/explorer/testnet/tx/${data.txHash}`,
+          });
+        } else if (data.verified === true) {
+          setOnchain({ status: "verified-no-tx", verifierContract: data.verifierContract || null });
+        } else {
+          setOnchain({ status: "error" });
+        }
+      } catch {
+        if (!cancelled) setOnchain({ status: "error" });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [sealed, passkeySig, onchain]);
+
   const verify = async (tampered) => {
     if (!sealed) return;
     vibrate(8);
@@ -207,7 +252,22 @@ export default function DecisionSeal({
       txHash: sealed.txHash,
       ledger: sealed.ledger,
       explorerUrl: sealed.explorerUrl,
-      signatures: passkeySig ? [passkeySig] : [],
+      signatures: passkeySig
+        ? [
+            {
+              ...passkeySig,
+              ...(onchain?.status === "verified" && onchain.txHash
+                ? {
+                    onchain: {
+                      verifier_contract: onchain.verifierContract,
+                      tx_hash: onchain.txHash,
+                      ledger: onchain.ledger,
+                    },
+                  }
+                : {}),
+            },
+          ]
+        : [],
     });
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -328,6 +388,36 @@ export default function DecisionSeal({
                 }}
               />
             </div>
+            {passkeySig && onchain && (
+              <p className="mt-1.5 font-grotesk text-[12px] leading-snug text-journal-ink-soft">
+                {onchain.status === "pending" && (
+                  <>
+                    <Loader2 size={11} className="mr-1 inline animate-spin" />
+                    Asking the Stellar verifier contract to check your signature…
+                  </>
+                )}
+                {onchain.status === "verified" && (
+                  <>
+                    Checked on-chain — the Stellar WebAuthn verifier contract accepted your passkey
+                    signature.{" "}
+                    <a
+                      href={onchain.explorerUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline decoration-journal-stamp underline-offset-2 hover:text-journal-ink"
+                    >
+                      open the verification transaction <ExternalLink size={10} className="inline" />
+                    </a>
+                  </>
+                )}
+                {onchain.status === "verified-no-tx" &&
+                  "The verifier contract accepts this signature (read-only check; no transaction was recorded)."}
+                {onchain.status === "rejected" &&
+                  "The verifier contract rejected this signature."}
+                {onchain.status === "error" &&
+                  "Couldn't reach the verifier contract — the signature is unchecked on-chain for now."}
+              </p>
+            )}
           </div>
         </div>
 
@@ -367,6 +457,16 @@ export default function DecisionSeal({
               </span>{' '}
               — or <span className="text-journal-ink">examples/sample-receipt.json</span> for the
               signed example — no jejak server involved.
+            </p>
+            <p className="mt-1 font-plexmono text-[11px] leading-relaxed text-journal-ink-soft/80">
+              Buying with someone else&apos;s money? Send them this file — they can check it at{" "}
+              <a
+                href="/verify"
+                className="underline underline-offset-2 hover:text-journal-ink"
+              >
+                jejak.base44.app/verify
+              </a>
+              , no account needed.
             </p>
           </div>
         </div>

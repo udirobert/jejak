@@ -23,6 +23,7 @@ const Verdict = React.lazy(() => import('@/pages/Verdict'));
 const Journal = React.lazy(() => import('@/pages/Journal'));
 const PublicTrace = React.lazy(() => import('@/pages/PublicTrace'));
 const PublicPool = React.lazy(() => import('@/pages/PublicPool'));
+const VerifyReceipt = React.lazy(() => import('@/pages/VerifyReceipt'));
 const Room = React.lazy(() => import('@/pages/Room'));
 const Login = React.lazy(() => import('@/pages/Login'));
 const Register = React.lazy(() => import('@/pages/Register'));
@@ -97,6 +98,7 @@ const AuthenticatedApp = () => {
           <Route path="/embedded" element={<Embedded />} />
           <Route path="/field" element={<FieldBrief />} />
           <Route path="/market" element={<Market />} />
+          <Route path="/verify" element={<VerifyReceipt />} />
         </Route>
         <Route path="/" element={<Landing />} />
         <Route path="/shop" element={<FadeRoute><Shop /></FadeRoute>} />

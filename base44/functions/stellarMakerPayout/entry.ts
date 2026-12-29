@@ -98,8 +98,12 @@ async function resolveCauseWallet(origin: string) {
   return { ...cfg, publicKey: kp.publicKey() };
 }
 
+// The signing key lives in the JEJAK_SIGNER_SECRET env (Base44 secret). When
+// unset, each instance uses an ephemeral random keypair funded by friendbot —
+// never a repo-derived one.
 async function getFundedTestnetSigner(server: Horizon.Server): Promise<Keypair> {
-  const signer = await deriveDeterministicKeypair("jejak-testnet-primary-signer-v2");
+  const secret = Deno.env.get("JEJAK_SIGNER_SECRET");
+  const signer = secret ? Keypair.fromSecret(secret) : Keypair.random();
   await ensureFunded(server, signer.publicKey());
   return signer;
 }
@@ -645,9 +649,14 @@ export default async function (req: Request) {
     const productId = String(body.productId || "hoodie").slice(0, 12);
     const origin = DEMO_CAUSE_WALLETS[body.origin] ? body.origin : "Bangladesh";
     const defaultCause = await resolveCauseWallet(origin);
+    // Payments go only to the demo cause wallets — a caller-supplied address
+    // that isn't one of them falls back to the default cause.
+    const allowedDestinations = new Set(
+      Object.values(DEMO_CAUSE_WALLETS).map((w) => w.publicKey)
+    );
     const targetWallet =
       typeof body.walletAddress === "string" &&
-      StrKey.isValidEd25519PublicKey(body.walletAddress)
+      allowedDestinations.has(body.walletAddress)
         ? body.walletAddress
         : defaultCause.publicKey;
     const causeName =
