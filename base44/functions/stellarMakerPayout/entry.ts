@@ -9,6 +9,9 @@ import {
   Memo,
   Claimant,
   StrKey,
+  Contract,
+  xdr,
+  rpc as SorobanRpc,
 } from "npm:@stellar/stellar-sdk@12.3.0";
 
 const HORIZON_URL = "https://horizon-testnet.stellar.org";
@@ -127,6 +130,72 @@ function base64ToHex(b64: string): string {
   } catch {
     return "";
   }
+}
+
+// The jejak receipt registry contract — deployed on testnet, source in
+// contract/jejak-receipt-registry. Anchoring here is additive: the memo hash
+// remains the primary anchor, and a registry failure must never fail a seal.
+const RECEIPT_REGISTRY_CONTRACT = "CAO4SIOFRRSDATFUP63IUVKKK7ECNYHQYFCFIGAQHTPXEL7R7FXRQY6M";
+const SOROBAN_RPC_URL = "https://soroban-testnet.stellar.org";
+
+// Poll getTransaction over raw JSON-RPC rather than the SDK helper: testnet's
+// protocol has moved past what this pinned SDK version can decode ("Bad union
+// switch"), while the status field we actually need is plain JSON.
+async function rpcGetTransactionStatus(txHash) {
+  const res = await fetch(SOROBAN_RPC_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "getTransaction",
+      params: { hash: txHash },
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) return { status: "RPC_ERROR" };
+  const json = await res.json();
+  return {
+    status: json?.result?.status || "NOT_FOUND",
+    ledger: json?.result?.ledger || null,
+  };
+}
+
+// Anchor the receipt fingerprint in the registry contract. Throws on any
+// failure — callers treat a throw as "memo anchor only", never as a seal failure.
+async function anchorInRegistry(recordHashHex, signer) {
+  const rpcServer = new SorobanRpc.Server(SOROBAN_RPC_URL);
+  const contract = new Contract(RECEIPT_REGISTRY_CONTRACT);
+  const account = await rpcServer.getAccount(signer.publicKey());
+  const hashBytes = new Uint8Array(
+    String(recordHashHex).match(/../g).map((h) => parseInt(h, 16))
+  );
+  const tx = new TransactionBuilder(account, {
+    fee: "100000",
+    networkPassphrase: Networks.TESTNET,
+  })
+    .addOperation(contract.call("anchor", xdr.ScVal.scvBytes(hashBytes)))
+    .setTimeout(30)
+    .build();
+  const prepared = await rpcServer.prepareTransaction(tx);
+  prepared.sign(signer);
+  const sendRes = await rpcServer.sendTransaction(prepared);
+  if (!sendRes || sendRes.status === "ERROR" || !sendRes.hash) {
+    throw new Error("registry submit rejected");
+  }
+  for (let i = 0; i < 15; i++) {
+    await new Promise((r) => setTimeout(r, 1000));
+    const got = await rpcGetTransactionStatus(sendRes.hash);
+    if (got.status === "SUCCESS") {
+      return {
+        txHash: sendRes.hash,
+        ledger: got.ledger,
+        explorerUrl: `https://stellar.expert/explorer/testnet/tx/${sendRes.hash}`,
+      };
+    }
+    if (got.status === "FAILED") throw new Error("registry transaction failed on-chain");
+  }
+  throw new Error("registry confirmation timed out");
 }
 
 async function sha256HexFromString(str: string): Promise<string> {
@@ -387,6 +456,19 @@ export default async function (req: Request) {
         tx.sign(signer);
         const result = await server.submitTransaction(tx);
 
+        // Additive: also anchor the fingerprint in the registry contract.
+        // The memo anchor above is already a complete seal — if the contract
+        // write fails for any reason, the seal stands and we say so honestly.
+        let contractAnchor = null;
+        try {
+          contractAnchor = await anchorInRegistry(recordHashHex, signer);
+        } catch (registryErr) {
+          contractAnchor = {
+            ok: false,
+            error: String(registryErr).slice(0, 200),
+          };
+        }
+
         return Response.json({
           ok: true,
           network: "Stellar Testnet",
@@ -397,6 +479,10 @@ export default async function (req: Request) {
           canonicalJson: canonicalStr,
           from: signer.publicKey(),
           explorerUrl: `https://stellar.expert/explorer/testnet/tx/${result.hash}`,
+          registryContract: RECEIPT_REGISTRY_CONTRACT,
+          contractAnchor: contractAnchor && contractAnchor.txHash
+            ? { ok: true, ...contractAnchor }
+            : contractAnchor,
         });
       } catch (err) {
         return Response.json({
