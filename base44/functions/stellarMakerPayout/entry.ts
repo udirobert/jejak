@@ -68,7 +68,8 @@ const DEMO_CAUSE_WALLETS: Record<
   },
   Ethiopia: {
     id: "cause_east_africa_coffee",
-    publicKey: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+    publicKey: "GBAKQRSQTVUMWKA2ANUPQTOK3VGQYTL7POEU546J66XQ3K2DER72N6HY",
+    seedTag: "jejak-demo-wallet-ethiopia-v1",
     causeName: "Demo cause · East Africa Coffee Corridor (testnet)",
     label: "Demo wallet (testnet)",
     description: "Demo testnet donation. No real-world disbursement.",
