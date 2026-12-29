@@ -79,14 +79,38 @@ async function ensureAnchorFunded(Horizon, kp) {
     // Account doesn't exist yet (or testnet was reset) — friendbot funds it.
     const res = await fetch(
       `${FRIENDBOT_URL}?addr=${encodeURIComponent(kp.publicKey())}`,
-      { signal: AbortSignal.timeout(10_000) }
+      { signal: AbortSignal.timeout(45_000) }
     ).catch(() => null);
-    if (!res || !res.ok) {
+    // Friendbot refuses an account that already exists (another tab got there
+    // first), so only fail if the account really isn't there.
+    const funded = res?.ok || (await server.loadAccount(kp.publicKey()).catch(() => null));
+    if (!funded) {
       throw new Error(
         "Couldn't fund this browser's testnet account — friendbot is unavailable right now. Try again in a moment."
       );
     }
     return await withTimeout(server.loadAccount(kp.publicKey()), 10000, null) || (() => { throw new Error("account still not visible after friendbot"); })();
+  }
+}
+
+// One funding attempt at a time, shared by the prewarm and the seal.
+let fundingPromise = null;
+function fundedAccount(Horizon, kp) {
+  const ready = (fundingPromise || Promise.resolve())
+    .catch(() => null)
+    .then(() => ensureAnchorFunded(Horizon, kp));
+  fundingPromise = ready;
+  return ready;
+}
+
+// Fund the browser's account before the first click, so sealing doesn't wait
+// on friendbot. Silent: the seal reports its own errors.
+export async function prewarmAnchor() {
+  try {
+    const { Horizon } = await sdk();
+    await fundedAccount(Horizon, await anchorKeypair());
+  } catch {
+    // the seal retries
   }
 }
 
@@ -176,7 +200,7 @@ export async function anchorDecision({ canonicalJson, pieceId, mode }) {
   } = await sdk();
   const recordHashHex = await sha256Hex(canonicalJson);
   const kp = await anchorKeypair();
-  const senderAccount = await ensureAnchorFunded(Horizon, kp);
+  const senderAccount = await fundedAccount(Horizon, kp);
 
   const pieceSlug =
     String(pieceId || "piece")
@@ -377,7 +401,7 @@ export async function checkPasskeyOnchain(hashHex, companion, { record = false }
     try {
       const { Horizon } = await sdk();
       const kp = await anchorKeypair();
-      await ensureAnchorFunded(Horizon, kp);
+      await fundedAccount(Horizon, kp);
       const account = await withTimeout(
         rpcServer.getAccount(kp.publicKey()),
         10000,

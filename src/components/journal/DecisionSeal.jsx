@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, Download, ExternalLink, Fingerprint, Loader2, XCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { anchorDecision, checkAnchor, checkPasskeyOnchain } from "@/lib/stellarDirect";
+import { anchorDecision, checkAnchor, checkPasskeyOnchain, prewarmAnchor } from "@/lib/stellarDirect";
 import {
   buildDecisionRecord,
   buildEnvelope,
@@ -51,6 +51,10 @@ export default function DecisionSeal({
   const [passkeySig, setPasskeySig] = useState(null);
   const [sigVerdict, setSigVerdict] = useState(null);
   const [onchain, setOnchain] = useState(null);
+
+  useEffect(() => {
+    prewarmAnchor();
+  }, []);
 
   const previewRecord = useMemo(
     () =>
@@ -116,6 +120,7 @@ export default function DecisionSeal({
     try {
       let data = null;
       let serverError = null;
+      let direct = false;
       try {
         const res = await base44.functions.invoke("stellarMakerPayout", {
           action: "anchor_decision",
@@ -142,6 +147,7 @@ export default function DecisionSeal({
           });
           if (!validateSealData(directData)) throw new Error("direct seal malformed");
           data = directData;
+          direct = true;
         } catch (directErr) {
           throw new Error(
             `The ledger could not seal this right now — nothing was anchored. (${
@@ -154,6 +160,7 @@ export default function DecisionSeal({
         record,
         canonicalJson,
         hashHex: data.recordHashHex || hashHex,
+        direct,
         txHash: data.hash,
         ledger: data.ledger,
         explorerUrl:
@@ -385,9 +392,11 @@ export default function DecisionSeal({
             >
               open the transaction <ExternalLink size={11} />
             </a>
-            <p className="mt-1 font-grotesk text-[11px] leading-snug text-journal-ink-soft">
-              Sealed from your browser with its own testnet account — jejak&apos;s server wasn&apos;t needed.
-            </p>
+            {sealed.direct && (
+              <p className="mt-1 font-grotesk text-[11px] leading-snug text-journal-ink-soft">
+                Sealed from your browser with its own testnet account — jejak&apos;s server wasn&apos;t needed.
+              </p>
+            )}
           </div>
         </div>
 
