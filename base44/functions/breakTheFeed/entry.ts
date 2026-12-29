@@ -629,6 +629,21 @@ export default async function (req: Request) {
       }
       if (pendingReviews) await expirePendingCache(sr, reviewsCacheKey, pendingReviews.jobId, pendingReviews.lookup || lookup);
       const merged = mergeAmazonReviews(cached.product, reviewResult.rows || []);
+      // Upstream can complete with blank rows. That is a missing sample, not a
+      // finished verdict, so it must not be cached as one.
+      if (!merged.reviewSample) {
+        return Response.json({
+          ok: true,
+          cached: false,
+          stale: false,
+          stage: "reviews",
+          partial: true,
+          reviews_pending: false,
+          product: cached.product,
+          fetched_at: cached.fetchedAt,
+          note: "The owner review sample didn't load, so this call uses the product rating only. Try again for the review sample.",
+        });
+      }
       merged.fetchedAt = new Date().toISOString();
       await writeCache(sr, cacheKey, merged);
       return Response.json({
@@ -706,7 +721,7 @@ export default async function (req: Request) {
       });
     }
 
-    const partial = !reviewResult.ok;
+    const partial = !reviewResult.ok || !product.reviewSample;
     if (!partial) await writeCache(sr, cacheKey, product);
     return Response.json({
       ok: true,

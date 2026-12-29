@@ -1,7 +1,7 @@
 // Local verification of the bundled handler: fake key, stubbed Mindcase
 // fetch, in-memory blobs. Run: node test/run-local.mjs  (after build-test)
 const __dump = () => Object.fromEntries([...(globalThis.__blobmem||new Map()).entries()].map(([n,s])=>[n,[...s.entries()]]));
-import handler from "../functions/verdict-test.mjs";
+import handler from "./out/verdict-test.mjs";
 
 // ---- stub Mindcase fetch ----
 const calls = [];

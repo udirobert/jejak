@@ -16,5 +16,5 @@ netlify env:set MINDCASE_API_KEY "${KEY}" --secret --context production --site "
 unset KEY
 
 # Redeploy prod with the already-built files so the key is picked up.
-netlify deploy --prod --no-build --site "${SITE}"
+netlify deploy --prod --no-build --dir="$PWD/public" --functions="$PWD/functions" --site "${SITE}"
 echo "key set and production redeployed (value never printed)"

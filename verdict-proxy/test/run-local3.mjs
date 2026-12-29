@@ -1,5 +1,5 @@
 const __dump = () => Object.fromEntries([...(globalThis.__blobmem||new Map()).entries()].map(([n,s])=>[n,[...s.entries()]]));
-const handler = (await import("../functions/verdict-test.mjs")).default;
+const handler = (await import("./out/verdict-test.mjs")).default;
 process.env.MINDCASE_API_KEY = "mk_live_fake_test";
 const origin = { origin: "https://jejak.base44.app", "content-type": "application/json" };
 const post = (body) => handler(new Request("https://x/api/verdict", { method: "POST", headers: origin, body: JSON.stringify(body) }));
