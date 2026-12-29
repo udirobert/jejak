@@ -4,8 +4,8 @@
 // A guess is committed to the public ledger as a SHA-256 hash BEFORE the
 // real maker-share is known, so nobody (including us) can change it
 // afterwards. When the pool settles, the pot goes to the closest guess as a
-// Stellar claimable balance (CAP-23): on-ledger, non-custodial, claimable by
-// the winner alone.
+// Stellar claimable balance (CAP-23): on-ledger. The demo derives the
+// winner's key server-side, so it is custodial in practice.
 //
 // Two rules this function exists to enforce:
 //
