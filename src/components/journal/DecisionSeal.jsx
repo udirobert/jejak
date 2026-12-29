@@ -192,7 +192,7 @@ export default function DecisionSeal({
   // Once the passkey has signed the sealed hash, ask the Stellar WebAuthn
   // verifier contract to check the same signature on-chain.
   useEffect(() => {
-    if (!sealed || !passkeySig || onchain) return;
+    if (!sealed || !passkeySig) return;
     let cancelled = false;
     setOnchain({ status: "pending" });
     (async () => {
@@ -227,7 +227,7 @@ export default function DecisionSeal({
     return () => {
       cancelled = true;
     };
-  }, [sealed, passkeySig, onchain]);
+  }, [sealed, passkeySig]);
 
   const verify = async (tampered) => {
     if (!sealed) return;
@@ -385,6 +385,9 @@ export default function DecisionSeal({
             >
               open the transaction <ExternalLink size={11} />
             </a>
+            <p className="mt-1 font-grotesk text-[11px] leading-snug text-journal-ink-soft">
+              Sealed from your browser with its own testnet account — jejak&apos;s server wasn&apos;t needed.
+            </p>
           </div>
         </div>
 

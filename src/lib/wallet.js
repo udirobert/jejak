@@ -115,27 +115,27 @@ async function deploySmartAccountSession({
     })
     .catch((e) => ({ data: { ok: false, error: e?.message } }));
 
-  if (!relayRes?.data?.ok) {
-    const err = new Error(
-      relayRes?.data?.error ||
-        "Fee-sponsoring relayer failed to register the smart account on Testnet."
-    );
-    err.code = relayRes?.data?.code || "RELAYER_FAILURE";
-    throw err;
-  }
+  // The relayer can be unavailable (free-tier credits exhausted). The passkey
+  // itself was really created on this device — keep it, honestly labelled as
+  // a passport whose smart account was not deployed.
+  const relayDown = !relayRes?.data?.ok;
 
   // The relayer returns the real preimage-derived contract address — already
-  // deployed on Soroban Testnet when `deployed === true`.
+  // deployed on Soroban Testnet when `deployed === true`. When it is down we
+  // keep the local placeholder address but publish no explorer link for it —
+  // nothing exists at that address to look at.
   const contractId =
+    !relayDown &&
     typeof relayRes.data.contractId === "string" &&
     relayRes.data.contractId.startsWith("C")
       ? relayRes.data.contractId
       : placeholderContractId;
-  const deployed = Boolean(relayRes.data.deployed);
-  const alreadyDeployed = Boolean(relayRes.data.alreadyDeployed);
-  const contractExplorerUrl =
-    relayRes.data.contractExplorerUrl ||
-    `https://stellar.expert/explorer/testnet/contract/${contractId}`;
+  const deployed = !relayDown && Boolean(relayRes.data.deployed);
+  const alreadyDeployed = !relayDown && Boolean(relayRes.data.alreadyDeployed);
+  const contractExplorerUrl = relayDown
+    ? null
+    : relayRes.data.contractExplorerUrl ||
+      `https://stellar.expert/explorer/testnet/contract/${contractId}`;
 
   const session = {
     provider: "smart-account-kit",
@@ -173,23 +173,25 @@ async function deploySmartAccountSession({
       {
         id: `act-create-${Date.now()}`,
         type: alreadyDeployed ? "Passport connected" : "Passport created",
-        detail: deployed
+        detail: relayDown
+          ? "Passkey created on this device — smart account not deployed"
+          : deployed
           ? alreadyDeployed
             ? "Existing smart account verified on Soroban Testnet"
             : simulatedPasskey
             ? "Smart account deployed on Testnet (preview key)"
             : "Smart account deployed on Testnet with passkey"
           : "Smart account registered (deployment pending)",
-        hash: relayRes.data.hash,
-        ledger: relayRes.data.ledger,
-        explorerUrl: relayRes.data.explorerUrl,
+        hash: relayDown ? null : relayRes.data.hash,
+        ledger: relayDown ? null : relayRes.data.ledger,
+        explorerUrl: relayDown ? null : relayRes.data.explorerUrl,
         createdAt: nowIso,
         simulated: false,
       },
     ],
-    sponsoredTxHash: relayRes.data.hash,
-    sponsoredLedger: relayRes.data.ledger,
-    explorerUrl: relayRes.data.explorerUrl,
+    sponsoredTxHash: relayDown ? null : relayRes.data.hash,
+    sponsoredLedger: relayDown ? null : relayRes.data.ledger,
+    explorerUrl: relayDown ? null : relayRes.data.explorerUrl,
     contractExplorerUrl,
     createdAt: nowIso,
   };
@@ -621,22 +623,21 @@ export async function signTraceRecord({ recordHash, label, kind = "trace" } = {}
     })
     .catch((e) => ({ data: { ok: false, error: e?.message } }));
 
-  if (!relayRes?.data?.ok) {
-    const err = new Error(
-      relayRes?.data?.error || "Relayer failed to sponsor signature."
-    );
-    err.code = relayRes?.data?.code || "RELAYER_FAILURE";
-    throw err;
-  }
+  // The relayer may be down (free-tier credits exhausted). The captured
+  // passkey signature is the proof — it verifies on its own — so keep it and
+  // record the action with no ledger link rather than failing.
+  const journaled = Boolean(relayRes?.data?.ok);
 
   const nowIso = new Date().toISOString();
   const actionEntry = {
     id: `act-trace-${Date.now()}`,
     type: kind === "decision" ? "Decision receipt signed" : "Trace record signed",
     detail: label || "sealed record",
-    hash: relayRes?.hash || relayRes?.data?.hash,
-    ledger: relayRes?.ledger || relayRes?.data?.ledger,
-    explorerUrl: relayRes?.explorerUrl || relayRes?.data?.explorerUrl,
+    hash: journaled ? relayRes?.hash || relayRes?.data?.hash : null,
+    ledger: journaled ? relayRes?.ledger || relayRes?.data?.ledger : null,
+    explorerUrl: journaled
+      ? relayRes?.explorerUrl || relayRes?.data?.explorerUrl
+      : null,
     createdAt: nowIso,
     simulated: false,
     passkeySignature,

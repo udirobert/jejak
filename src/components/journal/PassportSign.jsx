@@ -34,7 +34,11 @@ export default function PassportSign({ recordHash, label, kind, onSigned, embedd
       const action = session?.passportActions?.[0] || null;
       setResult(action);
       onSigned?.(action);
-      toast.success("Signed with your passkey. A note of the signing was logged on testnet.");
+      toast.success(
+        action?.hash
+          ? "Signed with your passkey. A note of the signing was logged on testnet."
+          : "Signed with your passkey."
+      );
     } catch (e) {
       const msg =
         e?.code === "PASSKEY_CANCELLED"
@@ -82,7 +86,9 @@ export default function PassportSign({ recordHash, label, kind, onSigned, embedd
       <p className="font-grotesk text-[13px] leading-relaxed text-journal-ink">
         {embedded
           ? "Signed — the signature travels inside the receipt, checkable against your key by anyone."
-          : "Signed. Your passkey's signature travels inside the receipt itself — anyone can check it against your key, no trust in us required. The moment is journaled on the public ledger too."}
+          : result.hash
+            ? "Signed. Your passkey's signature travels inside the receipt itself — anyone can check it against your key, no trust in us required. The moment is journaled on the public ledger too."
+            : "Signed. Your passkey's signature travels inside the receipt itself — anyone can check it against your key."}
       </p>
       {result.explorerUrl && (
         <a

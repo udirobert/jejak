@@ -1,5 +1,4 @@
 import React, { useMemo, useRef, useState } from "react";
-import { base44 } from "@/api/base44Client";
 import {
   extractCanonicalJson,
   sha256Hex,
@@ -11,6 +10,7 @@ import {
   recordSummary,
 } from "@/lib/verifyReceiptPage";
 import { formatMoney } from "@/lib/money";
+import { checkPasskeyOnchain } from "@/lib/stellarDirect";
 import sampleReceipt from "../../examples/sample-receipt.json";
 
 // /verify — the second-party page. A friend, partner or parent who was sent
@@ -104,17 +104,7 @@ export default function VerifyReceipt() {
         const local = await verifyPasskeySignature({ receiptHashHex: fingerprint, companion: sig });
         let onchain = { state: "unreachable", reason: "not attempted" };
         try {
-          const res = await base44.functions.invoke("stellarFeeRelayer", {
-            action: "verify_passkey_onchain",
-            receiptHashHex: fingerprint,
-            companion: {
-              publicKey: sig.publicKey,
-              authenticatorData: sig.authenticatorData,
-              clientDataJSON: sig.clientDataJSON,
-              signature: sig.signature,
-            },
-          });
-          const d = res?.data || res;
+          const d = await checkPasskeyOnchain(fingerprint, sig, { record: false });
           if (d?.ok && d.verified === true) {
             onchain = { state: "accept", txHash: TX_RE.test(d.txHash || "") ? d.txHash : null };
           } else if (d?.ok && d.verified === false) {
