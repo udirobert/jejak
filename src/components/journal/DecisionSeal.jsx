@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, Download, ExternalLink, Fingerprint, Loader2, XCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { anchorDecision } from "@/lib/stellarDirect";
+import { anchorDecision, checkAnchor, checkPasskeyOnchain } from "@/lib/stellarDirect";
 import {
   buildDecisionRecord,
   buildEnvelope,
@@ -197,12 +197,9 @@ export default function DecisionSeal({
     setOnchain({ status: "pending" });
     (async () => {
       try {
-        const res = await base44.functions.invoke("stellarFeeRelayer", {
-          action: "verify_passkey_onchain",
-          receiptHashHex: sealed.hashHex,
-          companion: passkeySig,
+        const data = await checkPasskeyOnchain(sealed.hashHex, passkeySig, {
+          record: true,
         });
-        const data = res?.data || {};
         if (cancelled) return;
         if (!data.ok) {
           setOnchain({ status: "error" });
@@ -241,12 +238,10 @@ export default function DecisionSeal({
         ? stableStringify(tamperedCopy(sealed.record))
         : sealed.canonicalJson;
       const recomputedHex = await sha256Hex(jsonToHash);
-      const res = await base44.functions.invoke("stellarMakerPayout", {
-        action: "verify_provenance",
-        txHash: sealed.txHash,
-        expectedHashHex: recomputedHex,
-      });
-      const data = res?.data || {};
+      // Verification is a public read — Horizon answers it directly.
+      // No jejak backend is involved, so this keeps working even when
+      // every jejak server is unreachable.
+      const data = await checkAnchor(sealed.txHash, recomputedHex);
       setVerifyResult({
         matched: Boolean(data.verified),
         unverifiable: !data.verificationStatus || data.verificationStatus === "unverifiable",
