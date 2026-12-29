@@ -300,6 +300,162 @@ function derToLowS64(derBytes) {
   return out;
 }
 
+// --- hand-rolled XDR, ported byte-for-byte from scripts/verify-receipt.mjs
+// The verifier read path must not depend on the SDK's rpc transport: in the
+// browser that transport (axios) interacts fatally with the host app's own
+// axios configuration, while a plain fetch of the same bytes simply works.
+// The encoding below is the exact one the zero-install verifier uses, where
+// it passes against the live contract.
+
+function xdrPadBytes(bytes) {
+  const p = (4 - (bytes.length % 4)) % 4;
+  return p ? concatBytesLocal(bytes, new Uint8Array(p)) : bytes;
+}
+function concatBytesLocal(...arrs) {
+  const total = arrs.reduce((n, a) => n + a.length, 0);
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const a of arrs) { out.set(a, off); off += a.length; }
+  return out;
+}
+function u32beLocal(n) {
+  const b = new Uint8Array(4);
+  new DataView(b.buffer).setUint32(0, n >>> 0, false);
+  return b;
+}
+function i64beLocal(n) {
+  const b = new Uint8Array(8);
+  new DataView(b.buffer).setBigInt64(0, BigInt(n), false);
+  return b;
+}
+function scvBytesRaw(b) {
+  return concatBytesLocal(u32beLocal(13), xdrPadBytes(concatBytesLocal(u32beLocal(b.length), b)));
+}
+function scvSymbolRaw(str) {
+  const b = new TextEncoder().encode(str);
+  return concatBytesLocal(u32beLocal(15), xdrPadBytes(concatBytesLocal(u32beLocal(b.length), b)));
+}
+function scvMapRaw(entries) {
+  const inner = [u32beLocal(entries.length)];
+  for (const [k, v] of entries) inner.push(k, v);
+  return concatBytesLocal(u32beLocal(17), u32beLocal(1), ...inner);
+}
+function opaqueStringRaw(str) {
+  const b = new TextEncoder().encode(str);
+  return xdrPadBytes(concatBytesLocal(u32beLocal(b.length), b));
+}
+function base32DecodeRaw(str) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const bits = [];
+  for (const ch of str.toUpperCase()) {
+    const v = alphabet.indexOf(ch);
+    if (v < 0) continue;
+    for (let i = 4; i >= 0; i--) bits.push((v >> i) & 1);
+  }
+  const bytes = [];
+  for (let i = 0; i + 8 <= bits.length; i += 8) {
+    let b = 0;
+    for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+    bytes.push(b);
+  }
+  return new Uint8Array(bytes);
+}
+function bytesToBase64(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function base64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+// Any valid account works for simulation. Deterministic, public.
+const SIMULATION_SOURCE_ACCOUNT =
+  "GDAAB55WAH5BPKSFFSJ4XFCGCT6C2FOCM5I24WJIBQLEJ4C3VRCDGUGQ";
+
+function buildSimTxXdrRaw(contractStrkey, payload, keyData, sigDataScVal) {
+  const contractBytes = base32DecodeRaw(contractStrkey).slice(1, 33);
+  const srcBytes = base32DecodeRaw(SIMULATION_SOURCE_ACCOUNT).slice(1, 33);
+  const invoke = concatBytesLocal(
+    u32beLocal(0), // HOST_FUNCTION_TYPE_INVOKE_CONTRACT
+    concatBytesLocal(u32beLocal(1), contractBytes), // SC_ADDRESS_TYPE_CONTRACT
+    opaqueStringRaw("verify"),
+    u32beLocal(3),
+    scvBytesRaw(payload),
+    scvBytesRaw(keyData),
+    sigDataScVal,
+  );
+  const op = concatBytesLocal(
+    u32beLocal(0), // no per-op source
+    u32beLocal(24), // INVOKE_HOST_FUNCTION
+    invoke,
+    u32beLocal(0), // op ext
+  );
+  const tx = concatBytesLocal(
+    u32beLocal(0), // KEY_TYPE_ED25519
+    srcBytes,
+    u32beLocal(100), // fee
+    i64beLocal(1), // seq
+    u32beLocal(1), // Preconditions TIME
+    i64beLocal(0),
+    i64beLocal(0xffffffff),
+    u32beLocal(0), // Memo NONE
+    u32beLocal(1), // one operation
+    op,
+    u32beLocal(0), // ext NONE
+  );
+  return concatBytesLocal(u32beLocal(2), tx, u32beLocal(0)); // envelope, no signatures
+}
+
+// Simulate verify(payload, keyData, sigData) against the WebAuthn verifier
+// contract with plain fetch — no SDK transport involved at all.
+async function simulateVerifierFetch(hashHex, companion) {
+  const der = base64UrlToBytes(companion.signature);
+  const sig64 = derToLowS64(der);
+  const sigData = scvMapRaw([
+    [scvSymbolRaw("authenticator_data"), scvBytesRaw(base64UrlToBytes(companion.authenticatorData))],
+    [scvSymbolRaw("client_data"), scvBytesRaw(base64UrlToBytes(companion.clientDataJSON))],
+    [scvSymbolRaw("signature"), scvBytesRaw(sig64)],
+  ]);
+  const env = buildSimTxXdrRaw(
+    WEBAUTHN_VERIFIER_CONTRACT,
+    hexToBytes(hashHex),
+    base64UrlToBytes(companion.publicKey),
+    scvBytesRaw(sigData),
+  );
+  const res = await fetch(SOROBAN_RPC_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "simulateTransaction",
+      params: { transaction: bytesToBase64(env) },
+    }),
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!res.ok) return { indeterminate: `soroban RPC returned ${res.status}` };
+  const json = await res.json();
+  const errStr = json?.result?.error || json?.error?.data || json?.error?.message;
+  if (errStr) {
+    const first = String(errStr).split("\n")[0].slice(0, 200);
+    if (first.includes("Error(Contract") || first.includes("Error(Crypto")) {
+      return { rejected: first };
+    }
+    return { indeterminate: first };
+  }
+  const xdrB64 = json?.result?.results?.[0]?.xdr;
+  if (!xdrB64) return { indeterminate: "no result in simulation reply" };
+  const b = base64ToBytes(xdrB64);
+  if (b.length === 8 && new DataView(b.buffer).getUint32(0, false) === 0) {
+    return { accepted: b[7] === 1 };
+  }
+  return { indeterminate: "unexpected simulation result" };
+}
+
 function buildSigDataScVal(xdr, companion) {
   const entry = (k, v) =>
     new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol(k), val: xdr.ScVal.scvBytes(v) });
@@ -317,16 +473,6 @@ function buildSigDataScVal(xdr, companion) {
 // from the browser's anchor account puts the verification on the ledger.
 export async function checkPasskeyOnchain(hashHex, companion, { record = false } = {}) {
   try {
-    const {
-      Keypair,
-      Account,
-      Contract,
-      TransactionBuilder,
-      Networks,
-      xdr,
-      rpc,
-      scValToNative,
-    } = await sdk();
     const payload = hexToBytes(hashHex);
     if (payload.length !== 32) {
       return { ok: false, error: "receipt hash must be 64 hex chars" };
@@ -335,6 +481,38 @@ export async function checkPasskeyOnchain(hashHex, companion, { record = false }
     if (keyData.length !== 65 || keyData[0] !== 0x04) {
       return { ok: false, error: "no 65-byte passkey public key in this signature" };
     }
+
+    // The read path is a plain-fetch simulation with hand-encoded XDR — the
+    // exact encoding the zero-install verifier uses. It does not touch the
+    // SDK's rpc transport at all, so it cannot be broken by the host app's
+    // axios configuration. The SDK only loads below, for the optional
+    // ledger-recording leg.
+    const sim = await simulateVerifierFetch(hashHex, companion);
+    if (sim.indeterminate) {
+      return { ok: false, error: `simulation: ${sim.indeterminate}` };
+    }
+    if (sim.rejected || sim.accepted === false) {
+      return {
+        ok: true,
+        verified: false,
+        reason: sim.rejected || "verifier returned false",
+        verifierContract: WEBAUTHN_VERIFIER_CONTRACT,
+      };
+    }
+
+    if (!record) {
+      return { ok: true, verified: true, txHash: null, verifierContract: WEBAUTHN_VERIFIER_CONTRACT };
+    }
+
+    const {
+      Keypair,
+      Account,
+      Contract,
+      TransactionBuilder,
+      Networks,
+      xdr,
+      rpc,
+    } = await sdk();
     const sigData = buildSigDataScVal(xdr, companion);
     const buildCallTx = (account) =>
       new TransactionBuilder(account, {
@@ -351,51 +529,7 @@ export async function checkPasskeyOnchain(hashHex, companion, { record = false }
         )
         .setTimeout(30)
         .build();
-
     const rpcServer = new rpc.Server(SOROBAN_RPC_URL);
-    let sim;
-    try {
-      sim = await withTimeout(
-        rpcServer.simulateTransaction(
-          buildCallTx(new Account(Keypair.random().publicKey(), "0"))
-        ),
-        30000,
-        "timeout"
-      );
-      if (sim === "timeout") {
-        return { ok: false, error: "Soroban RPC simulation timed out" };
-      }
-    } catch (e) {
-      return { ok: false, error: `simulation failed: ${String(e?.message || e).slice(0, 160)}` };
-    }
-    if (rpc.Api.isSimulationError(sim)) {
-      const msg = String(sim.error || "");
-      if (msg.includes("Error(Contract, #31") || msg.includes("Error(Crypto")) {
-        return {
-          ok: true,
-          verified: false,
-          reason: msg.split("\n")[0].slice(0, 200),
-          verifierContract: WEBAUTHN_VERIFIER_CONTRACT,
-        };
-      }
-      return {
-        ok: false,
-        error: `simulation error: ${msg.split("\n")[0].slice(0, 200)}`,
-      };
-    }
-    const accepted = scValToNative(sim.result.retval);
-    if (accepted !== true) {
-      return {
-        ok: true,
-        verified: false,
-        reason: `verifier returned ${JSON.stringify(accepted)}`,
-        verifierContract: WEBAUTHN_VERIFIER_CONTRACT,
-      };
-    }
-
-    if (!record) {
-      return { ok: true, verified: true, txHash: null, verifierContract: WEBAUTHN_VERIFIER_CONTRACT };
-    }
 
     // Record the verification on the ledger from the browser's account.
     try {
