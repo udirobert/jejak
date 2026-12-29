@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")"
 OUT=out
 FONT=IBMPlexMono-Medium.ttf
-FINAL=jejak-fullorbit-demo-v2.mp4
+FINAL=jejak-fullorbit-demo-v3.mp4
 
 # Caption overlay style: lower-third, plex mono, ink on paper — the journal voice.
 cap() {
@@ -18,9 +18,9 @@ cap() {
 # 1. Normalise each segment: trim, constant 30fps, yuv420p, scaled exact.
 #    Trims are in/out points chosen after reviewing the raw captures (see README).
 seg() {
-  local name=$1 ss=$2 dur=$3 caption=$4 capstart=$5 capend=$6
+  local name=$1 ss=$2 dur=$3 caption=$4 capstart=$5 capend=$6 speed=${7:-1}
   ffmpeg -y -v error -ss "$ss" -i "$OUT/$name.webm" -t "$dur" \
-    -vf "fps=30,scale=1280:720,format=yuv420p,$(cap "$caption" "$capstart" "$capend")" \
+    -vf "setpts=PTS/$speed,fps=30,scale=1280:720,format=yuv420p,$(cap "$caption" "$capstart" "$capend")" \
     -an -c:v libx264 -crf 19 -preset medium "$OUT/n-$name.mp4"
 }
 
@@ -38,11 +38,12 @@ card() {
 # --- edit decisions -------------------------------------------------------
 # trim values: SS DUR — reviewed from the raw captures
 card card-title 3.5
-seg  seg-desk     "${DESK_SS:-1.0}"     "${DESK_DUR:-16.5}" "every assumption is yours to change — the desk answers live" 2.0 15.0
-seg  seg-ritual   "${RIT_SS:-1.5}"      "${RIT_DUR:-13}"   "sealing freezes this exact scenario — its fingerprint goes to stellar testnet" 3.0 11.5
-seg  seg-explorer "${EXP_SS:-1.0}"      "${EXP_DUR:-8}"    "the same transaction — timestamped, public, uneditable by anyone" 1.0 7.0
-seg  seg-terminal "${TERM_SS:-0.5}"     "${TERM_DUR:-19}"  "clone the repo. check it all — then one penny breaks every check." 2.0 17.5
-card card-end    5.5
+seg  seg-desk     "${DESK_SS:-3.0}"     "${DESK_DUR:-12}"   "every assumption is yours to change — the desk answers live" 2.0 10.5
+seg  seg-ritual   "${RIT_SS:-5.5}"      "${RIT_DUR:-20}"   "sealed straight from this browser — no server needed at all" 1.5 14.5 1.25
+seg  seg-explorer "${EXP_SS:-1.0}"      "${EXP_DUR:-7.5}"  "the same transaction — timestamped, public, uneditable by anyone" 1.0 6.5
+seg  seg-verify   "${VER_SS:-1.5}"      "${VER_DUR:-11}"   "whoever you send the receipt to can check it — no account, nothing to install" 2.0 10.0
+seg  seg-terminal "${TERM_SS:-0.4}"     "${TERM_DUR:-19.8}" "or check everything yourself — five checks, then one penny breaks them." 2.0 18.5
+card card-end    4.5
 
 # 3. Concat with a subtle crossfade-free hard cut chain (journal pacing)
 cat > "$OUT/concat.txt" <<EOF
@@ -50,6 +51,7 @@ file 'n-card-title.mp4'
 file 'n-seg-desk.mp4'
 file 'n-seg-ritual.mp4'
 file 'n-seg-explorer.mp4'
+file 'n-seg-verify.mp4'
 file 'n-seg-terminal.mp4'
 file 'n-card-end.mp4'
 EOF

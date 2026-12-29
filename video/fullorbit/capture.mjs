@@ -1,7 +1,8 @@
 // Capture rig for the Full Orbit demo film v2 — Playwright in the Daytona sandbox.
-// v2 beats: the redesigned desk (verdict-first, adjust drawer), the seal ritual
-// rail, the explorer of the SAME tx that ritual just sealed, and the terminal
-// verification closer (real transcripts staged in terminal.html).
+// v3 beats: the redesigned desk (verdict-first, adjust drawer), the seal ritual
+// rail, the explorer of the SAME tx that ritual just sealed, the /verify
+// second-party check in a stranger's browser, and the terminal verification
+// closer (real five-check transcripts staged in terminal.html).
 //
 // Usage: node capture.mjs [segmentName]   (omit to run all)
 import { chromium } from "playwright";
@@ -185,6 +186,12 @@ async function segRitual(browser) {
   await injectCursor(page);
   await wait(page, 1800);
 
+  // the desk renders the seal card late — wait for it to exist before scrolling,
+  // otherwise the scrollIntoView no-ops and the beat's timeline drifts
+  await page.waitForFunction(
+    () => [...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Seal this decision"),
+    { timeout: 20000 }
+  );
   await page.evaluate(() => {
     const el = [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Seal this decision");
     el?.scrollIntoView({ block: "center", behavior: "instant" });
@@ -196,8 +203,19 @@ async function segRitual(browser) {
     () => document.body.innerText.includes("ledger") && /open the transaction/i.test(document.body.innerText),
     { timeout: 45000 }
   );
+  // reframe on the sealed state explicitly — the layout reflows when the
+  // receipt + rail replace the card, and the pre-click centring misses it
+  await page.evaluate(() => {
+    // centre on the transaction link itself — the rail around it is the shot
+    const a = [...document.querySelectorAll("a")].find((x) => /open the transaction/i.test(x.textContent) || /stellar\.expert/.test(x.href));
+    if (a) {
+      const y = a.getBoundingClientRect().top + window.scrollY - 330;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    }
+    window.__cursor?.move(1130, 640); // park the cursor off the content
+  });
   // the rail is up: step 1 stamped, ledger number, step 2 pulsing — hold it
-  await wait(page, 5500);
+  await wait(page, 7000);
 
   // capture this seal's tx hash so the explorer beat shows the SAME transaction
   const tx = await page.evaluate(() => {
@@ -231,7 +249,35 @@ async function segExplorer(browser) {
   console.log("seg-explorer captured (tx", txHash.slice(0, 10) + "…)");
 }
 
-// ── Beat 4: the terminal — verify the signed receipt, then break it ─────────
+// ── Beat 4: the second party — /verify checks a stranger's receipt in-browser
+async function segVerify(browser) {
+  const { ctx, page } = await newSegment(browser, "seg-verify");
+  await page.goto("https://jejak.base44.app/verify", { waitUntil: "networkidle" });
+  await cleanChrome(page);
+  await injectCursor(page);
+  await wait(page, 2200); // hold the premise: "someone sent you the receipt"
+
+  await cursorClick(page, "try the sample receipt");
+
+  // the checks run live against Horizon + the contracts — wait for the verdict
+  await page.waitForFunction(
+    () => /checks out|does not check out|not verified/i.test(document.body.innerText),
+    { timeout: 60000 }
+  );
+  await page.evaluate(() => window.__cursor?.move(1130, 640)); // park off the content
+  await wait(page, 3600); // hold the banner + the green rows as they land
+
+  // drift down through the rows into the receipt detail — what was assumed
+  await smoothScroll(page, 460, 2400);
+  await wait(page, 2800); // hold the detail grid: inputs, verdict, anchored-by
+
+  await page.evaluate(() => window.__cursor?.hide());
+  await wait(page, 600);
+  await closeSegment(ctx, "seg-verify");
+  console.log("seg-verify captured");
+}
+
+// ── Beat 5: the terminal — verify the signed receipt, then break it ─────────
 async function segTerminal(browser) {
   const { ctx, page } = await newSegment(browser, "seg-terminal");
   await page.goto("file://" + new URL("./terminal.html", import.meta.url).pathname, { waitUntil: "load" });
@@ -247,6 +293,7 @@ const segments = {
   "seg-desk": segDesk,
   "seg-ritual": segRitual,
   "seg-explorer": segExplorer,
+  "seg-verify": segVerify,
   "seg-terminal": segTerminal,
 };
 

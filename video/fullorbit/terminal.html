@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <style>
   /* A terminal honest enough to frame: every output line below is the real
-     stdout of the real commands, captured in the sandbox on 26 Dec 2026.
+     stdout of the real commands, captured verbatim on 29 Dec 2026.
      Only the typography is staged. */
   html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; background: #171410; }
   body {
@@ -25,7 +25,7 @@
   main {
     flex: 1;
     padding: 26px 34px;
-    font-size: 17.5px; line-height: 1.62;
+    font-size: 15.5px; line-height: 1.58;
     white-space: pre-wrap;
     overflow: hidden;
   }
@@ -49,13 +49,16 @@
 <main id="term"></main>
 <script>
 // ── the real transcripts ──────────────────────────────────────────────────
-// captured verbatim from `node scripts/verify-receipt.mjs` in a clean sandbox
+// captured verbatim from `node scripts/verify-receipt.mjs` runs on 29 Dec 2026
 const PASS_LINES = [
   { cls: "ok",  text: "✓ receipt re-hashes to the claimed fingerprint" },
   { cls: "dim", text: "  fingerprint: c777461440b019d297c2491527c16d2aefd88d1a56bfdf935e3d04f1913c812c" },
   { cls: "ok",  text: "✓ ledger memo matches the receipt fingerprint" },
   { cls: "dim", text: "  tx 4a641304b84845ab… · ledger 6390845 · 2026-12-22T22:18:02Z" },
-  { cls: "ok",  text: "✓ passport signature verifies — the passkey holder signed exactly this receipt" },
+  { cls: "ok",  text: "✓ on-chain registry confirms this fingerprint — first anchored at ledger 6507326" },
+  { cls: "dim", text: "  contract CAO4SIOFRRSDATFUP63IUVKKK7ECNYHQYFCFIGAQHTPXEL7R7FXRQY6M" },
+  { cls: "ok",  text: "✓ passport signature verifies — the holder of the embedded key signed exactly this receipt" },
+  { cls: "ok",  text: "✓ Stellar verifier contract accepts the signature (CC7EKIHQ…, simulated on testnet)" },
   { cls: "",    text: "" },
   { cls: "ok",  text: "✓ everything that can be checked, checks." },
 ];
@@ -64,6 +67,7 @@ const FAIL_LINES = [
   { cls: "dim", text: "  fingerprint: 77f1618985237ac7956d9017126d5e1121066f02c19852b6f9c92b7d13d721fb" },
   { cls: "bad", text: "✗ ledger memo does NOT match the receipt fingerprint" },
   { cls: "dim", text: "  tx 4a641304b84845ab… · ledger 6390845 · 2026-12-22T22:18:02Z" },
+  { cls: "dim", text: "! not in the contract registry — either sealed before the registry existed or never contract-anchored" },
   { cls: "bad", text: "✗ passport signature fails — challenge mismatch — the passkey signed something else" },
   { cls: "",    text: "" },
   { cls: "bad", text: "✗ 3 checks failed." },
@@ -137,7 +141,7 @@ window.termStart = async () => {
   lines.push({ cls: "dim", html: escapeHtml("Cloning into 'jejak'... done.") });
   render();
   await wait(800);
-  // 2. verify the signed sample — three green checks
+  // 2. verify the signed sample — five green checks
   await typeCmd("node scripts/verify-receipt.mjs examples/sample-receipt.json", 36);
   await wait(500);
   await printLines(PASS_LINES, 150);
