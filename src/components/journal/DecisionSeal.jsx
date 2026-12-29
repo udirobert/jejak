@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, Download, ExternalLink, Fingerprint, Loader2, XCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { anchorDecision } from "@/lib/stellarDirect";
 import {
   buildDecisionRecord,
   buildEnvelope,
@@ -97,27 +98,57 @@ export default function DecisionSeal({
     });
     const canonicalJson = stableStringify(record);
     const hashHex = await sha256Hex(canonicalJson);
-    try {
-      const res = await base44.functions.invoke("stellarMakerPayout", {
-        action: "anchor_decision",
-        pieceId: piece.id ?? piece.name,
-        mode,
-        canonicalJson,
-      });
-      const data = res?.data || {};
+    const validateSealData = (data) => {
       // Never accept a malformed seal: the response must carry the hash memo
-      // type and the server's own recomputed fingerprint, identical to the
+      // type and the anchorer's own recomputed fingerprint, identical to the
       // local one. Anything less means the record was not anchored — whatever
-      // else the backend did instead. Better an honest failure than a false seal.
-      const serverHash = typeof data.recordHashHex === "string" ? data.recordHashHex : "";
-      if (
-        !data.ok ||
-        !data.hash ||
-        data.memoType !== "hash" ||
-        !/^[0-9a-f]{64}$/.test(serverHash) ||
-        serverHash !== hashHex
-      ) {
-        throw new Error(data.error || "The ledger could not seal this right now — nothing was anchored.");
+      // else happened instead. Better an honest failure than a false seal.
+      const serverHash = typeof data?.recordHashHex === "string" ? data.recordHashHex : "";
+      return Boolean(
+        data &&
+          data.ok &&
+          data.hash &&
+          data.memoType === "hash" &&
+          /^[0-9a-f]{64}$/.test(serverHash) &&
+          serverHash === hashHex,
+      );
+    };
+    try {
+      let data = null;
+      let serverError = null;
+      try {
+        const res = await base44.functions.invoke("stellarMakerPayout", {
+          action: "anchor_decision",
+          pieceId: piece.id ?? piece.name,
+          mode,
+          canonicalJson,
+        });
+        if (validateSealData(res?.data)) {
+          data = res.data;
+        } else {
+          serverError = res?.data?.error || "backend seal malformed";
+        }
+      } catch (invokeErr) {
+        serverError = invokeErr?.message || "backend unreachable";
+      }
+      if (!data) {
+        // The seal needs no jejak backend: the browser anchors directly
+        // against public Stellar testnet infrastructure (see stellarDirect.js).
+        try {
+          const directData = await anchorDecision({
+            canonicalJson,
+            pieceId: piece.id ?? piece.name,
+            mode,
+          });
+          if (!validateSealData(directData)) throw new Error("direct seal malformed");
+          data = directData;
+        } catch (directErr) {
+          throw new Error(
+            `The ledger could not seal this right now — nothing was anchored. (${
+              directErr?.message || serverError || "unknown"
+            })`,
+          );
+        }
       }
       setSealed({
         record,
