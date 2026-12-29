@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { base44 } from "@/api/base44Client";
 import ScreenShell from "@/components/ScreenShell";
 import JournalButton from "@/components/journal/JournalButton";
 import MarginNote from "@/components/journal/MarginNote";
@@ -9,7 +8,7 @@ import Stamp from "@/components/journal/Stamp";
 import AnimatedFigure from "@/components/journal/AnimatedFigure";
 import { useSliderTick } from "@/hooks/useSliderTick";
 import { selectHaptic, successHaptic } from "@/lib/haptics";
-import { BREAK_THE_FEED_KEY, mindcaseFinish, mindcaseStart } from "@/lib/breakTheFeed";
+import { BREAK_THE_FEED_KEY, callVerdict, mindcaseFinish, mindcaseStart } from "@/lib/breakTheFeed";
 import MindcaseBadge from "@/components/MindcaseBadge";
 import { toast } from "sonner";
 import featuredVerdicts from "@/data/verdictFeatures.json";
@@ -224,15 +223,13 @@ export default function Verdict() {
   const shareResetRef = useRef(null);
 
   const track = useCallback((event, key) => {
-    base44.functions
-      .invoke("breakTheFeed", {
-        action: "track",
-        event,
-        product_key: key || "unknown",
-        visitor_id: visitorId,
-        ref: refCode,
-      })
-      .catch(() => {});
+    callVerdict({
+      action: "track",
+      event,
+      product_key: key || "unknown",
+      visitor_id: visitorId,
+      ref: refCode,
+    }).catch(() => {});
   }, [visitorId, refCode]);
 
   const fireSharedActivation = useCallback((key) => {
@@ -291,7 +288,7 @@ export default function Verdict() {
           await new Promise((resolve) => setTimeout(resolve, 800));
           if (requestId !== lookupIdRef.current) return;
         }
-        const response = await base44.functions.invoke("breakTheFeed", { action: "verdict", input: value, stage: "product" });
+        const response = await callVerdict({ action: "verdict", input: value, stage: "product" });
         if (requestId !== lookupIdRef.current) return;
         const result = response?.data || response;
         if (result?.still_checking || result?.code === "still_running") {
@@ -307,7 +304,11 @@ export default function Verdict() {
         data = result;
         break;
       }
-      if (!data) return;
+      if (!data || (typeof data?.reason === "string" && data.reason.includes("not configured"))) {
+        setMessage("Live lookups for new links are paused right now. Pick one of the featured checks below.");
+        setStatus("unavailable");
+        return;
+      }
       if (!data?.ok) {
         setMessage(data?.message || "I couldn't read that product right now. Try again in a moment.");
         setStatus("unavailable");
@@ -327,11 +328,21 @@ export default function Verdict() {
       if (!pending) return;
 
       // Stage 2: fold in the slower owner review sample and firm up the call.
+      // The proxy resumes the same Mindcase job while it answers
+      // still_checking — keep polling a few times, then give up with the
+      // provisional (rating-only) card.
       try {
-        const reviewResponse = await base44.functions.invoke("breakTheFeed", { action: "verdict", input: value, stage: "reviews" });
-        if (requestId !== lookupIdRef.current) return;
-        const reviewData = reviewResponse?.data || reviewResponse;
-        if (!reviewData?.ok || !reviewData?.product) {
+        let reviewData = null;
+        for (let attempt = 0; attempt < 8; attempt++) {
+          const reviewResponse = await callVerdict({ action: "verdict", input: value, stage: "reviews" });
+          if (requestId !== lookupIdRef.current) return;
+          reviewData = reviewResponse?.data || reviewResponse;
+          if (!reviewData?.still_checking) break;
+          if (attempt === 7) break;
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          if (requestId !== lookupIdRef.current) return;
+        }
+        if (!reviewData?.ok || !reviewData?.product || reviewData?.still_checking) {
           setMeta((prev) => ({
             ...prev,
             partial: true,

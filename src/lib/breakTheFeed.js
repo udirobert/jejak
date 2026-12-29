@@ -98,3 +98,25 @@ export function resetMindcaseQueueForTests() {
   flushTimer = null;
   flushAttempts = 0;
 }
+
+/**
+ * POST to the Netlify verdict proxy (free Base44 functions are dead — the
+ * breakTheFeed handler now runs verbatim behind this endpoint). Mirrors the
+ * shape of base44.functions.invoke: resolves with { data }.
+ */
+export const VERDICT_PROXY_URL = "https://jejak-verdict.netlify.app/api/verdict";
+
+export async function callVerdict(payload) {
+  const res = await fetch(VERDICT_PROXY_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = null;
+  }
+  return { data };
+}

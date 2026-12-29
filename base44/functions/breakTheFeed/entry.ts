@@ -565,8 +565,56 @@ export default async function (req: Request) {
     }
 
     if (stage === "reviews" && cached?.kind === "product" && cached.product) {
-      const budget = await budgetCheck(key, AMAZON_REVIEW_COST_USD);
-      if (!budget.ok) {
+      // Resumable like the product stage: a fresh pending marker under
+      // `${cacheKey}:reviews` means a job is already running — poll it instead
+      // of starting (and paying for) another. 20s budget so no request comes
+      // near the platform's ~30s sync ceiling.
+      const reviewsCacheKey = `${cacheKey}:reviews`;
+      const reviewsDeadlineAt = Date.now() + 20_000;
+      const reviewsCached = await readCache(sr, reviewsCacheKey);
+      const pendingReviews = reviewsCached?.kind === "pending" && !reviewsCached.stale ? reviewsCached : null;
+      let jobId = pendingReviews?.jobId || "";
+      let reviewResult: MindcaseResult;
+      if (jobId) {
+        reviewResult = await mindcasePoll(jobId, reviewsDeadlineAt, key);
+      } else {
+        const budget = await budgetCheck(key, AMAZON_REVIEW_COST_USD);
+        if (!budget.ok) {
+          return Response.json({
+            ok: true,
+            cached: false,
+            stale: false,
+            stage: "reviews",
+            partial: true,
+            reviews_pending: false,
+            product: cached.product,
+            fetched_at: cached.fetchedAt,
+            note: `${upstreamFailureMessage(budget)} Using the product rating only.`,
+          });
+        }
+        const remaining = Math.max(1000, reviewsDeadlineAt - Date.now());
+        reviewResult = await mindcaseStart("amazon/reviews", { urls: lookup, maxResults: REVIEW_ROW_CAP }, key, Math.min(remaining, 10000));
+        if (!reviewResult.ok && reviewResult.code === "still_running" && reviewResult.jobId) {
+          jobId = reviewResult.jobId;
+          reviewResult = await mindcasePoll(jobId, reviewsDeadlineAt, key);
+        }
+      }
+      if (!reviewResult.ok && reviewResult.code === "still_running" && jobId) {
+        if (!pendingReviews) await writePendingCache(sr, reviewsCacheKey, jobId, lookup);
+        return Response.json({
+          ok: true,
+          cached: false,
+          stale: false,
+          stage: "reviews",
+          still_checking: true,
+          reviews_pending: true,
+          partial: true,
+          product: cached.product,
+          fetched_at: cached.fetchedAt,
+        });
+      }
+      if (!reviewResult.ok) {
+        if (pendingReviews) await expirePendingCache(sr, reviewsCacheKey, pendingReviews.jobId, pendingReviews.lookup || lookup);
         return Response.json({
           ok: true,
           cached: false,
@@ -576,23 +624,10 @@ export default async function (req: Request) {
           reviews_pending: false,
           product: cached.product,
           fetched_at: cached.fetchedAt,
-          note: `${upstreamFailureMessage(budget)} Using the product rating only.`,
-        });
-      }
-      const reviewResult = await mindcaseRun("amazon/reviews", { urls: lookup, maxResults: REVIEW_ROW_CAP }, key);
-      if (!reviewResult.ok) {
-        return Response.json({
-          ok: true,
-          cached: false,
-          stale: false,
-          stage: "reviews",
-          partial: true,
-          reviews_pending: true,
-          product: cached.product,
-          fetched_at: cached.fetchedAt,
           note: "The owner review sample didn't load, so this call uses the product rating only. Try again for the review sample.",
         });
       }
+      if (pendingReviews) await expirePendingCache(sr, reviewsCacheKey, pendingReviews.jobId, pendingReviews.lookup || lookup);
       const merged = mergeAmazonReviews(cached.product, reviewResult.rows || []);
       merged.fetchedAt = new Date().toISOString();
       await writeCache(sr, cacheKey, merged);

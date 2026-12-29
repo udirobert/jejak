@@ -1,0 +1,12 @@
+{
+  "name": "jejak-verdict-proxy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.13",
+    "esbuild": "0.28.1"
+  }
+}

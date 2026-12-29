@@ -1,0 +1,11 @@
+import { build } from "esbuild";
+import { mkdir } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.join(here, "..");
+const sdkShim = { name: "sdk", setup(b) { b.onResolve({ filter: /^npm:@base44\/sdk(@.*)?$/ }, () => ({ path: path.join(root, "shim.ts") })); } };
+const blobsShim = { name: "blobs", setup(b) { b.onResolve({ filter: /^@netlify\/blobs$/ }, () => ({ path: path.join(here, "blobs-mem.mjs") })); } };
+await mkdir(path.join(root, "functions"), { recursive: true });
+await build({ entryPoints: [path.join(root, "wrapper.ts")], bundle: true, format: "esm", platform: "node", target: "node20", outfile: path.join(root, "functions", "verdict-test.mjs"), plugins: [sdkShim, blobsShim], logLevel: "warning" });
+console.log("built functions/verdict-test.mjs");
