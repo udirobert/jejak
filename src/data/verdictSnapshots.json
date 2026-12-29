@@ -1,0 +1,416 @@
+{
+  "B0BQPNMXQV": {
+    "fetched_at": "2026-12-28T15:05:05.584Z",
+    "product": {
+      "key": "amazon:b0bqpnmxqv",
+      "source": "amazon",
+      "asin": "B0BQPNMXQV",
+      "url": "https://www.amazon.com/dp/B0BQPNMXQV",
+      "title": "JBL Vibe Beam - True Wireless Earbuds - Black",
+      "brand": "JBL",
+      "marketplace": "com",
+      "currency": "USD",
+      "priceMinor": 4799,
+      "listPriceMinor": null,
+      "rating": 4.2,
+      "ratingsCount": 42952,
+      "boughtPastMonthMin": 10000,
+      "imageUrl": "https://m.media-amazon.com/images/I/41+1Csr1pSL._AC_SL1000_.jpg",
+      "reviewSample": 50,
+      "verifiedReviews": 48,
+      "lowStarShare": 0.22,
+      "lowStarSource": "sample",
+      "reviewSummary": "Customers say these earbuds sound good and are worth the price. Some consider them good earbuds, while others call them trash, and the fit works well for some but keeps falling out for others. Battery life is amazing according to some, while others report they stopped holding a charge. Some find they work well and connect easily, while others note one earbud stopped working or they keep disconnecting. Comfort varies, with some finding them quite comfortable and others saying they hurt their ears.",
+      "excerpts": [
+        {
+          "rating": 5,
+          "text": "My Apple AirPods 2 died on me after a couple years of use and I didn’t think spending hundreds of dollars on another pair was reasonable. My dad had gotten these and he said he loved how they sounded and how affordable t",
+          "date": "2026-12-23",
+          "verified": true
+        },
+        {
+          "rating": 2,
+          "text": "I don't know what JBL were thinking when they designed these earbuds. They are extremely difficult to remove from their charging/carrying case. I have normal medium sized male fingers and I cannot grasp the earbuds with ",
+          "date": "2026-12-24",
+          "verified": true
+        },
+        {
+          "rating": 5,
+          "text": "Connection, control, sound and charging, all works for me with my iPhone. This was a better and affordable purchase with same quality to replace my Apple one. Good value for money. You can easily start/stop with just tap",
+          "date": "2026-12-19",
+          "verified": true
+        }
+      ],
+      "fetchedAt": "2026-12-28T15:05:05.584Z",
+      "sourceLabel": "Amazon product and review rows via Mindcase"
+    }
+  },
+  "B0BTYCRJSS": {
+    "fetched_at": "2026-12-29T12:43:57.180Z",
+    "product": {
+      "key": "amazon:b0btycrjss",
+      "source": "amazon",
+      "asin": "B0BTYCRJSS",
+      "url": "https://www.amazon.com/dp/B0BTYCRJSS",
+      "title": "Soundcore by Anker P20i True Wireless Earbuds, with Big Bass, 30H Playtime",
+      "brand": "Soundcore",
+      "marketplace": "com",
+      "currency": "USD",
+      "priceMinor": 2299,
+      "listPriceMinor": 3999,
+      "rating": 4.4,
+      "ratingsCount": 123423,
+      "boughtPastMonthMin": 10000,
+      "imageUrl": "https://m.media-amazon.com/images/I/51+qzpA7y+L._AC_SL1341_.jpg",
+      "reviewSample": 49,
+      "verifiedReviews": 49,
+      "lowStarShare": 0.2653061224489796,
+      "lowStarSource": "sample",
+      "reviewSummary": "Customers find these earbuds to be great headphones with good sound, impressive battery life, and very comfortable wear, offering good value for the price. Some customers say they work well, while others report they stopped working after 2 months. The fit is mixed, as some find them comfortable in their ears, while others say they fall out. Connectivity also varies, with some noting they connect easily, while others find the Bluetooth connection spotty.",
+      "excerpts": [
+        {
+          "rating": 5,
+          "text": "The earbuds are comfortable. The sound is good and they paired easily. Better than spending a lot of money on a big name brand.",
+          "date": "2026-12-27",
+          "verified": true
+        },
+        {
+          "rating": 1,
+          "text": "Se salen muy fácil del oído, no se queda en su lugar",
+          "date": "2026-12-26",
+          "verified": true
+        },
+        {
+          "rating": 5,
+          "text": "👍🏼",
+          "date": "2026-12-27",
+          "verified": true
+        }
+      ],
+      "fetchedAt": "2026-12-29T12:43:57.180Z",
+      "sourceLabel": "Amazon product and review rows via Mindcase"
+    }
+  },
+  "B0FQFB8FMG": {
+    "fetched_at": "2026-12-29T12:42:24.241Z",
+    "product": {
+      "key": "amazon:b0fqfb8fmg",
+      "source": "amazon",
+      "asin": "B0FQFB8FMG",
+      "url": "https://www.amazon.com/dp/B0FQFB8FMG",
+      "title": "Apple AirPods Pro 3 Wireless Earbuds with Active Noise Cancellation",
+      "brand": "Apple",
+      "marketplace": "com",
+      "currency": "USD",
+      "priceMinor": 19999,
+      "listPriceMinor": 24900,
+      "rating": 4.5,
+      "ratingsCount": 20798,
+      "boughtPastMonthMin": 10000,
+      "imageUrl": "https://m.media-amazon.com/images/I/61solmQSSlL._AC_SL1500_.jpg",
+      "reviewSample": 50,
+      "verifiedReviews": 50,
+      "lowStarShare": 0.06,
+      "lowStarSource": "sample",
+      "reviewSummary": "Customers highlight the great sound quality and noise cancellation of these earbuds. Some find them extremely comfortable with a good fit, while others report they fall out of their ears and feel super uncomfortable. Some say they work well and are worth the price, while others find them not working properly and not worth the price. Some praise the amazing battery life and easy connectivity, while others note they do not hold a charge and experience connection issues.",
+      "excerpts": [
+        {
+          "rating": 5,
+          "text": "Best noise cancellation ever!",
+          "date": "2026-12-27",
+          "verified": true
+        },
+        {
+          "rating": 3,
+          "text": "Connected to my phone but didn’t play any sound. I bought two for Christmas only one worked",
+          "date": "2026-12-27",
+          "verified": true
+        },
+        {
+          "rating": 5,
+          "text": "Needed a new set of AirPods and decided on these Pro 3. I love all the updated and cool new features these have. My old ones didn’t have all of this. Glad I got them.",
+          "date": "2026-12-27",
+          "verified": true
+        }
+      ],
+      "fetchedAt": "2026-12-29T12:42:24.241Z",
+      "sourceLabel": "Amazon product and review rows via Mindcase"
+    }
+  },
+  "B0HJB69GJL": {
+    "fetched_at": "2026-12-23T15:08:54.630Z",
+    "product": {
+      "key": "amazon:b0hjb69gjl",
+      "source": "amazon",
+      "asin": "B0HJB69GJL",
+      "url": "https://www.amazon.com/dp/B0HJB69GJL",
+      "title": "Apple AirPods 5 Wireless Earbuds with Active Noise Cancellation",
+      "brand": "Apple",
+      "marketplace": "com",
+      "currency": "USD",
+      "priceMinor": 9999,
+      "listPriceMinor": 12900,
+      "rating": 4.5,
+      "ratingsCount": 1306,
+      "boughtPastMonthMin": 10000,
+      "imageUrl": "https://m.media-amazon.com/images/I/618C8GA55KL._AC_SL1500_.jpg",
+      "reviewSample": 50,
+      "verifiedReviews": 49,
+      "lowStarShare": 0.14,
+      "lowStarSource": "sample",
+      "reviewSummary": "Customers find these earbuds sound great, work really well, and are amazing for the price, with noise cancellation also praised as excellent. Some customers say the fit is comfortable, while others report they keep falling out of their ears. Battery life is good according to some, while others find it really short. Some find them comfortable, while others say they make their ears hurt much quicker, and connectivity is easy for some but others experience constant connection issues.",
+      "excerpts": [
+        {
+          "rating": 5,
+          "text": "so nice and comfortable as always. however, the noise cancellation function only active after putting on both headphones which i normally only wear one.....",
+          "date": "2026-12-13",
+          "verified": true
+        },
+        {
+          "rating": 3,
+          "text": "Will return because noice cancellation is not the best. Before I had 2nd gen Pro and loooooved them! Will purchase for $50 more Pro 3.",
+          "date": "2026-12-15",
+          "verified": true
+        },
+        {
+          "rating": 5,
+          "text": "The AirPods have incredible sound quality. You have all the highs, mid, and bass that you need in your ear. They sit in the ear good and normally don’t fall out. Probably due to them being the perfect size. They’re great",
+          "date": "2026-12-18",
+          "verified": true
+        }
+      ],
+      "fetchedAt": "2026-12-23T15:08:54.630Z",
+      "sourceLabel": "Amazon product and review rows via Mindcase"
+    }
+  },
+  "B0DCH8VDXF": {
+    "fetched_at": "2026-12-29T12:43:28.994Z",
+    "product": {
+      "key": "amazon:b0dch8vdxf",
+      "source": "amazon",
+      "asin": "B0DCH8VDXF",
+      "url": "https://www.amazon.com/dp/B0DCH8VDXF",
+      "title": "Apple EarPods Headphones with USB-C Plug",
+      "brand": "Apple",
+      "marketplace": "com",
+      "currency": "USD",
+      "priceMinor": 1900,
+      "listPriceMinor": null,
+      "rating": 4.5,
+      "ratingsCount": 21624,
+      "boughtPastMonthMin": 10000,
+      "imageUrl": "https://m.media-amazon.com/images/I/513OSdW4elL._AC_SL1500_.jpg",
+      "reviewSample": 50,
+      "verifiedReviews": 50,
+      "lowStarShare": 0.22,
+      "lowStarSource": "sample",
+      "reviewSummary": "Customers consider these earphones great headphones with good sound and worth the price. Some find they work well and seem durable, while others report they stopped working or broke within two months. Connectivity works seamlessly with newer devices for some, while others say they don't connect. Some customers say they fit well and are very comfortable, while others find they won't stay in the ear and hurt their ears.",
+      "excerpts": [
+        {
+          "rating": 4,
+          "text": "They are the one actually from Apple and they get the job done. They aren’t going to be better quality than $300+ headphones, but you’re getting your moneys worth on these and they save you from the blue tooth frequencie",
+          "date": "2026-12-14",
+          "verified": true
+        },
+        {
+          "rating": 1,
+          "text": "Im not sure if we just got bad ones ,but 1 side stopped working after 2 and half months. Of course window to return was passed🤦🏼♀️Not worth the money",
+          "date": "2026-12-20",
+          "verified": true
+        },
+        {
+          "rating": 5,
+          "text": "As convenient as wireless earbuds can be, I still appreciate the simplicity of a wired pair. There’s nothing to charge, no Bluetooth connection to establish, and no additional batteries to worry about eventually wearing ",
+          "date": "2026-12-23",
+          "verified": true
+        }
+      ],
+      "fetchedAt": "2026-12-29T12:43:28.994Z",
+      "sourceLabel": "Amazon product and review rows via Mindcase"
+    }
+  },
+  "B0GJTFXNRX": {
+    "fetched_at": "2026-12-29T12:42:13.024Z",
+    "product": {
+      "key": "amazon:b0gjtfxnrx",
+      "source": "amazon",
+      "asin": "B0GJTFXNRX",
+      "url": "https://www.amazon.com/dp/B0GJTFXNRX",
+      "title": "Apple AirTag (2nd Generation): Tracker for Keychain, Wallet & More",
+      "brand": "Apple",
+      "marketplace": "com",
+      "currency": "USD",
+      "priceMinor": 2300,
+      "listPriceMinor": 2900,
+      "rating": 4.6,
+      "ratingsCount": 15798,
+      "boughtPastMonthMin": 10000,
+      "imageUrl": "https://m.media-amazon.com/images/I/61Qd9Z9caRL._AC_SL1500_.jpg",
+      "reviewSample": 50,
+      "verifiedReviews": 49,
+      "lowStarShare": 0.12,
+      "lowStarSource": "sample",
+      "reviewSummary": "Customers find the AirTag works great, with accurate tracking, Precision Finding that performs really well, and a much louder sound when needed. It is easy to set up and very useful for keeping track of important items. Some customers feel it is well worth the money, while others say it is not worth the price. Connectivity works seamlessly with iPhones for some, while others report it doesn't connect. Battery life is great according to some, while others note a dead battery after a month.",
+      "excerpts": [
+        {
+          "rating": 5,
+          "text": "My stepdad‘s dog ran away and he was really stressed out and depressed for a week so I bought this and a weatherproof case to go with it. We clipped it on the dogs collar when we were able to find the dog and he was real",
+          "date": "2026-12-24",
+          "verified": true
+        },
+        {
+          "rating": 1,
+          "text": "Half of them do not work. The other half ate unfindable. Suggest alternate tracking device.",
+          "date": "2026-12-24",
+          "verified": true
+        },
+        {
+          "rating": 5,
+          "text": "Our family travels quite often, and keeping track of everyone’s belongings can be a challenge. I love how seamlessly AirTags integrate with the Apple ecosystem. The four-pack is particularly convenient for keeping track ",
+          "date": "2026-12-24",
+          "verified": true
+        }
+      ],
+      "fetchedAt": "2026-12-29T12:42:13.024Z",
+      "sourceLabel": "Amazon product and review rows via Mindcase"
+    }
+  },
+  "B0DXXYS4BJ": {
+    "fetched_at": "2026-12-23T15:10:12.402Z",
+    "product": {
+      "key": "amazon:b0dxxys4bj",
+      "source": "amazon",
+      "asin": "B0DXXYS4BJ",
+      "url": "https://www.amazon.com/dp/B0DXXYS4BJ",
+      "title": "Roku Streaming Stick HD with Voice Remote",
+      "brand": "Roku",
+      "marketplace": "com",
+      "currency": "USD",
+      "priceMinor": 1900,
+      "listPriceMinor": 3999,
+      "rating": 4.6,
+      "ratingsCount": 28360,
+      "boughtPastMonthMin": 10000,
+      "imageUrl": "https://m.media-amazon.com/images/I/71CBWyQfKhL._AC_SL1500_.jpg",
+      "reviewSample": 50,
+      "verifiedReviews": 50,
+      "lowStarShare": 0.1,
+      "lowStarSource": "sample",
+      "reviewSummary": "Customers find this streaming device works great, calling Roku the best, and say it is easy to set up, simple to use, and worth the price. Some customers say it is perfect for turning any TV into a smart TV, while others report it was not compatible with their TV. Some find the connection easy, though one notes it constantly disconnects from the internet. Some customers consider it reliable, while others say it stopped working after a few months.",
+      "excerpts": [
+        {
+          "rating": 5,
+          "text": "Works great, easy setup.",
+          "date": "2026-12-21",
+          "verified": true
+        },
+        {
+          "rating": 1,
+          "text": "Good product….. crappy delivery…. Ordered 12/3 with 2-day delivery…… rec’d 12/18 and the genius left it in the garage where it could have been run over….. Amazon should offer a voucher for such horrible delivery!!!!!",
+          "date": "2026-12-21",
+          "verified": true
+        },
+        {
+          "rating": 5,
+          "text": "Works well. So happy to have it.",
+          "date": "2026-12-21",
+          "verified": true
+        }
+      ],
+      "fetchedAt": "2026-12-23T15:10:12.402Z",
+      "sourceLabel": "Amazon product and review rows via Mindcase"
+    }
+  },
+  "B0DZ77D5HL": {
+    "fetched_at": "2026-12-23T15:10:39.664Z",
+    "product": {
+      "key": "amazon:b0dz77d5hl",
+      "source": "amazon",
+      "asin": "B0DZ77D5HL",
+      "url": "https://www.amazon.com/dp/B0DZ77D5HL",
+      "title": "Apple iPad 11-inch: A16 chip — Silver",
+      "brand": "Apple",
+      "marketplace": "com",
+      "currency": "USD",
+      "priceMinor": 44900,
+      "listPriceMinor": null,
+      "rating": 4.7,
+      "ratingsCount": 31455,
+      "boughtPastMonthMin": 10000,
+      "imageUrl": "https://m.media-amazon.com/images/I/61Q-vahOT9L._AC_SL1500_.jpg",
+      "reviewSample": 50,
+      "verifiedReviews": 48,
+      "lowStarShare": 0.08,
+      "lowStarSource": "sample",
+      "reviewSummary": "Customers find this iPad to be very good quality, fast, and reliable with no problems, and they love the sleek design and pretty colors. The battery life is amazing and it charges fast, while setup is easy and extremely simple to use. Customers consider it worth the price and an excellent purchase, with many happy with their decision.",
+      "excerpts": [
+        {
+          "rating": 5,
+          "text": "Great iPad! Works great so far. I wanted to give it more time before I left a review, but it has been working so well. About to be two weeks with it. Within the first hour I got it, I set it up quickly and had no issues.",
+          "date": "2026-12-09",
+          "verified": true
+        },
+        {
+          "rating": 1,
+          "text": "Took me 3 hours to log into it the first time. \"Unknown Error\" during the two-step authentication process had me on the phone with Apple support for two hours. Turns out, one must buy a new phone for every new device/acc",
+          "date": "2026-12-08",
+          "verified": true
+        },
+        {
+          "rating": 5,
+          "text": "My sister love this",
+          "date": "2026-12-15",
+          "verified": true
+        }
+      ],
+      "fetchedAt": "2026-12-23T15:10:39.664Z",
+      "sourceLabel": "Amazon product and review rows via Mindcase"
+    }
+  },
+  "B09B8V1LZ3": {
+    "fetched_at": "2026-12-28T17:35:44.559Z",
+    "product": {
+      "key": "amazon:b09b8v1lz3",
+      "source": "amazon",
+      "asin": "B09B8V1LZ3",
+      "url": "https://www.amazon.com/dp/B09B8V1LZ3",
+      "title": "Amazon Echo Dot (5th gen), Vibrant sounding speaker, Great for bedrooms, dining rooms and offices, Designed for Alexa+, Charcoal",
+      "brand": "Amazon",
+      "marketplace": "com",
+      "currency": "USD",
+      "priceMinor": 3999,
+      "listPriceMinor": 7999,
+      "rating": 4.7,
+      "ratingsCount": 203984,
+      "boughtPastMonthMin": 10000,
+      "imageUrl": "https://m.media-amazon.com/images/I/61V0QJrxh7L._AC_SL1500_.jpg",
+      "reviewSample": 50,
+      "verifiedReviews": 48,
+      "lowStarShare": 0.26,
+      "lowStarSource": "sample",
+      "reviewSummary": "Customers love the quality of this Echo Dot, finding it easy to set up, with very good sound and well worth the money. They describe it as very attractive and a perfect gift, and appreciate the ease of use, noting it makes everyday tasks easier. However, some report it won't connect to WiFi, and one mentions it constantly disconnects. Some customers find it works well, while others say it just stopped working.",
+      "excerpts": [
+        {
+          "rating": 5,
+          "text": "My granddaughter who is 7 loves this . She plays music. And dances !",
+          "date": "2026-12-22",
+          "verified": true
+        },
+        {
+          "rating": 1,
+          "text": "Broken, unreliable, and not worth the moneyI've spent good money on multiple Echo devices and this is what I get — Alexa ignoring basic commands, failing repeatedly, and turning what should be a simple smart home into a ",
+          "date": "2026-12-25",
+          "verified": true
+        },
+        {
+          "rating": 1,
+          "text": "Estimado equipo de Amazon: Me comunico con ustedes para solicitar su ayuda con el producto Amazon Echo Dot que adquirí. Lamentablemente, el dispositivo presenta problemas de funcionamiento. Inicialmente se conecta correc",
+          "date": "2026-12-27",
+          "verified": true
+        }
+      ],
+      "fetchedAt": "2026-12-28T17:35:44.559Z",
+      "sourceLabel": "Amazon product and review rows via Mindcase"
+    }
+  }
+}

@@ -13,6 +13,7 @@ import { BREAK_THE_FEED_KEY, mindcaseFinish, mindcaseStart } from "@/lib/breakTh
 import MindcaseBadge from "@/components/MindcaseBadge";
 import { toast } from "sonner";
 import featuredVerdicts from "@/data/verdictFeatures.json";
+import verdictSnapshots from "@/data/verdictSnapshots.json";
 import {
   DEFAULT_ASSUMPTIONS,
   computeVerdict,
@@ -45,6 +46,31 @@ function getVisitorId() {
 function eventKeyFor(value) {
   const asin = extractAmazonAsin(value);
   return asin ? `amazon:${asin.toLowerCase()}` : "unknown";
+}
+
+// Snapshots were exported from the live cache while Mindcase lookups were
+// funded — a dated product row for each featured check, served without a
+// function call. US-marketplace only: a bare ASIN has no host so it may use
+// the snapshot, but an amazon.co.uk (or any non-.com) link must not borrow
+// the US row for the same ASIN.
+function snapshotForInput(value) {
+  const asin = extractAmazonAsin(value);
+  if (!asin) return null;
+  try {
+    const host = new URL(String(value).trim()).hostname.toLowerCase();
+    if (!/(^|\.)amazon\.com$/i.test(host)) return null;
+  } catch {
+    // Not a URL — a bare ASIN.
+  }
+  return verdictSnapshots[asin] || null;
+}
+
+function snapshotNote(fetchedAt) {
+  const d = new Date(fetchedAt);
+  const date = Number.isNaN(d.getTime())
+    ? "earlier"
+    : `${d.getUTCDate()} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  return `Snapshot of Mindcase data fetched ${date}. Price and reviews may have changed since.`;
 }
 
 function formatMinor(minor, currency) {
@@ -237,6 +263,20 @@ export default function Verdict() {
     track("verdict_start", startKey);
     mindcaseStart();
     fireSharedActivation(startKey);
+    const snapshot = snapshotForInput(value);
+    if (snapshot) {
+      setProduct(snapshot.product);
+      setMeta({
+        cached: true,
+        stale: false,
+        partial: false,
+        pending: false,
+        fetchedAt: snapshot.fetched_at,
+        note: snapshotNote(snapshot.fetched_at),
+      });
+      setStatus("ready");
+      return;
+    }
     try {
       // Stage 1: the product row returns fast and renders a provisional call.
       // At the 15s deadline a slow Mindcase job returns still-checking; keep
@@ -322,7 +362,7 @@ export default function Verdict() {
     } catch (error) {
       if (requestId !== lookupIdRef.current) return;
       console.warn("[verdict] lookup failed:", error);
-      setMessage("The verdict service didn't answer. Try again in a moment.");
+      setMessage("Live lookups for new links are paused right now. Pick one of the featured checks below.");
       setStatus("unavailable");
     }
   }, [track, fireSharedActivation]);
@@ -458,7 +498,7 @@ export default function Verdict() {
             Should you <em className="italic text-journal-stamp">buy it?</em>
           </h1>
           <p className="mt-4 max-w-xl font-grotesk text-[15px] leading-relaxed text-journal-ink-soft">
-            Paste an Amazon link. I&rsquo;ll read the current price and owner evidence, call it
+            Paste an Amazon link or pick a featured check. I&rsquo;ll call it
             Buy, Wait or Pass, and show the assumption that changes my mind.
           </p>
         </motion.div>
@@ -492,7 +532,7 @@ export default function Verdict() {
           <div className="mt-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-stamp">
-                Featured checks · {featuredVerdicts.length} live Mindcase rows · {featuredCategoryCount} categories
+                Featured checks · {featuredVerdicts.length} dated Mindcase snapshots · {featuredCategoryCount} categories
               </p>
               <span className="font-plexmono text-[9px] uppercase tracking-[0.1em] text-journal-ink-soft">
                 cached with fetched time · no account
@@ -519,7 +559,7 @@ export default function Verdict() {
               ))}
             </div>
             <p className="mt-2 font-grotesk text-[12px] leading-relaxed text-journal-ink-soft">
-              Each featured row is already cached, so it opens quickly; each verdict shows when its evidence was fetched. Pasted Amazon links use the same flow.
+              Each featured row is already cached, so it opens quickly; each verdict shows when its evidence was fetched.
             </p>
           </div>
         )}
