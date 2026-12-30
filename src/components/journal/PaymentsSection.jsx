@@ -1,6 +1,7 @@
 import React from "react";
 import BuyerEscrows from "./BuyerEscrows";
 import { EscrowCollections } from "./EscrowPanel";
+import { escrowRecordsForReceipt, PAYOUT_KEY_STORAGE } from "@/lib/escrowPay";
 
 // The journal's payment section — settlement state belongs beside the
 // receipts it settles, not on a page of its own. Both halves collapse
@@ -8,6 +9,16 @@ import { EscrowCollections } from "./EscrowPanel";
 // seller half null without a payout key or escrows, so an empty journal
 // stays clean and discovery arrives through the payment flow itself.
 export default function PaymentsSection() {
+  // Collapse entirely when this device has no payment life: no locked escrows
+  // and no payout key. The empty journal stays clean; discovery arrives
+  // through the payment flow itself.
+  let quiet = true;
+  try {
+    quiet =
+      escrowRecordsForReceipt(null).length === 0 &&
+      !localStorage.getItem(PAYOUT_KEY_STORAGE);
+  } catch { /* memoryless contexts render nothing */ }
+  if (quiet) return null;
   return (
     <section aria-label="Your payments" className="mt-6 border border-dashed border-journal-rule bg-journal-card p-4">
       <p className="font-plexmono text-[11px] uppercase tracking-[0.16em] text-journal-stamp">Your payments</p>
@@ -16,9 +27,6 @@ export default function PaymentsSection() {
         ledger and this browser, not from jejak.
       </p>
       <div className="mt-3">
-        <p className="font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft/70">
-          payments you locked
-        </p>
         <BuyerEscrows />
         <EscrowCollections />
       </div>

@@ -74,7 +74,11 @@ export default function BuyerEscrows() {
   if (!rows || rows.length === 0) return null;
 
   return (
-    <ul className="mt-3 space-y-2">
+    <>
+      <p className="font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft/70">
+        payments you locked
+      </p>
+      <ul className="mt-3 space-y-2">
       {rows.map((r) => {
         const left = fmtCountdown(r.deadline, now);
         const busyThis = working === (r.balanceId || r.txHash);
@@ -110,6 +114,7 @@ export default function BuyerEscrows() {
           </li>
         );
       })}
-    </ul>
+      </ul>
+    </>
   );
 }

@@ -288,8 +288,7 @@ export function EscrowCollections() {
   return (
     <div className="mt-8 border-t border-journal-ink/15 pt-6">
       <p className={`${MONO} uppercase tracking-[0.14em] text-journal-ink-soft/70`}>
-        collecting as the seller{" · "}
-        <a href="/journal" className="underline underline-offset-2 normal-case tracking-normal text-journal-ink-soft hover:text-journal-ink">your payments</a>
+        collecting as the seller
       </p>
       {items === null && <p className={`mt-2 ${MONO} text-journal-ink-soft/60`}>asking the ledger…</p>}
       <ul className="mt-3 space-y-2">
