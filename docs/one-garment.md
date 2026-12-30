@@ -86,10 +86,11 @@ told to press), passport, scenario, contribution, margin.
 
 ## Order
 
-1. The buying answer.
-2. The "Sell it" sheet, with the locked description.
-3. The "wore it" tap.
-4. README, page titles, DoraHacks and film, once 1 to 3 are live.
+1. The buying answer. **Done 30 Dec.**
+2. The "Sell it" sheet, with the locked description. **Done 30 Dec.**
+3. The "wore it" tally. **Done 30 Dec.**
+4. README, page titles and DoraHacks. README and titles done 30 Dec;
+   **DoraHacks and the film still tell the older story.**
 
 Later: proof of purchase attached when the record is made; renting out your own
 clothes (needs deposits, damage cover and returns).

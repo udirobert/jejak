@@ -1,6 +1,6 @@
 # Before you buy | Jaya pilot
 
-Drafts for review, not a posting schedule. The [live example](https://jejak.base44.app/trace?sample=lucy-yak-original) compares against an assumed £25 total. The Jaya clips show a **prototype** with two dated retailer listings, not the current public app. Keep "Prototype preview" on every cut, check voice and music rights before public use, and recheck [dated sources](shopping-evidence.md) before publishing. Do not use the Jaya clips as an invitation to try `/shop` on production.
+Drafts for review, not a posting schedule. The [live example](https://jejak.base44.app/trace?sample=lucy-yak-original) now shows cost per wear against the typical life of trousers; comparing against another pair is optional. The Jaya clips show a **prototype** with two dated retailer listings, not the current public app. Keep "Prototype preview" on every cut, check voice and music rights before public use, and recheck [dated sources](shopping-evidence.md) before publishing. Do not use the Jaya clips as an invitation to try `/shop` on production.
 
 ## First viewing: private, before any explanation
 

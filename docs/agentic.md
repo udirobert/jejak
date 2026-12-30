@@ -197,9 +197,11 @@ to raise and when* is the agentic part; the decision stays with the shopper.
 **Rules**
 
 1. **It must be able to change the answer.** A prompt qualifies if it would flip
-   the cheaper side, or move the break-even by at least a tenth. Delivery
-   options on the featured dungarees, set against a £25 pair, change the verdict
-   at one slider position in 200, so everywhere else they stay silent.
+   the cheaper side or move the break-even by at least a tenth when the
+   shopper is comparing, or move the cost per wear by at least a tenth when
+   they are not. Delivery options on the featured dungarees, set against a
+   £25 pair, change the verdict at one slider position in 200, so everywhere
+   else they stay silent.
 2. **One at a time, in one fixed place.** The slot does not move and its space
    is reserved, so nothing jumps under a thumb. It closes only while an input
    row is open or once the decision is sealed.
