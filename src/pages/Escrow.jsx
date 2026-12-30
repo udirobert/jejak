@@ -85,7 +85,7 @@ function BuyerEscrows() {
           <li key={r.txHash} className="border border-journal-ink/15 px-3 py-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className={`${MONO} text-journal-ink`}>
-                {r.amount} XLM
+                {Number(r.amount).toFixed(2)} XLM
                 <span className="ml-2 text-journal-ink-soft/70">
                   {!r.exists
                     ? "empty — the payment has moved"

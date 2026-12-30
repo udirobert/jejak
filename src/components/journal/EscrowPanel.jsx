@@ -299,7 +299,7 @@ export function EscrowCollections() {
           return (
             <li key={it.id} className="flex flex-wrap items-center justify-between gap-2 border border-journal-ink/15 px-3 py-2">
               <span className={`${MONO} text-journal-ink`}>
-                {it.amount} XLM
+                {Number(it.amount).toFixed(2)} XLM
                 <span className="ml-2 text-journal-ink-soft/70">
                   {open ? "ready to collect" : left ? `locked for you · ${left} left of buyer protection` : "window closed — ready"}
                 </span>
