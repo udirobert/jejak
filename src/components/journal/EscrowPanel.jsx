@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import {
@@ -35,6 +35,13 @@ function fmtCountdown(deadline, now) {
   return `${s}s`;
 }
 
+// Buyer window in words: 0.25h → "15 minutes", 24 → "24 hours", 168 → "7 days".
+function fmtWindow(hours) {
+  if (hours < 1) return `${Math.round(hours * 60)} minutes`;
+  if (hours === 168) return "7 days";
+  return `${hours} hours`;
+}
+
 function useNow(tickMs = 1000) {
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
   useEffect(() => {
@@ -61,6 +68,8 @@ export default function EscrowPanel({ terms, receiptHashHex }) {
   const [phase, setPhase] = useState("reading"); // reading|ready|locking|locked|reclaiming|reclaimed|error
   const [record, setRecord] = useState(null);
   const [error, setError] = useState(null);
+  const [open, setOpen] = useState(false); // step 2: what the lock means
+  const step2Ref = useRef(null);
 
   // Restore any escrow this browser already locked against this receipt.
   useEffect(() => {
@@ -140,14 +149,8 @@ export default function EscrowPanel({ terms, receiptHashHex }) {
         paying through the receipt
       </p>
       <p className="mt-2 font-serif-display text-xl text-journal-ink">
-        The seller is asking {formatMoney(terms.amount, terms.currency)}
+        The seller is asking {formatMoney(terms.amount, terms.currency, { minDigits: Number.isInteger(terms.amount) ? 0 : 2 })}
       </p>
-
-      {phase === "reading" && (
-        <p className={`mt-3 ${MONO} text-journal-ink-soft/70`}>
-          <Loader2 size={11} className="mr-1 inline animate-spin" /> asking the Reflector oracle for a live rate…
-        </p>
-      )}
 
       {rateError && (
         <p className="mt-3 border border-journal-stamp/40 bg-journal-stamp/5 px-3 py-2 text-[12px] text-journal-stamp">
@@ -155,46 +158,76 @@ export default function EscrowPanel({ terms, receiptHashHex }) {
         </p>
       )}
 
-      {rate && xlmAmount && (phase === "ready" || phase === "locking") && (
-        <>
-          <dl className="mt-3 space-y-1">
-            <div className={`flex justify-between gap-3 ${MONO}`}>
-              <dt className="text-journal-ink-soft/80">oracle rate</dt>
-              <dd className="text-journal-ink">
-                1 {terms.currency} ≈ {rate.xlmPerFiat.toFixed(2)} XLM · {Math.max(1, Math.round(rate.ageSeconds / 60))} min old
-              </dd>
-            </div>
-            <div className={`flex justify-between gap-3 ${MONO}`}>
-              <dt className="text-journal-ink-soft/80">you lock</dt>
-              <dd className="text-journal-ink">{xlmAmount.toFixed(2)} XLM <span className="text-journal-ink-soft/60">(testnet)</span></dd>
-            </div>
-            <div className={`flex justify-between gap-3 ${MONO}`}>
-              <dt className="text-journal-ink-soft/80">your protection window</dt>
-              <dd className="text-journal-ink">{terms.windowHours < 1 ? `${Math.round(terms.windowHours * 60)} minutes` : `${terms.windowHours} hours`}</dd>
-            </div>
-          </dl>
-          <p className="mt-3 text-[12px] leading-relaxed text-journal-ink-soft">
-            Until the window closes you can pull the payment back — if the piece never arrives, or
-            isn&apos;t what the receipt led you to expect. After it closes, the seller collects.
-            This protects you; it can&apos;t protect them — there is no referee on-chain. That
-            takes dispute resolution, which jejak doesn&apos;t do yet.
-          </p>
-          <p className="mt-2 border-l-2 border-journal-stamp/40 pl-3 text-[12px] leading-relaxed text-journal-ink-soft/90">
-            Before you lock: the receipt proves the purchase story — price, date, assumptions. It
-            does not prove this garment&apos;s condition, or that it is the same garment. That is
-            still your judgement to make.
-          </p>
-          <button
-            type="button"
-            onClick={lock}
-            disabled={phase === "locking"}
-            className="mt-4 inline-flex min-h-[40px] items-center gap-1.5 border border-journal-ink bg-journal-ink px-4 py-2 font-plexmono text-[11px] uppercase tracking-[0.14em] text-journal-paper transition-colors hover:bg-journal-ink/90 disabled:opacity-50"
-          >
-            {phase === "locking" && <Loader2 size={12} className="animate-spin" />}
-            {phase === "locking" ? "locking…" : `Lock ${xlmAmount.toFixed(2)} XLM in escrow`}
-          </button>
-          {error && <p className="mt-2 text-[12px] text-journal-stamp">{error}</p>}
-        </>
+      {!record && !open && !rateError && (
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(true);
+            requestAnimationFrame(() => step2Ref.current?.focus());
+          }}
+          className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 border border-journal-ink bg-journal-ink px-4 py-2 font-plexmono text-[11px] uppercase tracking-[0.14em] text-journal-paper transition-colors hover:bg-journal-ink/90"
+        >
+          Pay through this receipt
+        </button>
+      )}
+
+      {!record && open && (
+        <div className="mt-4 border-t border-journal-ink/15 pt-3">
+          {rate && xlmAmount ? (
+            <>
+              <h2 ref={step2Ref} tabIndex={-1} className="font-serif-display text-lg text-journal-ink outline-none">
+                You lock {xlmAmount.toFixed(2)} XLM for {fmtWindow(terms.windowHours)}.
+              </h2>
+              <p className={`mt-1 ${MONO} text-journal-ink-soft/70`}>
+                Testnet money, not real. 1 {terms.currency} ≈ {rate.xlmPerFiat.toFixed(2)} XLM,{" "}
+                {Math.max(1, Math.round(rate.ageSeconds / 60))} min old, from Reflector.
+              </p>
+              <p className="mt-3 text-[12px] leading-relaxed text-journal-ink-soft">
+                If it doesn&apos;t arrive or isn&apos;t right, pull it back within{" "}
+                {fmtWindow(terms.windowHours)}. After that the seller can collect.
+              </p>
+              <p className="mt-2 text-[12px] leading-relaxed text-journal-ink-soft/90">
+                The receipt doesn&apos;t prove this garment&apos;s condition, or that it&apos;s
+                the same one.
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <button
+                  type="button"
+                  onClick={lock}
+                  disabled={phase === "locking"}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 border border-journal-ink bg-journal-ink px-4 py-2 font-plexmono text-[11px] uppercase tracking-[0.14em] text-journal-paper transition-colors hover:bg-journal-ink/90 disabled:opacity-50"
+                >
+                  {phase === "locking" && <Loader2 size={12} className="animate-spin" />}
+                  {phase === "locking" ? "locking…" : `Lock ${xlmAmount.toFixed(2)} XLM`}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="min-h-[40px] font-grotesk text-[13px] text-journal-ink-soft underline decoration-journal-ink/30 underline-offset-4 hover:text-journal-ink"
+                >
+                  Not now
+                </button>
+              </div>
+              {error && <p className="mt-2 text-[12px] text-journal-stamp">{error}</p>}
+            </>
+          ) : (
+            <>
+              <h2 ref={step2Ref} tabIndex={-1} className="font-serif-display text-lg text-journal-ink outline-none">
+                Pay through this receipt
+              </h2>
+              <p className={`mt-3 ${MONO} text-journal-ink-soft/70`}>
+                <Loader2 size={11} className="mr-1 inline animate-spin" /> asking the Reflector oracle for a live rate…
+              </p>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="mt-3 min-h-[40px] font-grotesk text-[13px] text-journal-ink-soft underline decoration-journal-ink/30 underline-offset-4 hover:text-journal-ink"
+              >
+                Not now
+              </button>
+            </>
+          )}
+        </div>
       )}
 
       {record && (phase === "locked" || phase === "reclaiming") && (

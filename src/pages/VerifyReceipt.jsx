@@ -9,6 +9,7 @@ import {
   receiptBanner,
   BANNER_COPY,
   recordSummary,
+  receiptStory,
 } from "@/lib/verifyReceiptPage";
 import { payloadFromHash, decodeReceiptPayload } from "@/lib/receiptLink";
 import { formatMoney } from "@/lib/money";
@@ -43,6 +44,26 @@ function formatSealedAt(iso) {
   if (Number.isNaN(d.getTime())) return iso;
   return d.toUTCString().replace(/:\d{2} GMT$/, " GMT");
 }
+
+// "22 Dec 2026" for the kicker; null when sealed_at can't be a date.
+function sealedDateText(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+// "22 Dec 2026, 22:18 UTC" for the ledger check row.
+function ledgerTimeText(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const date = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const time = `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+  return `${date}, ${time} UTC`;
+}
+
+// The record is untrusted: only strings become text, only ISO codes a currency.
+const textOf = (v) => (typeof v === "string" ? v.trim().slice(0, 120) : "");
+const currencyOf = (record) => (/^[A-Z]{3}$/.test(record?.piece?.currency) ? record.piece.currency : "GBP");
 
 function memoBase64ToHex(b64) {
   try {
@@ -159,6 +180,8 @@ export default function VerifyReceipt() {
         onchain: s.onchain.state === "accept" ? "accept" : s.onchain.state === "reject" ? "reject" : "unreachable",
       })),
     });
+    // The last check gets its beat before the verdict lands on top of it.
+    if (!reduce) await new Promise((done) => setTimeout(done, 400));
     setResult((r) => (r ? { ...r, status: "checked", banner } : r));
     vibrate(HAPTIC.stamp);
     if (banner === "checks-out") coinClink();
@@ -190,7 +213,7 @@ export default function VerifyReceipt() {
 
   const summary = useMemo(() => {
     if (!result?.record) return null;
-    const currency = result.record?.piece?.currency || "GBP";
+    const currency = currencyOf(result.record);
     return recordSummary(result.record, (minor) => formatMoney(minor / 100, currency));
   }, [result?.record]);
 
@@ -198,19 +221,30 @@ export default function VerifyReceipt() {
   const settled = result?.status === "checked";
   const rowsReady = result && result.status !== "bad-file" && result.status !== "bad-link";
 
+  const record = result?.record || null;
+  const currency = currencyOf(record);
+  const fmt = (minor) => formatMoney(minor / 100, currency, { minDigits: 0, maxDigits: 2 });
+  const story = useMemo(() => receiptStory(record, fmt), [record]);
+  const name = textOf(record?.piece?.name);
+  const brand = textOf(record?.piece?.brand);
+  const pieceName = name && brand && !name.toLowerCase().includes(brand.toLowerCase())
+    ? `${name} · ${brand}`
+    : name || "Check a receipt";
+  const sealedDate = sealedDateText(record?.sealed_at);
+  const [figsOpen, setFigsOpen] = useState(false);
+  // A forger can recompute the hash; only the ledger gives that away.
+  const altered = settled && (result.fingerprintState === "fail" || result.ledger?.state === "fail");
+
   return (
     <ScreenShell section="Receipt check" showCurrency={false} showHelp={false}>
     <div className="mx-auto max-w-xl px-5 py-10">
-      <h1 className="font-serif-display text-3xl text-journal-ink" style={displayFont}>
-        Check a receipt
-      </h1>
-
       {!result && (
         <>
+          <h1 className="font-serif-display text-3xl text-journal-ink" style={displayFont}>
+            Check a receipt
+          </h1>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-journal-ink-soft">
-            Someone sealed a buying decision and sent you the receipt. Choose the file — or open
-            the link they sent — to see what they assumed, when it was sealed, and whether it
-            has changed since.
+            Someone sent you a receipt? Open their link, or choose the file.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <input
@@ -239,73 +273,77 @@ export default function VerifyReceipt() {
       )}
 
       {result?.status === "bad-file" && (
-        <p className="mt-8 border border-journal-stamp/40 bg-journal-stamp/5 px-4 py-3 text-sm text-journal-stamp">
-          That file isn&apos;t a jejak decision receipt.
-        </p>
+        <>
+          <h1 className="font-serif-display text-3xl text-journal-ink" style={displayFont}>Check a receipt</h1>
+          <p className="mt-8 border border-journal-stamp/40 bg-journal-stamp/5 px-4 py-3 text-sm text-journal-stamp">
+            That file isn&apos;t a jejak decision receipt.
+          </p>
+        </>
       )}
       {result?.status === "bad-link" && (
-        <p className="mt-8 border border-journal-stamp/40 bg-journal-stamp/5 px-4 py-3 text-sm text-journal-stamp">
-          That link doesn&apos;t hold a readable receipt — it may have been cut short when it was
-          copied. Ask for the file instead.
-        </p>
+        <>
+          <h1 className="font-serif-display text-3xl text-journal-ink" style={displayFont}>Check a receipt</h1>
+          <p className="mt-8 border border-journal-stamp/40 bg-journal-stamp/5 px-4 py-3 text-sm text-journal-stamp">
+            That link doesn&apos;t hold a readable receipt — it may have been cut short when it was
+            copied. Ask for the file instead.
+          </p>
+        </>
       )}
 
-      {rowsReady && summary && (
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: "spring", stiffness: 200, damping: 24 }}
-          className="mt-8 border border-journal-ink/15 bg-journal-card/60 px-5 py-5 shadow-[0_1px_0_rgba(0,0,0,0.04)]"
-        >
-          {summary.title && (
-            <p className="font-serif-display text-lg text-journal-ink" style={displayFont}>
-              {summary.title}
+      {rowsReady && record && (
+        <>
+          {sealedDate && (
+            <p className="font-plexmono text-[11px] uppercase tracking-[0.16em] text-journal-stamp">
+              Receipt check · sealed {sealedDate}
             </p>
           )}
-          <p className="mt-1 font-plexmono text-[11px] uppercase tracking-[0.14em] text-journal-ink-soft/70">
-            {[summary.mode && `${summary.mode} desk`, summary.sealedAt && `sealed ${formatSealedAt(summary.sealedAt)}`]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-          {summary.inputs.length > 0 && (
-            <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
-              {summary.inputs.map((r) => (
-                <div key={r.label} className="flex justify-between gap-3 font-plexmono text-[11px]">
-                  <dt className="text-journal-ink-soft/80">{r.label}</dt>
-                  <dd className="text-right text-journal-ink">{r.text}</dd>
-                </div>
-              ))}
-            </dl>
+          <h1 className="mt-2 break-words font-serif-display text-3xl text-journal-ink" style={displayFont}>
+            {pieceName}
+          </h1>
+          {altered ? (
+            <p className="mt-2 max-w-md text-sm font-medium leading-relaxed text-journal-stamp">
+              This copy isn&apos;t what was sealed. Don&apos;t rely on its figures.
+            </p>
+          ) : story && (
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-journal-ink-soft">{story}</p>
           )}
-          {summary.verdict.length > 0 && (
-            <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1 border-t border-journal-ink/10 pt-3 sm:grid-cols-2">
-              {summary.verdict.map((r) => (
-                <div key={r.label} className="flex justify-between gap-3 font-plexmono text-[11px]">
-                  <dt className="text-journal-ink-soft/80">{r.label}</dt>
-                  <dd className="text-right text-journal-ink">{r.text}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </motion.div>
-      )}
 
-      {rowsReady && (
-        <div className="mt-8">
-          <ul className="space-y-2">
+          {/* The verdict's place is above the checks; its moment is last.
+             Reserved height means nothing under it ever moves. */}
+          <div className="mt-6 flex min-h-[72px] items-center" aria-live="polite">
+            {settled && result.banner ? (
+              <motion.p
+                initial={reduce ? false : { opacity: 0, scale: 1.35, rotate: -4 }}
+                animate={{ opacity: 1, scale: 1, rotate: -1.5 }}
+                transition={{ type: "spring", stiffness: 320, damping: 17 }}
+                className={`inline-block border-2 px-5 py-3 font-serif-display text-2xl ${
+                  result.banner === "checks-out"
+                    ? "border-journal-materials/60 bg-journal-materials/10 text-journal-materials"
+                    : result.banner === "fails"
+                      ? "border-journal-stamp/60 bg-journal-stamp/5 text-journal-stamp"
+                      : "border-journal-labour/60 bg-journal-labour/10 text-journal-labour"
+                }`}
+                style={displayFont}
+              >
+                {BANNER_COPY[result.banner]}
+              </motion.p>
+            ) : (
+              checking && <p className="font-plexmono text-[11px] text-journal-ink-soft/70">Checking…</p>
+            )}
+          </div>
+          <ul className="mt-2 space-y-1.5">
             {result.fingerprintState && (
               <Row index={0} ok={result.fingerprintState === "pass"}>
                 {result.fingerprintState === "pass"
-                  ? "The receipt matches its fingerprint"
-                  : "The receipt has been changed since it was sealed"}
+                  ? "Matches its own fingerprint"
+                  : "Doesn't match its own fingerprint"}
               </Row>
             )}
             {result.ledger && (
               <Row index={1} ok={result.ledger.state === "pass" ? true : result.ledger.state === "fail" ? false : null}>
                 {result.ledger.state === "pass" && (
                   <>
-                    That fingerprint is on Stellar testnet · ledger {result.ledger.ledger} ·{" "}
-                    {new Date(result.ledger.closedAt).toUTCString()}
+                    On the public ledger since {ledgerTimeText(result.ledger.closedAt)}
                     {result.ledger.txHash && (
                       <>
                         {" · "}
@@ -328,22 +366,22 @@ export default function VerifyReceipt() {
             {result.sigResults && result.sigResults.length === 0 && result.ledger && (
               <Row index={2} ok={null}>No signature — anchored only</Row>
             )}
-            {result.sigResults?.map((s, i) => (
+            {result.sigResults?.map((sig, i) => (
               <React.Fragment key={i}>
-                <Row index={2 + i * 2} ok={s.local === "pass" ? true : false}>
-                  {s.local === "pass"
-                    ? "The signature matches the key in this receipt"
+                <Row index={2 + i * 2} ok={sig.local === "pass" ? true : false}>
+                  {sig.local === "pass"
+                    ? "Signed with a passkey"
                     : "The signature does not match"}
                 </Row>
-                <Row index={3 + i * 2} ok={s.onchain.state === "accept" ? true : s.onchain.state === "reject" ? false : null}>
-                  {s.onchain.state === "accept" && (
+                <Row index={3 + i * 2} ok={sig.onchain.state === "accept" ? true : sig.onchain.state === "reject" ? false : null}>
+                  {sig.onchain.state === "accept" && (
                     <>
-                      The Stellar verifier contract accepts the signature
-                      {s.onchain.txHash && (
+                      Stellar&apos;s verifier contract accepts the signature
+                      {sig.onchain.txHash && (
                         <>
                           {" · "}
                           <a
-                            href={`https://stellar.expert/explorer/testnet/tx/${s.onchain.txHash}`}
+                            href={`https://stellar.expert/explorer/testnet/tx/${sig.onchain.txHash}`}
                             target="_blank"
                             rel="noreferrer"
                             className="underline underline-offset-2 hover:text-journal-ink"
@@ -354,79 +392,106 @@ export default function VerifyReceipt() {
                       )}
                     </>
                   )}
-                  {s.onchain.state === "reject" && "The Stellar verifier contract rejects the signature"}
-                  {s.onchain.state === "unreachable" && "Couldn't reach the verifier contract"}
+                  {sig.onchain.state === "reject" && "The Stellar verifier contract rejects the signature"}
+                  {sig.onchain.state === "unreachable" && "Couldn't reach the verifier contract"}
                 </Row>
               </React.Fragment>
             ))}
           </ul>
-          {checking && (
-            <p className="mt-3 font-plexmono text-[11px] text-journal-ink-soft/70">Checking…</p>
+
+          {settled && result.banner && (
+            <>
+              {result.banner !== "fails" && (
+                <p className="mt-4 text-[12px] leading-relaxed text-journal-ink-soft">
+                  It doesn&apos;t prove who made it, whether the guesses came true, or what condition
+                  the item is in. The checks asked the public ledger, not jejak.
+                </p>
+              )}
+
+              {summary && (
+                <div className="mt-5 border-t border-journal-ink/15">
+                  <button
+                    type="button"
+                    aria-expanded={figsOpen}
+                    onClick={() => setFigsOpen((v) => !v)}
+                    className="flex min-h-[44px] w-full items-center justify-between gap-3 font-plexmono text-[11px] uppercase tracking-[0.14em] text-journal-ink-soft hover:text-journal-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
+                  >
+                    See the figures
+                    <span aria-hidden="true">{figsOpen ? "–" : "+"}</span>
+                  </button>
+                  {figsOpen && (
+                    <div className="pb-4">
+                      {summary.inputs.length > 0 && (
+                        <>
+                          <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft/70">They entered</p>
+                          <dl className="mt-1 grid grid-cols-1 gap-x-6 gap-y-1">
+                            {summary.inputs.map((r) => (
+                              <div key={r.label} className="flex justify-between gap-3 font-plexmono text-[11px]">
+                                <dt className="text-journal-ink-soft/80">{r.label}</dt>
+                                <dd className="break-all text-right text-journal-ink">{r.text}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </>
+                      )}
+                      {summary.verdict.length > 0 && (
+                        <>
+                          <p className="mt-3 font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft/70">Worked out</p>
+                          <dl className="mt-1 grid grid-cols-1 gap-x-6 gap-y-1">
+                            {summary.verdict.map((r) => (
+                              <div key={r.label} className="flex justify-between gap-3 font-plexmono text-[11px]">
+                                <dt className="text-journal-ink-soft/80">{r.label}</dt>
+                                <dd className="break-all text-right text-journal-ink">{r.text}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </>
+                      )}
+                      <dl className="mt-3 space-y-1 border-t border-journal-ink/10 pt-2 font-plexmono text-[10px]">
+                        {result.ledger?.ledger != null && (
+                          <div className="flex justify-between gap-3">
+                            <dt className="text-journal-ink-soft/70">Ledger</dt>
+                            <dd className="text-journal-ink">{result.ledger.ledger}</dd>
+                          </div>
+                        )}
+                        {record.sealed_at && (
+                          <div className="flex justify-between gap-3">
+                            <dt className="text-journal-ink-soft/70">Sealed at</dt>
+                            <dd className="text-journal-ink">{formatSealedAt(record.sealed_at)}</dd>
+                          </div>
+                        )}
+                        {result.ledger?.anchoredBy && (
+                          <div className="flex justify-between gap-3">
+                            <dt className="text-journal-ink-soft/70">Anchored by</dt>
+                            <dd className="break-all text-right text-journal-ink">{result.ledger.anchoredBy}</dd>
+                          </div>
+                        )}
+                      </dl>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {payTerms && result.banner === "checks-out" && (
+                <EscrowPanel terms={payTerms} receiptHashHex={result.fingerprint || null} />
+              )}
+              {payTerms && result.banner !== "checks-out" && (
+                <p className="mt-6 border border-journal-ink/15 px-4 py-3 text-[12px] leading-relaxed text-journal-ink-soft">
+                  The seller attached a price, but payment is only offered when the receipt checks out.
+                </p>
+              )}
+
+              <div className="mt-10 border-t border-journal-ink/15 pt-6">
+                <p className="text-sm text-journal-ink-soft">
+                  Decision receipts are what jejak makes.{" "}
+                  <a href="/" className="font-medium text-journal-ink underline underline-offset-2 hover:text-journal-stamp">
+                    Seal your own decisions
+                  </a>{" "}
+                  — free, no account.
+                </p>
+              </div>
+            </>
           )}
-        </div>
-      )}
-
-      {settled && result.banner && (
-        <>
-          <motion.p
-            initial={reduce ? false : { opacity: 0, scale: 1.35, rotate: -4 }}
-            animate={{ opacity: 1, scale: 1, rotate: -1.5 }}
-            transition={{ type: "spring", stiffness: 320, damping: 17 }}
-            className={`mt-8 inline-block border-2 px-5 py-3 font-serif-display text-2xl ${
-              result.banner === "checks-out"
-                ? "border-journal-materials/60 bg-journal-materials/10 text-journal-materials"
-                : result.banner === "fails"
-                  ? "border-journal-stamp/60 bg-journal-stamp/5 text-journal-stamp"
-                  : "border-journal-labour/60 bg-journal-labour/10 text-journal-labour"
-            }`}
-            style={displayFont}
-          >
-            {BANNER_COPY[result.banner]}
-          </motion.p>
-
-          <div className="mt-6 border-l-2 border-journal-ink/20 pl-4">
-            <p className="text-[12px] leading-relaxed text-journal-ink-soft">
-              <span className="font-medium text-journal-ink">What this proves:</span> this exact
-              record — every figure above — existed by that ledger time and has not changed since.
-            </p>
-            <p className="mt-2 text-[12px] leading-relaxed text-journal-ink-soft/85">
-              <span className="font-medium text-journal-ink-soft">What it does not:</span> who made
-              it, whether the assumptions came true, or anything about the garment itself.
-            </p>
-          </div>
-
-          <p className="mt-5 text-[12px] leading-relaxed text-journal-ink-soft/80">
-            These checks read the Stellar ledger and the verifier contract — public infrastructure,
-            not jejak&apos;s servers. They would pass with jejak gone.
-            {fromLink && " The receipt itself travelled inside the link; it never leaves this browser."}
-          </p>
-
-          {result.ledger?.anchoredBy && (
-            <p className="mt-4 break-all font-plexmono text-[10px] text-journal-ink-soft/60">
-              anchored by account {result.ledger.anchoredBy}
-            </p>
-          )}
-
-          {payTerms && result.banner === "checks-out" && (
-            <EscrowPanel terms={payTerms} receiptHashHex={result.fingerprint || null} />
-          )}
-          {payTerms && result.banner !== "checks-out" && (
-            <p className="mt-6 border border-journal-ink/15 px-4 py-3 text-[12px] leading-relaxed text-journal-ink-soft">
-              The seller attached an asking price to this link — but payment is only offered when
-              the receipt checks out, and this one doesn&apos;t. That is the point of paying
-              through the receipt.
-            </p>
-          )}
-
-          <div className="mt-10 border-t border-journal-ink/15 pt-6">
-            <p className="text-sm text-journal-ink-soft">
-              Decision receipts are what jejak makes.{" "}
-              <a href="/" className="font-medium text-journal-ink underline underline-offset-2 hover:text-journal-stamp">
-                Seal your own decisions
-              </a>{" "}
-              — free, no account.
-            </p>
-          </div>
         </>
       )}
     </div>

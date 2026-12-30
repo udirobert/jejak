@@ -58,6 +58,16 @@ const INPUT_LABELS = {
   sold_units: "Units sold",
 };
 
+// Internal plumbing, not evidence for a second party: the desk's stage flag
+// and the offer pin explain how a scenario was built, never what it means.
+const INTERNAL_INPUT_KEYS = new Set(["cost_stage", "offer_id"]);
+
+const CHEAPER_TEXT = {
+  piece: "This one",
+  alternative: "The alternative",
+  tie: "The same",
+};
+
 const VERDICT_LABELS = {
   delivered_minor: "Delivered cost",
   adjusted_minor: "Adjusted cost",
@@ -71,6 +81,10 @@ const VERDICT_LABELS = {
   profit_minor: "Profit",
   margin_pct: "Margin",
   stock_value_minor: "Stock value",
+  realised_price_minor: "Price after markdown",
+  landed_cost_minor: "Landed cost per unit",
+  max_supplier_price_minor: "Most to pay a supplier",
+  break_even_units: "Break-even units",
 };
 
 // Turn the sealed record into display rows. Money fields end in `_minor` and
@@ -86,9 +100,10 @@ export function recordSummary(record, fmt) {
     rows.push({ label, text });
   };
   const piece = record.piece || {};
-  const title = [piece.name, piece.brand].filter(Boolean).join(" · ");
+  const title = [piece.name, piece.brand].filter((t) => typeof t === "string" && t).join(" · ");
   const inputs = record.inputs || {};
   for (const [k, v] of Object.entries(inputs)) {
+    if (INTERNAL_INPUT_KEYS.has(k)) continue;
     fmtField(INPUT_LABELS[k] || k, v, k);
   }
   const verdict = record.verdict || {};
@@ -102,11 +117,54 @@ export function recordSummary(record, fmt) {
   for (const [k, v] of Object.entries(verdict)) {
     if (k === "comparison" && v && typeof v === "object") {
       for (const [ck, cv] of Object.entries(v)) {
-        vfmt(VERDICT_LABELS[ck] || ck, cv, ck);
+        if (ck === "cheaper") {
+          vfmt("Cheaper per wear", CHEAPER_TEXT[cv] ?? cv, ck);
+        } else {
+          vfmt(VERDICT_LABELS[ck] || ck, cv, ck);
+        }
       }
     } else {
       vfmt(VERDICT_LABELS[k] || k, v, k);
     }
   }
   return { title, mode: record.desk_mode || null, sealedAt: record.sealed_at || null, inputs: rows, verdict: vrows };
+}
+
+const isMinor = (v) => Number.isSafeInteger(v);
+const wearsOf = (n) => `${n.toLocaleString("en-GB")} ${n === 1 ? "wear" : "wears"}`;
+
+// One plain sentence for what a receipt records. The record is untrusted input
+// and says what was assumed, not what happened — so it "recorded", never
+// "proved" or "bought". Returns null when the fields can't support a sentence.
+/**
+ * @param {any} record
+ * @param {(minor: number) => string} fmt
+ * @returns {string | null}
+ */
+export function receiptStory(record, fmt) {
+  const i = record?.inputs || {};
+  const v = record?.verdict || {};
+  if (record?.desk_mode === "buy") {
+    if (!isMinor(v.delivered_minor)) return isMinor(i.item_price_minor) ? `Someone recorded a price of ${fmt(i.item_price_minor)}, with delivery unknown.` : null;
+    const cost = `${fmt(v.delivered_minor)} delivered`;
+    const resale = isMinor(i.assumed_net_resale_minor) && i.assumed_net_resale_minor > 0
+      ? ` and ${fmt(i.assumed_net_resale_minor)} back on resale` : "";
+    const c = v.comparison;
+    const known = c && isMinor(c.break_even_wears) && isMinor(i.assumed_wears) && isMinor(i.alternative_total_minor);
+    if (!known || !(v.adjusted_minor > 0)) return `Someone recorded a cost of ${cost}${resale}.`;
+    const plan = `They expected ${i.assumed_wears.toLocaleString("en-GB")}.`;
+    const alt = `a ${fmt(i.alternative_total_minor)} alternative`;
+    if (c.cheaper === "alternative") return `Someone recorded that at ${cost}${resale}, it needs ${wearsOf(c.break_even_wears)} to match ${alt}. ${plan}`;
+    if (c.cheaper === "piece") return `Someone recorded that at ${cost}${resale}, it matches or beats ${alt} from ${wearsOf(c.break_even_wears)}. ${plan}`;
+    if (c.cheaper === "tie") return `Someone recorded that at ${cost}${resale}, it costs the same per wear as ${alt} at ${wearsOf(i.assumed_wears)}.`;
+    return `Someone recorded a cost of ${cost}${resale}.`;
+  }
+  const each = (minor) => `${minor < 0 ? "lose" : "clear"} ${fmt(Math.abs(minor))}`;
+  if (record?.desk_mode === "resell" && isMinor(v.contribution_minor) && isMinor(i.assumed_sale_price_minor)) {
+    return `Someone recorded that selling it for ${fmt(i.assumed_sale_price_minor)} would ${each(v.contribution_minor)}.`;
+  }
+  if (record?.desk_mode === "stock" && isMinor(v.contribution_minor) && isMinor(i.batch_units)) {
+    return `Someone recorded that each sale from a batch of ${i.batch_units.toLocaleString("en-GB")} would ${each(v.contribution_minor)}.`;
+  }
+  return null;
 }

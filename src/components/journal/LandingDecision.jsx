@@ -276,12 +276,7 @@ export default function LandingDecision() {
       <Link to={featuredPaths.market} onClick={openExample} className="ld-cta-quiet">
         Explore this comparison
       </Link>
-      <p className="ld-cta-note">
-        Decided? Seal the reasoning on Stellar testnet and check later what you assumed.{" "}
-        <Link to={featuredPaths.market} onClick={openExample} className="ld-cta-quiet">
-          Seal a decision →
-        </Link>
-      </p>
+
     </>
   );
 

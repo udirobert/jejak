@@ -1,5 +1,4 @@
 import React, { useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import ScreenShell from "@/components/ScreenShell";
 import GarmentStamp from "@/components/journal/GarmentStamp";
 import StampAlbum from "@/components/journal/StampAlbum";
@@ -49,7 +48,6 @@ export default function FeaturedTrace() {
                 >
                   Product listing ↗
                 </a>
-                <Link to="/shop?sample=lucy-yak-original">Style with Jaya</Link>
               </div>
             </div>
           </section>

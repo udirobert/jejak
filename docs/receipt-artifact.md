@@ -67,21 +67,29 @@ The check is the second party's first contact with jejak and the moment the
 anti-lemons value is actually delivered. It should feel like an assay, not a
 form upload.
 
+> **Revised 30 Dec** under the just-in-time rule (`consumer-feel.md` §2a). The
+> first version put 13 raw fields above the result and pushed the verdict below
+> the first phone screen.
+
 - **Arrival**: if the URL carries a receipt, checking begins automatically —
-  no buttons, no forms. The artefact appears first (what was assumed, sealed
-  when), *then* the checks land.
-- **Checks land one at a time**, in trust order: fingerprint → ledger memo →
-  signature → verifier contract. Each row stamps in with the journal's stamp
-  motion; the verdict banner thuds last, after the evidence. Evidence before
-  verdict — the ceremony *is* the progressive disclosure.
-- **The three questions answered in copy**: what this proves (this exact
-  record existed by that ledger, unchanged since), what it does not (who made
-  it, whether the assumptions came true, the garment's condition) — the
-  existing disclaimer, promoted to a designed element rather than trailing
-  small print.
-- **The root-of-trust line** sits under the verdict: the checks ran against
-  the ledger and the verifier contract, not jejak's servers — they would pass
-  with jejak gone.
+  no buttons, no forms. The item and one plain sentence of what was recorded
+  appear first (`receiptStory`), beside a reserved place for the verdict.
+- **Evidence before verdict, in time.** Checks land one at a time in trust
+  order (fingerprint → ledger → signature → verifier contract) and the verdict
+  stamps last. Its *place* is at the top, so the answer is on the first screen;
+  its *moment* is after the evidence. Never the reverse.
+- **Each row claims only what it checked.** A forger can recompute the hash, so
+  the first row says the copy matches *its own* fingerprint; the ledger row is
+  what shows it is the one that was sealed. If either fails, the story is
+  withdrawn and replaced with a warning.
+- **The figures are one tap away**, labelled as such, with internal fields
+  (cost stage, offer id) left out. The receipt file still carries everything.
+- **Always visible with the verdict**: what the receipt does not prove, and
+  that the checks asked the public ledger, not jejak.
+- **Payment caveats arrive at the step they affect.** The offer shows the
+  price. Choosing to pay shows what gets locked, how to pull it back, and what
+  the receipt can't tell you about the garment, directly above the button that
+  locks the money. The seller's own risk is told to the seller, in `AskFields`.
 - **Loop-closer**, last and quiet: *seal your own decisions* → the desk. An
   invitation after value, never a gate.
 

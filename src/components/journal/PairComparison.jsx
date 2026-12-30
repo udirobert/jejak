@@ -43,7 +43,7 @@ function Ticket({ t }) {
 // Static comparison of dated brand listings — the featured pair pinned against
 // four sibling tickets. Drag or tap a ticket to compare; applying an eligible
 // alternative only copies its delivered total into the existing scenario.
-export default function PairComparison() {
+export default function PairComparison({ label = "Compare pairs" }) {
   const { featuredBuy, setFeaturedBuy } = useApp();
   const altWears = featuredBuy?.alternativeWears ?? defaultScenario(item, null).alternativeWears;
   const [open, setOpen] = useState(false);
@@ -74,7 +74,7 @@ export default function PairComparison() {
         aria-haspopup="dialog"
         onClick={(e) => { opener.current = e.currentTarget; setOpen(true); setApplied(null); }}
       >
-        Compare pairs
+        {label}
       </button>
       <Dialog open={open} onOpenChange={(o) => { if (!o) setOpen(false); }}>
         <DContent

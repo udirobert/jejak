@@ -1,17 +1,17 @@
 import React, { useId, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Tag, MessagesSquare, TrendingUp, Shirt, Globe2 } from "lucide-react";
+import { Tag, MessagesSquare, Shirt, Globe2 } from "lucide-react";
 import Jaya from "./Jaya";
 import StampArt from "./StampArt";
 import JournalButton from "./JournalButton";
 import { stampPlates } from "./stampPlates";
+import { Link } from "react-router-dom";
 import {
   featuredDungarees as item,
   featuredPaths,
   featuredReviewSnapshot as reviews,
   wearNotes,
   styleSources,
-  excludedResale,
 } from "@/data/featuredDungarees";
 import PairComparison from "./PairComparison";
 import { useApp } from "@/lib/AppContext";
@@ -24,7 +24,6 @@ const displayFont = { fontVariationSettings: '"opsz" 144, "SOFT" 50, "WONK" 1' }
 const lenses = [
   ["value", "Value", "Is it worth it?", Tag],
   ["people", "People", "What do people think?", MessagesSquare],
-  ["popularity", "Popularity", "How popular is it?", TrendingUp],
   ["style", "Style", "How would I wear it?", Shirt],
   ["origins", "Origins", "Where is it made?", Globe2],
 ];
@@ -73,21 +72,18 @@ export default function FeaturedLenses({ lens, setLens, outfit, setOutfit, outfi
         >
           {lens === "value" ? <ValueLens /> : null}
           {lens === "people" ? <PeopleLens reduce={reduce} /> : null}
-          {lens === "popularity" ? <PopularityLens goLens={setLens} /> : null}
           {lens === "style" ? <StyleLens outfit={outfit} setOutfit={setOutfit} reduce={reduce} outfitRef={outfitRef} /> : null}
           {lens === "origins" ? <OriginsLens /> : null}
         </motion.div>
       </div>
       <div className="fl-actions">
-        {lens === "value" ? (
-          <>
-            <JournalButton to={featuredPaths.decision}>Compare with OpenUI</JournalButton>
-            <JournalButton variant="secondary" to={featuredPaths.market}>Check cost per wear</JournalButton>
-          </>
-        ) : (
-          <JournalButton to={featuredPaths.market}>Check cost per wear</JournalButton>
+        <JournalButton to={featuredPaths.market}>Check cost per wear</JournalButton>
+        {lens === "value" && (
+          <Link to={featuredPaths.decision} className="fl-link">Compare with OpenUI</Link>
         )}
-        <JournalButton variant="secondary" to={featuredPaths.field}>Open field brief</JournalButton>
+        {lens === "origins" && (
+          <Link to={featuredPaths.field} className="fl-link">Open field brief</Link>
+        )}
       </div>
     </section>
   );
@@ -112,25 +108,37 @@ function ValueLens() {
   const altered = s.price !== item.price || s.shipping !== item.shipping || s.netResale !== 0;
   const altAltered = s.alternativeCost !== defaults.alternativeCost || s.alternativeWears !== defaults.alternativeWears;
 
-  let verdict;
+  // "until" / "from" must be true at the threshold itself: if the curves only
+  // level there, say level — the win comes one wear after.
+  let verdict = null;
   if (delivered == null) {
     verdict = <span>Delivery isn&rsquo;t set for this scenario — add it on the desk to compare per wear.</span>;
   } else if (cost.adjusted < 0) {
     verdict = <span>Your net resale assumption exceeds the delivered price — inspect it on the desk.</span>;
   } else if (decision) {
-    const who = { piece: "This pair costs less", alternative: "Alternative costs less", tie: "Same per wear" }[decision.cheaper];
+    const level = cost.adjusted * s.alternativeWears === s.alternativeCost * decision.threshold;
+    const altText = `The ${headlineMoney(s.alternativeCost)} pair`;
+    const line = decision.cheaper === "alternative"
+      ? `${altText} costs less until ${level ? "they level at " : ""}${wearCount(decision.threshold)}.`
+      : decision.cheaper === "piece"
+        ? `This pair costs less ${level ? "after" : "from"} ${wearCount(decision.threshold)}.`
+        : "They cost the same per wear.";
     verdict = (
       <>
         <strong className="fl-verdict-figure">
           <span className="sr-only">This pair: </span>
           {money(cost.perWear)} <small>/ wear</small>
         </strong>
-        <span>{who} · <span className="whitespace-nowrap">Break-even: {wearCount(decision.threshold)}</span></span>
+        <span>{line}</span>
       </>
     );
-  } else {
-    verdict = <span>Open the desk to compare per wear.</span>;
   }
+
+  const noteParts = [];
+  if (delivered != null) {
+    noteParts.push(altered ? `Your price: ${money(delivered)} delivered.` : `${money(delivered)} delivered.`);
+  }
+  noteParts.push(altAltered ? `Your alternative is ${headlineMoney(s.alternativeCost)}.` : `The ${headlineMoney(s.alternativeCost)} pair is my example.`);
 
   return (
     <>
@@ -139,19 +147,7 @@ function ValueLens() {
           ? <>Which costs less <em>per wear?</em></>
           : <>Can a {headlineMoney(s.price)} pair beat a <em>{headlineMoney(s.alternativeCost)}</em> pair?</>}
       </h1>
-      <dl className="fl-ledger">
-        <div><dt>Item</dt><dd>{money(s.price)}</dd></div>
-        <div><dt>{s.shipping === item.shipping && s.price === item.price ? "Standard delivery" : "Delivery"}</dt><dd>{s.shipping == null ? "not set" : `+ ${money(s.shipping)}`}</dd></div>
-        <div className="fl-ledger-total"><dt>Delivered</dt><dd>{delivered == null ? "—" : money(delivered)}</dd></div>
-      </dl>
-      <p className="fl-note">
-        {altered ? "Your price scenario" : `Brand listing · ${item.checked}`}
-        {s.netResale > 0 ? ` · Assumed net resale ${money(s.netResale)}` : ""}
-      </p>
-      <p className="fl-note">
-        {altAltered ? "Your" : "Illustrative"} alternative: {money(s.alternativeCost)} total over {wearCount(s.alternativeWears)}
-      </p>
-      <p className="fl-wears-label">My estimate</p>
+      <p className="fl-wears-label">If I wear it</p>
       <div role="group" aria-label="Wear estimate" className="fl-wears">
         {[20, 60].map((w) => (
           <button
@@ -161,15 +157,16 @@ function ValueLens() {
             className="fl-wear"
             onClick={() => pick(w)}
           >
-            {w} wears
+            {w} times
           </button>
         ))}
         {s.wears !== 20 && s.wears !== 60 ? (
           <span className="fl-wear fl-wear-cur" aria-current="true">{wearCount(s.wears)}</span>
         ) : null}
-        <PairComparison />
       </div>
       <p className="fl-verdict" aria-live="polite">{verdict}</p>
+      <p className="fl-note">{noteParts.join(" ")}</p>
+      <PairComparison label="Compare real pairs" />
     </>
   );
 }
@@ -190,6 +187,7 @@ function PeopleLens({ reduce }) {
         </p>
         <p className="fl-count">{count} reviews</p>
         <p className="fl-scope">Multiple versions · not just UK 12 Regular</p>
+        <p className="fl-note">Reviews aren&rsquo;t sales. I can&rsquo;t tell how many people own this pair.</p>
         <button
           type="button"
           className="fl-peek"
@@ -254,77 +252,6 @@ function PeopleLens({ reduce }) {
           </div>
         </div>
       )}
-    </>
-  );
-}
-
-const popularity = {
-  attention: {
-    note: `I found ${count} reviews across versions on Lucy & Yak (${reviews.checked}). That isn't a trend over time.`,
-    follow: "Do you want reassurance, or are you checking how common it is?",
-    link: ["See the listing", item.url],
-  },
-  owners: {
-    note: "I can't verify how many people wear this pair. A review isn't a wear record.",
-    follow: "Looking for fit advice? Check which versions the reviews cover.",
-    link: ["Reviews & fit guide", item.url],
-  },
-  sales: {
-    note: "I have no verified completed sales for this size and fabric. That doesn't mean none sold.",
-    follow: "Compare dated sales of the same fabric, size and condition on the Price Desk.",
-    link: null,
-  },
-};
-
-function PopularityLens({ goLens }) {
-  const [q, setQ] = useState("attention");
-  const entry = popularity[q];
-  return (
-    <>
-      <h1 className="fl-h1" style={displayFont}>
-        How <em>popular</em> is it?
-      </h1>
-      <div role="group" aria-label="Popularity question" className="fl-questions">
-        {Object.keys(popularity).map((id) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={q === id}
-            className="fl-chip"
-            onClick={() => setQ(id)}
-          >
-            {id[0].toUpperCase() + id.slice(1)}
-          </button>
-        ))}
-      </div>
-      <div className="fl-stampnote" aria-live="polite">
-        <p>{entry.note}</p>
-        <p className="fl-follow"><em>{entry.follow}</em></p>
-        {entry.link ? (
-          <a href={entry.link[1]} target="_blank" rel="noreferrer" className="fl-link">{entry.link[0]} ↗</a>
-        ) : null}
-        {q === "owners" ? (
-          <button
-            type="button"
-            className="fl-peek"
-            onClick={() => {
-              goLens?.("people");
-              requestAnimationFrame(() => /** @type {HTMLElement|null} */ (document.querySelector(".fl-tab-people"))?.focus());
-            }}
-          >
-            Read wear notes
-          </button>
-        ) : null}
-        {q === "sales" ? (
-          <>
-            <p className="fl-excluded">
-              Vinted marked a black denim pair sold. Different fabric, no confirmed final price or sale date. I left it out.{" "}
-              <a href={excludedResale} target="_blank" rel="noreferrer" className="fl-link">Excluded listing ↗</a>
-            </p>
-            <div className="fl-compare"><PairComparison /></div>
-          </>
-        ) : null}
-      </div>
     </>
   );
 }
@@ -397,6 +324,7 @@ function StyleLens({ outfit, setOutfit, reduce, outfitRef }) {
           {outfit.bag ? "Remove bag" : "Add bag"}
         </button>
       </div>
+      <Link to="/shop?sample=lucy-yak-original" className="fl-link">Style with Jaya</Link>
     </>
   );
 }

@@ -22,7 +22,7 @@ Keep one object in view. Let the shopper ask another question without losing the
 
 The development album currently filters twelve illustrated categories by UK trading partner. A category stamp is not a purchasable variant. In the proposed experience, keep the stamp as the anchor: value flips a price ticket; social opens attributed fit notes; style places related pieces together; origins applies postmarks. Show evidence and limitations together. If there is no matching evidence, explain the gap and offer an adjacent action rather than a placeholder score, simulated activity or fictional wearer. Don't turn seven possible questions into seven mandatory tabs.
 
-**Working prototype:** On the featured Trace page only, five lenses now share one garment. Style moves the selected outfit stamps to the front without clearing a country filter. The [group review finding](./shopping-evidence.md) is a dated observation, not a customer feed. The labour challenge stays in the separate field brief; no lens requires it. The [shopper pilot](./second-opinion-study.md) still needs fresh participants and neutral shuffled cards, not a Value-first demo.
+**Working prototype:** On the featured Trace page only, four lenses share one garment. Style moves the selected outfit stamps to the front without clearing a country filter. The [group review finding](./shopping-evidence.md) is a dated observation, not a customer feed. The labour challenge stays in the separate field brief; no lens requires it. The [shopper pilot](./second-opinion-study.md) still needs fresh participants and neutral shuffled cards, not a Value-first demo.
 
 ### Social decisions, not a follower graph
 

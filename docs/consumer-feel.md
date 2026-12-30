@@ -141,6 +141,11 @@ of the shopper right now?*
 level deep, behind a label that names what is inside. "The proof, in full"
 qualifies. "More" never does.
 
+**Where it is applied** (30 Dec): the desk's buy view, `/verify`, the landing
+and the featured trace. Not yet: the resell and stock desks, the journey and
+money split after a real scan, and the signed-in journal. Prompts belong where
+someone is weighing a decision; most other screens just need less on them.
+
 **What this rests on, and how far it goes**
 
 - Nielsen Norman Group: progressive disclosure is for

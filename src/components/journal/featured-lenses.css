@@ -72,7 +72,6 @@
 /* muted stamp washes */
 .fl-tab-value { background: #e7d3a1; }
 .fl-tab-people { background: #aec4d8; }
-.fl-tab-popularity { background: #e6b9ac; }
 .fl-tab-style { background: #bdd0ad; }
 .fl-tab-origins { background: #ddd2bd; }
 
@@ -135,34 +134,6 @@
 
 /* --- value lens: ruled ledger --- */
 
-.fl-ledger {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border: 1px solid var(--j-rule, #d8cdb4);
-  background: var(--j-paper, #f7f1e2);
-}
-.fl-ledger > div {
-  padding: 7px 10px;
-  border-left: 1px dashed var(--j-rule, #d8cdb4);
-}
-.fl-ledger > div:first-child { border-left: none; }
-.fl-ledger dt {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--j-ink-soft, #6b6153);
-}
-.fl-ledger dd {
-  margin-top: 2px;
-  font-family: 'Fraunces', Georgia, serif;
-  font-size: 20px;
-  color: var(--j-ink, #2b2620);
-}
-.fl-ledger-total {
-  background: rgba(179, 68, 41, 0.07);
-}
-.fl-ledger-total dd { color: var(--j-stamp, #b34429); }
 
 .fl-note {
   margin-top: 6px;
@@ -171,6 +142,9 @@
   letter-spacing: 0.04em;
   color: var(--j-ink-soft, #6b6153);
 }
+
+.fl-note + .pair-open,
+.fl-note + button { margin-top: 10px; }
 
 .fl-wears-label {
   margin-top: 8px;
@@ -408,7 +382,6 @@
 
 /* --- popularity lens --- */
 
-.fl-questions { display: flex; flex-wrap: wrap; gap: 6px; }
 
 .fl-chip {
   min-height: 44px;
@@ -425,16 +398,6 @@
 .fl-chip[aria-pressed="true"] { background: var(--j-ink, #2b2620); color: var(--j-paper, #f7f1e2); }
 .fl-chip:focus-visible { outline: 2px solid var(--j-stamp, #b34429); outline-offset: 2px; }
 
-.fl-stampnote {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--j-rule, #d8cdb4);
-  border-left: 4px solid var(--j-stamp, #b34429);
-  background: var(--j-paper, #f7f1e2);
-  transform: rotate(-0.4deg);
-}
-.fl-stampnote p { font-size: 14px; line-height: 1.5; color: var(--j-ink, #2b2620); }
-.fl-follow { margin-top: 6px; color: var(--j-ink-soft, #6b6153); }
 
 /* --- style lens --- */
 
@@ -501,9 +464,8 @@
   color: var(--j-ink, #2b2620);
 }
 
-@media (min-width: 1024px) {
-  .fl-stampnote p, .fl-copy { font-size: 16px; }
-  .fl-mark svg { width: 90px; height: 90px; }
+@media (min-width: 1024px) {  .fl-mark svg { width: 90px; height: 90px; }
+  .fl-copy { font-size: 16px; }
 }
 
 /* --- featured trace specimen adjustments --- */
@@ -557,12 +519,7 @@
   .fl-folio { padding: 10px; }
   .fl-lenses { flex-wrap: wrap; }
   .fl-tab { flex: 1 1 31%; font-size: 11px; letter-spacing: 0; }
-  .fl-tab svg { display: none; }
-  .fl-ledger { grid-template-columns: 1fr; }
-  .fl-ledger > div { border-left: none; border-top: 1px dashed var(--j-rule, #d8cdb4); display: flex; justify-content: space-between; align-items: baseline; }
-  .fl-ledger > div:first-child { border-top: none; }
-  .fl-ledger dd { font-size: 17px; }
-  .fl-outfit { gap: 2px; }
+  .fl-tab svg { display: none; }  .fl-outfit { gap: 2px; }
   .fl-plate { flex-basis: 84px; }
   .fl-garment { transform: none; padding: 3px; }
   .fl-garment svg { width: 72px; height: auto; }
@@ -624,13 +581,6 @@
   color: var(--j-ink-soft, #6b6153);
 }
 
-.fl-excluded {
-  margin-top: 8px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--j-ink-soft, #6b6153);
-}
-.fl-compare { margin-top: 8px; }
 
 /* --- style workbench --- */
 

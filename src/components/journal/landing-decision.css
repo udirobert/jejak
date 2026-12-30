@@ -137,13 +137,6 @@
   outline-offset: 2px;
 }
 
-.ld-cta-note {
-  flex-basis: 100%;
-  font-family: var(--font-body, sans-serif);
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--j-ink-soft);
-}
 
 /* ── comparison spread ──────────────────────────────────────── */
 
