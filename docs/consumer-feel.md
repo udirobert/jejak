@@ -86,6 +86,29 @@ Removed from primary navigation (routes kept, reachable contextually):
 `/demo` (event surface, not a user job), `/field` (proof surface). Landing
 keeps exactly one primary CTA; demo/specimen entries become quiet text links.
 
+## 1b · Wayfinding — one navigation, everywhere (30 Dec 2026)
+
+The navigation model is a promise: **the four consumer verbs never change
+shape, order or presence depending on how you arrived.** Scan / Prices /
+Atlas / Journal — always that order (task frequency), always those words.
+
+- **Desktop**: the verbs live in the shell header, with an active state that
+  admits where you are. Designed surfaces with their own headers (the
+  shopping journal) still carry the same four verbs in the same order.
+- **Mobile**: the verbs are the bottom tab bar — app-level chrome mounted
+  once at the root, present on every consumer surface. It steps aside only
+  for the landing front door, the auth corridor, and immersive flows (the
+  trace camera). Nothing may cover it; third-party fixed chrome (the
+  Mindcase badge) steps up instead.
+- **Destinations are not verbs.** /verify, a shared trace, the verdict — you
+  arrive at these from outside, so no verb is active. They still carry the
+  full wayfinding, because a stranger's first question is *where am I* —
+  and the answer is the acquisition loop.
+- **No dead ends.** The atlas map header carries the verbs on desktop;
+  before this rule it carried none, and the only exit was the logo. If a
+  page ever offers fewer exits than the model promises, that is a bug, not
+  a design.
+
 ## 2 · Copy budget (enforced per screen)
 
 - Headline ≤ 6 words. Supporting line ≤ 12 words.

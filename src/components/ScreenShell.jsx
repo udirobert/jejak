@@ -25,10 +25,10 @@ const desktopLinkClass = (isActive) =>
   }`;
 
 const mapLinkClass = (isActive) =>
-  `pressable inline-flex items-center gap-1.5 font-plexmono text-[11px] uppercase tracking-[0.12em] underline-offset-4 drop-shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
+  `pressable inline-flex items-center gap-1.5 font-plexmono text-[11px] uppercase tracking-[0.12em] underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp ${
     isActive
-      ? "text-white underline decoration-journal-stamp"
-      : "text-white/70 hover:text-white hover:underline"
+      ? "text-journal-ink underline decoration-journal-stamp"
+      : "text-journal-ink-soft hover:text-journal-ink hover:underline"
   }`;
 
 // Journal shell — warm paper, grain, editorial header. `variant="map"` and
@@ -54,7 +54,7 @@ export default function ScreenShell({
       >
         {header && !isHostBank && (
           <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 pb-2 pt-3.5">
-            <Link to="/" className="pointer-events-auto font-serif-display text-lg italic text-white drop-shadow-sm">
+            <Link to="/" className="pointer-events-auto font-serif-display text-lg italic text-journal-ink">
               Jejak
             </Link>
             <nav className="pointer-events-auto absolute left-1/2 hidden -translate-x-1/2 items-center gap-5 lg:flex" aria-label="Primary">
@@ -70,7 +70,7 @@ export default function ScreenShell({
                 type="button"
                 onClick={() => setShowHowTo(true)}
                 aria-label="How we work it out"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/40 bg-white/15 text-white no-tap focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-journal-ink/30 bg-journal-card/60 text-journal-ink no-tap focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
               >
                 <HelpCircle size={17} />
               </button>}
