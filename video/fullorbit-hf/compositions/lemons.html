@@ -1,0 +1,114 @@
+<template>
+  <style>
+    @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces.ttf"); }
+    @font-face { font-family: "Caveat"; src: url("assets/fonts/Caveat.ttf"); }
+    #root {
+      position: absolute; inset: 0; background: #f3ede2; overflow: hidden;
+    }
+    #root::before {
+      content: ""; position: absolute; inset: 0;
+      background-image: repeating-linear-gradient(0deg, transparent, transparent 47px, rgba(30,27,22,0.045) 48px);
+    }
+    /* the resale listing — a card pinned to the journal page */
+    #listing {
+      position: absolute; left: 560px; top: 150px; width: 800px;
+      background: #fbf7ee; border: 1px solid rgba(30,27,22,0.18);
+      box-shadow: 0 22px 60px rgba(30,27,22,0.18);
+    }
+    #listing .photo {
+      width: 100%; height: 340px; object-fit: cover; object-position: center 42%;
+      border-bottom: 1px solid rgba(30,27,22,0.14);
+      filter: saturate(0.92);
+    }
+    #listing .body { padding: 30px 40px 34px; }
+    #l-title {
+      font-family: "IBM Plex Mono", monospace; font-size: 30px; letter-spacing: 0.06em;
+      color: #1e1b16; text-transform: uppercase;
+    }
+    #l-claim {
+      margin-top: 10px; font-family: "Caveat", cursive; font-weight: 500; font-size: 46px;
+      color: rgba(30,27,22,0.78); transform: rotate(-1deg);
+    }
+    #l-price-row { margin-top: 18px; display: flex; align-items: baseline; gap: 26px; }
+    #l-price {
+      font-family: "Fraunces", serif; font-weight: 500; font-size: 74px; color: #1e1b16;
+      position: relative; display: inline-block;
+    }
+    #strike {
+      position: absolute; left: -4%; top: 54%; width: 108%; height: 5px;
+      background: #c8442b; transform-origin: left center;
+    }
+    #l-sold {
+      font-family: "Fraunces", serif; font-style: italic; font-size: 46px; color: #c8442b;
+      opacity: 0;
+    }
+    /* lowball offers — chips that land on the listing */
+    .offer {
+      position: absolute; width: 300px; padding: 18px 24px 16px;
+      background: #fdfaf3; border: 1px solid rgba(30,27,22,0.22);
+      box-shadow: 0 10px 30px rgba(30,27,22,0.16);
+      font-family: "IBM Plex Mono", monospace; opacity: 0;
+    }
+    .offer .who { font-size: 17px; letter-spacing: 0.1em; color: rgb(117,115,110); text-transform: uppercase; }
+    .offer .amt { font-size: 42px; color: #1e1b16; margin-top: 4px; }
+    .offer .note { font-family: "Caveat", cursive; font-size: 28px; color: rgba(30,27,22,0.66); margin-top: 2px; }
+    #offer1 { right: 260px; top: 220px; }
+    #offer2 { right: 180px; top: 400px; }
+    #offer3 { right: 300px; top: 580px; }
+    /* the margin note — the whole point */
+    #marginnote {
+      position: absolute; left: 150px; bottom: 150px;
+      font-family: "Caveat", cursive; font-weight: 500; font-size: 62px; color: #c8442b;
+      transform: rotate(-1.6deg); opacity: 0; max-width: 700px; line-height: 1.15;
+    }
+    /* corner label so the frame reads as a genre, not a specific site */
+    #genre {
+      position: absolute; left: 565px; top: 100px;
+      font-family: "IBM Plex Mono", monospace; font-size: 29px; letter-spacing: 0.2em;
+      color: rgb(110,107,101); text-transform: uppercase; opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="lemons">
+    <div id="genre" class="clip" data-start="0" data-duration="9">every resale listing, everywhere</div>
+    <div id="listing" class="clip" data-start="0" data-duration="9">
+      <img class="photo" src="assets/lemons-photo.png" />
+      <div class="body">
+        <div id="l-title">Dungarees — black cotton</div>
+        <div id="l-claim">worn twice, barely used &hearts;</div>
+        <div id="l-price-row">
+          <span id="l-price">£45<span id="strike"></span></span>
+          <span id="l-sold">sold — £14</span>
+        </div>
+      </div>
+    </div>
+    <div class="offer clip" id="offer1" data-start="0" data-duration="9">
+      <div class="who">buyer_84</div><div class="amt">£30?</div><div class="note">how do I know it&rsquo;s two wears?</div>
+    </div>
+    <div class="offer clip" id="offer2" data-start="0" data-duration="9">
+      <div class="who">thriftflip</div><div class="amt">£22?</div><div class="note">no proof, no price sorry</div>
+    </div>
+    <div class="offer clip" id="offer3" data-start="0" data-duration="9">
+      <div class="who">depopqueen</div><div class="amt">£15</div><div class="note">cash today. final.</div>
+    </div>
+    <div id="marginnote" class="clip" data-start="0" data-duration="9">nobody can check it —<br/>so nobody pays for it.</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // in medias res — the listing is already on the desk at frame 0, settling gently
+    tl.fromTo("#listing", { y: 8, rotate: -0.4 }, { y: 0, rotate: -0.8, duration: 1.1, ease: "power2.out" }, 0);
+    tl.fromTo("#genre", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" }, 0.5);
+    // three lowball offers slam in, each lower — the lemon discount in motion
+    tl.fromTo("#offer1", { opacity: 0, x: 90, rotate: 4 }, { opacity: 1, x: 0, rotate: 1.4, duration: 0.42, ease: "power3.out" }, 1.6);
+    tl.fromTo("#offer2", { opacity: 0, x: 90, rotate: -4 }, { opacity: 1, x: 0, rotate: -1.2, duration: 0.42, ease: "power3.out" }, 2.7);
+    tl.fromTo("#offer3", { opacity: 0, x: 90, rotate: 3 }, { opacity: 1, x: 0, rotate: 0.9, duration: 0.42, ease: "power3.out" }, 3.8);
+    // the asking price dies — and the margin note lands with it, holding 3.4s
+    tl.set("#strike", { rotate: -2, scaleX: 0 }, 0);
+    tl.to("#strike", { scaleX: 1, duration: 0.35, ease: "power2.inOut" }, 4.5);
+    tl.fromTo("#l-sold", { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }, 4.8);
+    tl.fromTo("#marginnote", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, 5.1);
+    // gentle settle so the hold never freezes
+    tl.to("#listing", { y: -6, duration: 7.4, ease: "none" }, 1.4);
+    window.__timelines["lemons"] = tl;
+    tl.seek(0);
+  </script>
+</template>

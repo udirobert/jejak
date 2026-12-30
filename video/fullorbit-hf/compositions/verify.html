@@ -1,0 +1,25 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f3ede2; }
+    #cam { position: absolute; inset: 0; will-change: transform; }
+    video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+  </style>
+  <div id="root" data-composition-id="verify">
+    <div id="cam">
+      <video id="verify-footage" class="clip" src="assets/seg-verify-v2.webm" data-start="0" data-duration="11" data-media-start="0.8" data-playback-rate="1.25" muted playsinline></video>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // enter settling slightly large — same grammar as the other capture beats
+    tl.fromTo("#cam", { scale: 1.08 }, { scale: 1.05, duration: 0.45, ease: "power2.out" }, 0);
+    // the ceremony column is narrow — push in as the rows land (footage ~1.5-5s -> scene ~0.4-3.2 at 1.25x)
+    tl.to("#cam", { scale: 1.34, duration: 4.6, ease: "none", transformOrigin: "50% 40%" }, 0.5);
+    // the verdict stamp is the beat — punch harder onto it as it lands (footage ~5.5s -> scene ~3.6)
+    tl.to("#cam", { scale: 1.56, duration: 2.6, ease: "power1.inOut", transformOrigin: "50% 46%" }, 5.1);
+    // hold on "Checks out" and the what-it-proves block, nothing else in frame
+    tl.to("#cam", { scale: 1.58, duration: 3.2, ease: "none", transformOrigin: "50% 46%" }, 7.7);
+    window.__timelines["verify"] = tl;
+    tl.seek(0);
+  </script>
+</template>
