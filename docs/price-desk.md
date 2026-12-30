@@ -12,21 +12,23 @@ history — driven by the shared contract in `base44/shared/marketSheet.ts`.
   receipt (journal → "Analyse priced items"), a journal entry, a manual
   piece, the reviewed eBay UK snapshot (see below), the curated retail
   example, or the built-in illustrative sample.
-- Buy leads with the TrueCost receipt: sticker → delivered → after resale →
-  per wear, scrubbed with the four-stage red control. Asking/sold rails show
-  item prices only; the receipt keeps delivery separate and never invents a
-  postage figure — enter `0` explicitly for free delivery. Net resale and
-  wears are user assumptions, clearly labelled; care and taxes are excluded.
-  Selecting an offer row applies its item price and delivery; excluding it
-  detaches the citation. The delivered median counts only asks with known
-  postage (minimum three).
-- Under the receipt, the **break-even comparison** measures the piece against
-  an editable generic alternative (total incl. delivery, expected wears —
-  illustrative, not market data). `wearComparison` in `priceDesk.js` compares
-  the fractions before rounding, so a displayed tie can still be a fraction
-  of a penny apart, and reports the first whole wear at or below the
-  alternative's per-wear cost. The 1–200 scale marks your wears against the
-  threshold; changing either side can reverse the answer.
+- **Buy answers one question: is it worth it, at how many wears?** A verdict
+  line, the cost-per-wear curve, one wears slider, and the seal. Two rows under
+  the curve show what the verdict rests on — this item and the alternative —
+  and tapping either opens its inputs in place. There are no drawers. Net
+  resale and wears are the shopper's assumptions; care and taxes are excluded;
+  unknown postage stays unknown until entered (`0` means free).
+- **One prompt at a time** (`src/lib/nextPrompt.js`, rules in
+  [`agentic.md` §8](./agentic.md)): the desk raises something only if it could
+  change the verdict, and otherwise says nothing.
+- The alternative is an editable example (£25 over 20 wears, not market data)
+  and is labelled as one until the shopper confirms it. `wearComparison`
+  compares fractions before rounding, so a displayed tie can be a fraction of a
+  penny apart.
+- **Resell and stock are the seller desk**: `/market?mode=resell` or
+  `?mode=stock`, reached from the journal once an item is yours. Comparison
+  imports, exclusions, rails, sale history, evidence-only and OpenUI
+  composition live there, not on the shopper's view.
 - Resell defaults its acquisition cost to the Buy desk's delivered total
   (item + delivery); when delivery is unknown the resell desk asks for the
   full buy cost instead of assuming free postage — "Use sticker only" is an
@@ -35,7 +37,7 @@ history — driven by the shared contract in `base44/shared/marketSheet.ts`.
   inbound), and a max supplier price net of inbound — the £0 inbound / 0%
   markdown defaults are illustrative, not retail delivery costs. All maths
   comes from `src/lib/priceDesk.js`.
-- `Compose with OpenUI` (signed-in only) asks `openuiMarket` to re-order the
+- `Compose with OpenUI` (signed-in, seller desk only) asks `openuiMarket` to re-order the
   sheet; the answer is revalidated locally before it renders. The default
   sheet is deterministic local composition — not model output. Production
   verification status lives in [`progress.md`](./progress.md) and the featured
@@ -58,8 +60,7 @@ never show a stale desk. The featured example's Buy-scenario edits (price,
 delivery, wears — never an offer id) are held in app memory via `featuredBuy`
 in `AppContext`: they survive in-app navigation between trace, field brief and
 desk, but a reload always returns to the brand's published figures — nothing
-is stored. A "Your price scenario" line distinguishes edited assumptions from
-the brand quote.
+is stored.
 
 **Working tree, not production.** Featured Buy puts the comparison before the expandable receipt. UK [delivery](https://lucyandyak.com/pages/delivery) choices for the £59 example are standard £4.95, locker £4.50 and local collection £3.95; [return costs](https://help.lucyandyak.com/en-US/wondering-about-return-costs-672070) are separate. `wearDecision` divides the adjusted cost by assumed use, not product durability. At 60 wears, £25 over 23 still loses, 24 wins. At 40 alternative wears the threshold is 103. Holding shipping and assumed net resale fixed, the delivered ceiling is `floor(alternativeCost * wears / alternativeWears) + netResale` in pence. With no resale, £37.50 delivered ties; this is a £26.45 hypothetical reduction, not a listing or a budget. Missing delivery blocks the comparison. The optional brief (expected use, limit, condition, size requirement, intent and pass reason) lives only in `featuredBuy`. Reset or reload clears it; no preference goes to a model, storage or analytics.
 
@@ -93,7 +94,7 @@ retail example.
 ## Comparables: local import workflow
 
 No Monid runs happen in the browser. Export JSON files with the Monid CLI
-first, then import them on the desk via **Add comparisons**.
+first, then import them on the seller desk via **Add comparisons**.
 
 ```sh
 # Optional, billable: each command is one independent UK lookup. Use fresh output names.

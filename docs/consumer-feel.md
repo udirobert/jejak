@@ -112,13 +112,48 @@ Atlas / Journal — always that order (task frequency), always those words.
 ## 2 · Copy budget (enforced per screen)
 
 - Headline ≤ 6 words. Supporting line ≤ 12 words.
-- **One** caveat/limitation line per claim, next to it — the rest lives behind
-  "why" (details/drawer/pull-up). The first-person honesty voice stays, but in
-  the why layer, not stacked on the verdict.
+- **One** caveat/limitation line per claim, next to it. Anything beyond that
+  has to pass the just-in-time test below before it earns a place; a drawer is
+  not a home for copy nobody has decided about.
 - Benchmark from the desk restructure (`docs/progress.md`, 22 Dec): keep the
   first viewport near ~180 words and falling; Wise ≈100 is the reference.
 - Every screen answers exactly one question. If a screen needs a paragraph to
   explain itself, it's two screens.
+
+### 2a · Just in time, not just in case (30 Dec 2026)
+
+Tester feedback after the first Price Desk consolidation: folding the detail
+into drawers moved the overwhelm, it didn't remove it. People still hit all of
+it at once when they opened one.
+
+**The test for every item on a screen:** *could this change the answer in front
+of the shopper right now?*
+
+| Answer | Where it goes |
+|---|---|
+| Yes, always (an input to the verdict) | On the surface, as a value you can tap to edit |
+| Yes, in this state only | One prompt, when that state occurs (`docs/agentic.md` §8) |
+| No, but it matters at another moment | At that moment: resale once you own it, returns when you edit the price |
+| No, it serves another audience | That audience's surface, not a "More" drawer |
+| No | Delete it |
+
+**When a drawer is still right:** secondary detail that few people need, one
+level deep, behind a label that names what is inside. "The proof, in full"
+qualifies. "More" never does.
+
+**What this rests on, and how far it goes**
+
+- Nielsen Norman Group: progressive disclosure is for
+  [advanced or rarely used options](https://www.nngroup.com/articles/progressive-disclosure/);
+  [avoid accordions](https://www.nngroup.com/videos/avoid-accordions/) when
+  people need most of the content, or it has several levels.
+- [BIT for BEIS, 2018, n=1,867](https://www.bi.team/wp-content/uploads/2019/07/Final-TCs-technical-report-July-2019-compressed.pdf):
+  just-in-time explanations raised comprehension
+  [from 42% to 46%](https://www.bi.team/wp-content/uploads/2020/11/CDEI-Active-Online-Choices-Desk-Research-Write-up-FOR-PUBLICATION-1.pdf);
+  expandable headings scored below plain text, not significantly.
+- Limits: that experiment tested privacy policies, not shopping, and the effect
+  is modest. We read extracts and abstracts, not every full paper. It supports
+  the direction; only our own testers can confirm the result.
 
 ## 3 · Motion language
 
@@ -128,7 +163,7 @@ rather than one-off durations.
 
 | Moment | Motion |
 |---|---|
-| Route change | Directional slide (forward ←, back →) derived from tab order; exit/enter **overlap** (`popLayout`, never serial `wait` — serial exit+enter reads as a ~400ms blank) |
+| Route change | Directional slide (forward ←, back →) derived from tab order; exit/enter **overlap** (`popLayout`, never serial `wait` — serial exit+enter reads as a ~400ms blank). Each page wrapper owns its `Suspense` and a frozen outlet: a lazy page that suspends above the wrapper kills the exit and leaves the old wrapper mounted, doubling the page (found and fixed 30 Dec) |
 | Button press | Spring scale 0.96 → 1 (`whileTap={TAP}`); hover-lift is desktop-only garnish, never the touch feedback |
 | Trace steps landing | Each line springs in as the step completes (already in `TraceSteps`/`Identifying`) + tick haptic |
 | Wear slider drag | Per-wear figures spring toward the new value (`useSpring`); crossing break-even fires the stamp |

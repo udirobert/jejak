@@ -442,16 +442,6 @@
 .mk-cost-free:hover { background: var(--j-ink); color: var(--j-paper, #f6f1e7); }
 .mk-cost-free:focus-visible { outline: 2px solid var(--j-stamp); outline-offset: 2px; }
 
-/* offer pick list under the receipt */
-.mk-offer-list { list-style: none; margin: 0.4rem 0 0; padding: 0; }
-.mk-offer {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-  padding: 0.35rem 0;
-  border-bottom: 1px dashed var(--j-rule);
-  font-size: 0.78rem;
-}
 .mk-offer-pick {
   flex: 0 0 auto;
   padding: 0.15rem 0.5rem;
@@ -466,23 +456,12 @@
 }
 .mk-offer-pick[aria-pressed="true"] { background: var(--j-ink); color: var(--j-paper, #f6f1e7); }
 .mk-offer-pick:focus-visible { outline: 2px solid var(--j-stamp); outline-offset: 2px; }
-.mk-offer-title { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
-.mk-offer-link { color: var(--j-stamp); text-decoration: underline; }
-.mk-offer-nums {
-  flex: 0 0 auto;
-  font-family: var(--font-mono, "IBM Plex Mono", monospace);
-  font-size: 0.68rem;
-  white-space: nowrap;
-}
 
 /* active receipt row marker */
 @media (prefers-reduced-motion: reduce) {
   .mk-cost-free:hover, .mk-offer-pick:hover { transform: none; }
 }
 
-/* active stage: fine vermilion tick on the receipt's left edge */
-/* offers wrap cleanly at narrow widths */
-.mk-offer { flex-wrap: wrap; }
 .mk-offer-pick { min-height: 32px; }
 
 /* break-even: editorial panel under the receipt, dashed rules not a card */
@@ -561,7 +540,6 @@
   border-color: var(--j-ink);
 }
 .fd-chip.fd-link { display: inline-flex; align-items: center; text-decoration: none; }
-.fd-try { border-color: var(--j-stamp); color: var(--j-stamp); font-weight: 700; }
 .fd-chart { margin: 12px 0 4px; }
 .fd-grid { stroke: var(--j-rule); stroke-width: 0.6; }
 .fd-grid-v { opacity: 0.5; }
@@ -574,15 +552,6 @@
 .fd-alt { stroke: var(--j-stamp); stroke-width: 1.4; }
 .fd-threshold { stroke: var(--j-stamp); stroke-width: 1; stroke-dasharray: 4 3; }
 .fd-dot { fill: var(--j-ink); stroke: var(--j-paper); stroke-width: 1.5; }
-.fd-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin-top: 4px;
-  font-family: var(--font-mono, monospace);
-  font-size: 10px;
-  color: var(--j-ink-soft);
-}
 .fd-key { display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--j-ink); margin-right: 5px; vertical-align: middle; }
 .fd-key-alt { border-top-color: var(--j-stamp); }
 /* mobile: touch targets reach the 44px finger guideline */
@@ -605,7 +574,6 @@
 /* first-fold compression: chart letterboxes above 200px, tighter stack */
 .fd-chart svg { display: block; width: 100%; height: auto; max-height: 240px; }
 .fd-chart { margin: 8px 0 0; }
-.fd-chart .fd-legend { margin-top: 2px; }
 .mk-panel:has(.fd-decision) { padding: 0.6rem 0.8rem; }
 /* brief collapsed: the summary line carries the state, the panel opens to adjust */
 /* ── Buy decision sheet: one answer, one slider, one act ─────────────── */
@@ -623,56 +591,120 @@
 .bd-delivery { display: flex; align-items: flex-end; gap: 0.5rem; margin-top: 8px; }
 .bd-delivery .mk-cost-field { flex: 1 1 auto; }
 .bd-delivery .mk-cost-free { margin-bottom: 0.35rem; }
-.bd-underbtn {
-  margin-top: 6px;
-  padding: 0;
+.bd-terms {
+  margin: 10px 0 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--j-ink-soft);
+}
+.bd-terms a {
+  color: var(--j-stamp);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-chip:active:not(:disabled) { transform: none; }
+}
+
+/* the two ruled input rows — legend replaced by tap-to-edit values */
+.bd-rows { margin-top: 4px; border-bottom: 1px solid var(--j-rule); }
+.bd-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 5px 2px;
   border: none;
+  border-top: 1px solid var(--j-rule);
   background: none;
   font-family: var(--font-body, "Schibsted Grotesk", sans-serif);
+  cursor: pointer;
+  text-align: left;
+}
+.bd-row:focus-visible { outline: 2px solid var(--j-stamp); outline-offset: -2px; }
+.bd-row .fd-key { margin-right: 0; flex: 0 0 auto; }
+.bd-row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.bd-row-name { font-size: 14px; color: var(--j-ink); white-space: nowrap; }
+.bd-row-val {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 13px;
+  color: var(--j-ink-soft);
+  border-bottom: 1px dotted var(--j-stamp);
+}
+.bd-row:hover .bd-row-val { color: var(--j-ink); }
+.bd-row-fig {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--j-ink);
-  text-decoration: underline;
-  text-decoration-color: var(--j-stamp);
-  text-underline-offset: 4px;
-  cursor: pointer;
-  min-height: 32px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.bd-underbtn:hover { color: var(--j-stamp); }
-.bd-underbtn:focus-visible { outline: 2px solid var(--j-stamp); outline-offset: 2px; }
-
-.fd-legend-entry { display: inline-flex; align-items: center; flex-wrap: wrap; }
-.fd-legend .fd-stamp {
-  margin: 0 0 0 8px;
+.bd-row-fig .fd-stamp {
   min-height: 0;
   padding: 1px 5px;
   font-size: 8px;
   transform: rotate(-5deg);
 }
-.bd-alt-edit {
-  margin-left: 8px;
-  padding: 0;
-  border: none;
-  background: none;
-  font-family: var(--font-mono, monospace);
+.fd-stamp-hid { visibility: hidden; }
+.bd-row-open .bd-row-val { color: var(--j-ink); }
+
+.bd-editor {
+  padding: 2px 2px 10px 20px;
+  border-top: 1px dashed var(--j-rule);
+}
+.bd-note {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--j-ink-soft);
+}
+.bd-note-head {
+  margin-top: 12px;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
   font-size: 9px;
-  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.bd-offers { list-style: none; margin: 2px 0 0; padding: 0; }
+.bd-offer {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 0.35rem 0;
+  border-bottom: 1px dashed var(--j-rule);
+  font-size: 0.78rem;
+}
+.bd-offer-figs {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.72rem;
+  color: var(--j-ink);
+  white-space: nowrap;
+}
+.bd-offer-cond { font-size: 0.7rem; color: var(--j-ink-soft); }
+.bd-offer-link {
+  font-size: 0.72rem;
   color: var(--j-stamp);
   text-decoration: underline;
   text-underline-offset: 2px;
-  cursor: pointer;
-  min-height: 24px;
 }
-.bd-alt-edit:hover { color: var(--j-ink); }
-.bd-alt-edit:focus-visible { outline: 2px solid var(--j-stamp); outline-offset: 2px; }
-
-.bd-quiet {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 8px;
-}
-.bd-quiet .fd-chip { min-height: 40px; font-size: 11px; letter-spacing: 0.12em; }
+.bd-offer .mk-offer-pick { margin-left: auto; }
 
 /* the one always-visible slider: grotesk ink label, number emphasised */
 .bd-wears { margin-top: 16px; }
@@ -686,90 +718,70 @@
 }
 .bd-wears .mk-field strong { font-weight: 600; }
 
-/* three quiet ruled disclosures, equal style, 44px touch */
-.bd-disc {
-  margin-top: 10px;
-  border-top: 1px dashed var(--j-rule);
-}
-.bd-disc > summary {
-  cursor: pointer;
-  list-style: none;
+/* one prompt at a time, fixed slot — the seal never moves under it.
+   Height pinned at two tight lines; collapses while an editor is open
+   or the scenario is sealed. */
+.bd-prompt { height: 58px; }
+.bd-prompt-off { height: 0; overflow: hidden; }
+.bd-prompt-in {
   display: flex;
-  align-items: center;
-  min-height: 44px;
-  font-family: var(--font-mono, monospace);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--j-ink-soft);
+  align-items: baseline;
+  align-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  padding-top: 4px;
+  opacity: 0;
+  transition: opacity 200ms ease;
 }
-.bd-disc > summary::-webkit-details-marker { display: none; }
-.bd-disc > summary::after {
-  content: "+";
-  margin-left: auto;
-  color: var(--j-stamp);
-  font-size: 13px;
-}
-.bd-disc[open] > summary::after { content: "–"; }
-.bd-disc > summary:hover { color: var(--j-stamp); }
-.bd-disc-body { padding: 4px 0 10px; }
-.bd-disc-body .mk-cost-field { border-bottom: 1px dashed var(--j-rule); }
-.bd-disc-body .mk-field { border-bottom: 1px dashed var(--j-rule); }
-
-.bd-gapline {
-  margin: 6px 0;
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--j-ink-soft);
-}
-.bd-gapline .bd-underbtn { margin: 0; font-size: 11px; min-height: 0; }
-
-.bd-terms {
-  margin: 10px 0 0;
-  font-size: 11px;
-  line-height: 1.55;
-  color: var(--j-ink-soft);
-}
-.bd-terms a {
-  color: var(--j-stamp);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.bd-caveat {
-  margin: 8px 0 0;
-  font-family: var(--font-mono, monospace);
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  line-height: 1.6;
-  color: var(--j-ink-soft);
-}
-.bd-caveat-stamp { color: var(--j-stamp); }
-
-.bd-row-check { margin-top: 2px; height: 16px; width: 16px; flex: 0 0 auto; accent-color: var(--j-stamp); }
-.bd-row-meta {
-  display: block;
-  font-family: var(--font-mono, monospace);
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--j-ink-soft);
-}
-.bd-row-filter {
-  width: 100%;
-  margin: 6px 0;
-  border: 1px solid var(--j-rule);
-  background: var(--j-paper);
-  padding: 6px 8px;
-  font-family: var(--font-body, "Schibsted Grotesk", sans-serif);
-  font-size: 13px;
+.bd-prompt-on { opacity: 1; }
+.bd-prompt-text {
+  flex-basis: 100%;
+  font-family: "Caveat", cursive;
+  font-size: 19px;
+  line-height: 1.2;
   color: var(--j-ink);
 }
-.bd-row-filter::placeholder { color: var(--j-ink-soft); }
-.bd-row-filter:focus-visible { outline: 2px solid var(--j-stamp); outline-offset: 1px; }
+@media (min-width: 768px) {
+  .bd-prompt-text { flex-basis: auto; }
+}
+/* 44px hit areas come from padding + negative margins, not layout height. */
+.bd-prompt-act {
+  padding: 11px 4px;
+  margin: -11px -4px;
+  border: none;
+  background: none;
+  font-family: var(--font-body, "Schibsted Grotesk", sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--j-stamp);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.bd-prompt-act:hover { color: var(--j-ink); }
+.bd-prompt-act:focus-visible { outline: 2px solid var(--j-stamp); outline-offset: 2px; }
+.bd-prompt-x {
+  min-width: 44px;
+  min-height: 44px;
+  margin: -14px -10px -14px auto;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 16px;
+  color: var(--j-ink-soft);
+  cursor: pointer;
+}
+.bd-prompt-x:hover { color: var(--j-ink); }
+.bd-prompt-x:focus-visible { outline: 2px solid var(--j-stamp); outline-offset: 2px; }
+
+.bd-quiet {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+.bd-quiet .fd-chip { min-height: 40px; font-size: 11px; letter-spacing: 0.12em; }
 
 @media (prefers-reduced-motion: reduce) {
-  .bd-underbtn:hover, .fd-chip:active:not(:disabled) { transform: none; }
+  .bd-prompt-in { transition: none; }
 }
-.bd-fig { margin-left: 4px; }

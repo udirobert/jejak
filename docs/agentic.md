@@ -186,6 +186,51 @@ Two things in the app have weight: money moves and a hash commits. Both were bur
 
 ---
 
+## 8 · Raises one thing, when it matters — `nextPrompt`
+
+`src/lib/nextPrompt.js`, rendered on the Price Desk's buy view.
+
+The desk used to show everything it knew in case it was useful. Now it works out
+which single thing could change the verdict and raises only that. Choosing *what
+to raise and when* is the agentic part; the decision stays with the shopper.
+
+**Rules**
+
+1. **It must be able to change the answer.** A prompt qualifies if it would flip
+   the cheaper side, or move the break-even by at least a tenth. Delivery
+   options on the featured dungarees change the verdict at one slider position
+   in 200 (51 wears), so everywhere else they stay silent.
+2. **One at a time, in one fixed place.** The slot does not move and its space
+   is reserved, so nothing jumps under a thumb. It closes only while an input
+   row is open or once the decision is sealed.
+3. **At a natural break.** Hidden while the slider moves; back once it settles.
+4. **Silence is a valid result.** No filler when nothing qualifies.
+5. **Facts can be applied, guesses must be typed.** "Use local pickup" is one
+   tap because the price is published. "Would you resell it?" opens an empty
+   field; it never fills in the flattering number.
+6. **Every assumption stays visible and editable** whether or not it is raised.
+7. **Dismissing is final for that item on this visit.**
+8. **It never acts alone.** No sealing, buying, messaging or watching.
+
+**Arithmetic, not a model.** `nextPrompt` is a pure function over the same maths
+as the verdict, so it cannot disagree with it, costs nothing, and works offline.
+
+**Order:** a matching listing for less → a delivery option that flips it → what you would
+buy instead (until you have confirmed it, since that figure is our example) →
+resale that would make it even.
+
+**Why these rules.** [Horvitz (CHI '99)](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/chi99horvitz.pdf):
+act only when the expected value beats doing nothing. A
+[five-day study of 15 developers](https://dl.acm.org/doi/full/10.1145/3742413.3789148)
+saw 52% engagement with suggestions at workflow boundaries and 62% dismissal
+mid-task. In [conversational product search](https://doi.org/10.1145/3627673.3679875),
+more questions meant lower satisfaction.
+[Gajos et al. (CHI '08)](https://www.eecs.harvard.edu/~kgajos/papers/2008/gajos08predictability.shtml)
+found that both accuracy and predictability improve satisfaction with adaptive
+interfaces, hence the fixed slot. None of these studied clothes shopping.
+
+---
+
 ## Tests
 
 `src/lib/agentic.test.ts` (run with `deno test src/lib/`) covers the two pure modules:

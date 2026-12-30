@@ -56,6 +56,34 @@ function decisionLine(d) {
   return d.mode === "buy" ? "buy check" : d.mode === "resell" ? "resell check" : "stock check";
 }
 
+function WatchingSection({ items }) {
+  if (!items?.length) return null;
+  return (
+    <section aria-label="Watching" className="mt-6 border border-dashed border-journal-rule bg-journal-card p-4">
+      <p className="font-plexmono text-[11px] uppercase tracking-[0.16em] text-journal-stamp">Watching</p>
+      <p className="mt-1 font-grotesk text-[12px] text-journal-ink-soft">
+        Prices as you watched them — listings change, so check the price before you rely on a figure.
+      </p>
+      <ul className="mt-3 space-y-2">
+        {items.map((w) => (
+          <li key={w.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-dotted border-journal-rule pt-2 text-sm">
+            <span className="font-medium text-journal-ink">{w.name}</span>
+            <span className="font-plexmono text-[11px] text-journal-ink-soft">
+              {formatMoney((w.priceMinor ?? 0) / 100, w.currency || "GBP")} · watched {new Date(w.addedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+              {w.targetMinor != null && ` · worth it at ${formatMoney(w.targetMinor / 100, w.currency || "GBP")} delivered`}
+            </span>
+            <span className="ml-auto inline-flex items-center gap-3">
+              <a href={w.url} target="_blank" rel="noreferrer" className="font-grotesk text-sm text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp">Check listing ↗</a>
+              <button type="button" onClick={() => toggleWatch(w)} aria-label={`Stop watching ${w.name}`}
+                className="pressable font-plexmono text-[11px] uppercase tracking-[0.12em] text-journal-ink-soft no-tap hover:text-journal-stamp">Remove</button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function LocalDecisionsSection({ localDecisions, poolCalls }) {
   if (localDecisions.length === 0 && poolCalls.length === 0) return null;
   return (
@@ -261,12 +289,21 @@ function EntrySheet({ scan, onClose, onOpenJourney }) {
         <div className="mt-6 flex flex-wrap gap-4 border-t border-journal-rule pt-4">
           {product && <JournalButton onClick={() => onOpenJourney(scan)}>Open full journey</JournalButton>}
           {minor(scan.price) && ["GBP", "SGD"].includes(scan.currency) && (
-            <JournalButton variant="secondary" to="/market" state={{
-              desk: "journal",
-              pieces: [{ name: scan.product_name, brand: scan.brand || "", price: minor(scan.price), quantity: 1, currency: scan.currency, source: "journal" }],
-            }}>
-              Check the price
-            </JournalButton>
+            <>
+              <JournalButton variant="secondary" to="/market" state={{
+                desk: "journal",
+                pieces: [{ name: scan.product_name, brand: scan.brand || "", price: minor(scan.price), quantity: 1, currency: scan.currency, source: "journal" }],
+              }}>
+                Check the price
+              </JournalButton>
+              <JournalButton variant="secondary" to="/market" state={{
+                desk: "journal",
+                mode: "resell",
+                pieces: [{ name: scan.product_name, brand: scan.brand || "", price: minor(scan.price), quantity: 1, currency: scan.currency, source: "journal" }],
+              }}>
+                Sell it on
+              </JournalButton>
+            </>
           )}
           <JournalButton variant="secondary" onClick={() => setAskOpen(true)} data-ask-brand>
             Ask the brand
@@ -573,6 +610,7 @@ export default function Journal() {
         </div>
         <div className="px-5">
           <LocalDecisionsSection localDecisions={localDecisions} poolCalls={poolCalls} />
+          <WatchingSection items={watchItems} />
           <PaymentsSection />
         </div>
         <EmptyJournal atlasScans={atlasScans} currency="GBP" market="GB" />
@@ -615,29 +653,7 @@ export default function Journal() {
           <JournalButton to="/trace">Trace something</JournalButton>
         </div>
 
-        {watchItems.length > 0 && (
-          <section aria-label="Watching" className="mt-6 border border-dashed border-journal-rule bg-journal-card p-4">
-            <p className="font-plexmono text-[11px] uppercase tracking-[0.16em] text-journal-stamp">Watching</p>
-            <p className="mt-1 font-grotesk text-[12px] text-journal-ink-soft">
-              Prices as you watched them — listings change, so check the price before you rely on a figure.
-            </p>
-            <ul className="mt-3 space-y-2">
-              {watchItems.map((w) => (
-                <li key={w.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-dotted border-journal-rule pt-2 text-sm">
-                  <span className="font-medium text-journal-ink">{w.name}</span>
-                  <span className="font-plexmono text-[11px] text-journal-ink-soft">
-                    {formatMoney((w.priceMinor ?? 0) / 100, w.currency || "GBP")} · watched {new Date(w.addedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
-                  </span>
-                  <span className="ml-auto inline-flex items-center gap-3">
-                    <a href={w.url} target="_blank" rel="noreferrer" className="font-grotesk text-sm text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp">Check listing ↗</a>
-                    <button type="button" onClick={() => toggleWatch(w)} aria-label={`Stop watching ${w.name}`}
-                      className="pressable font-plexmono text-[11px] uppercase tracking-[0.12em] text-journal-ink-soft no-tap hover:text-journal-stamp">Remove</button>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <WatchingSection items={watchItems} />
 
         {receiptParam && (
           <div className="mt-8">

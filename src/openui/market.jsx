@@ -12,6 +12,7 @@ import { z } from "zod/v4";
 import { createParser } from "@openuidev/lang-core";
 import { formatMoney } from "@/lib/money";
 import { benchmark, minor, wearDecision } from "@/lib/priceDesk";
+import { nextPrompt } from "@/lib/nextPrompt";
 import "./market.css";
 
 // The desk's shared state — values never travel through OpenUI props, they
@@ -398,13 +399,6 @@ function CostReceipt() {
   return <BuyDecision desk={desk} />;
 }
 
-// Small helper shared by the comparison rows: title-matched offers and sales.
-function compRowLabel(row) {
-  const label = row.kind === "ask" ? "Asking" : row.kind === "undated" ? "Undated sale (review only)" : "Sold";
-  const post = row.shipping == null ? " · postage unknown" : row.shipping === 0 ? " · free delivery" : ` · postage ${deskMoney(row.shipping, row.currency)}`;
-  return label + post;
-}
-
 function BuyDecision({ desk }) {
   const s = desk.scenario;
   const cost = desk.cost;
@@ -437,14 +431,57 @@ function BuyDecision({ desk }) {
   const altCostText = deskMoney(s.alternativeCost, cur);
   const wearWord = (n) => (n === 1 ? "wear" : "wears");
 
-  const trialPrice = d && s.shipping != null ? d.ceiling - s.shipping : null;
-  const canTryDelivered = d && d.cheaper === "alternative" && trialPrice >= 1 && trialPrice <= 999999999;
-
-  const openNumbers = (focusId) => {
-    const el = document.getElementById("bd-numbers");
-    if (el && !el.open) el.open = true;
-    if (focusId) document.getElementById(focusId)?.focus();
+  // The two input rows — one editor open at a time, Esc or re-tap closes.
+  const [editor, setEditor] = useState(null);
+  const rootRef = useRef(null);
+  const rowARef = useRef(null);
+  const rowBRef = useRef(null);
+  const toggleEditor = (which) => setEditor((open) => (open === which ? null : which));
+  const openEditor = (which, focusId) => {
+    setEditor(which);
+    requestAnimationFrame(() => focusId && rootRef.current?.querySelector(`#${focusId}`)?.focus());
   };
+  // Esc closes the open editor and returns focus to its row. Capture at
+  // document level so nothing mid-tree can swallow the key first.
+  useEffect(() => {
+    if (!editor) return undefined;
+    const onEsc = (e) => {
+      if (e.key === "Escape") {
+        setEditor(null);
+        (editor === "a" ? rowARef : rowBRef).current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onEsc, true);
+    return () => document.removeEventListener("keydown", onEsc, true);
+  }, [editor]);
+
+  // The prompt slot: quiet until the scenario settles — hidden mid-drag and
+  // for ~500ms after the last change, while an editor is open, once sealed.
+  const prompt = desk.promptFeed ? nextPrompt(desk.promptFeed) : null;
+  const [dragging, setDragging] = useState(false);
+  const [lastChange, setLastChange] = useState(0);
+  const [promptOn, setPromptOn] = useState(false);
+  useEffect(() => {
+    if (dragging || editor || desk.sealedNow || !prompt) { setPromptOn(false); return undefined; }
+    const wait = Math.max(0, 500 - (Date.now() - lastChange));
+    const t = setTimeout(() => setPromptOn(true), wait);
+    return () => clearTimeout(t);
+  }, [prompt, dragging, editor, desk.sealedNow, lastChange]);
+  useEffect(() => {
+    if (!dragging) return undefined;
+    const up = () => { setDragging(false); setLastChange(Date.now()); };
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    return () => { window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); };
+  }, [dragging]);
+
+  const deliveryOutcome = prompt?.id === "delivery" ? wearDecision({ ...s, shipping: prompt.option.cost }) : null;
+  const promptMoney = (v) => (cur === "GBP" && v > 0 && v < 100 ? `${v}p` : deskMoney(v, cur));
+
+  // Rounded-equal but not a real tie: the support line must say which way
+  // the fraction actually falls, or the rows would look wrong.
+  const roundedTie = d?.cheaper !== "tie" && cost?.perWear != null && rate != null
+    && Math.round(cost.perWear) === Math.round(rate);
 
   // One-line verdict states — headline stays under six words.
   let head = null;
@@ -456,17 +493,42 @@ function BuyDecision({ desk }) {
     support = "On your resale guess, not a forecast.";
   } else if (d?.cheaper === "alternative") {
     head = <>Worth it after <em>{d.threshold.toLocaleString("en-GB")} {wearWord(d.threshold)}</em></>;
-    support = `At ${s.wears} ${wearWord(s.wears)}, a ${altCostText} alternative costs less per wear.`;
+    support = roundedTie
+      ? `At ${s.wears} ${wearWord(s.wears)}, a ${altCostText} alternative wins by a fraction of a penny.`
+      : `At ${s.wears} ${wearWord(s.wears)}, a ${altCostText} alternative costs less per wear.`;
   } else if (d?.cheaper === "piece") {
     head = <>Worth it at <em>{s.wears} {wearWord(s.wears)}</em></>;
-    support = `It matches or beats a ${altCostText} alternative from ${d.threshold.toLocaleString("en-GB")} ${wearWord(d.threshold)} on.`;
+    support = roundedTie
+      ? `It beats a ${altCostText} alternative by a fraction of a penny.`
+      : `It matches or beats a ${altCostText} alternative from ${d.threshold.toLocaleString("en-GB")} ${wearWord(d.threshold)} on.`;
   } else if (d?.cheaper === "tie") {
     head = <>Dead even at <em>{s.wears} {wearWord(s.wears)}</em></>;
     support = "One more wear and this one wins.";
   }
 
+  // Row text — the editable values carry the dotted stamp underline.
+  const aDetail = `${cost?.delivered != null ? `${deskMoney(cost.delivered, cur)} delivered` : `${deskMoney(s.price, cur)} sticker`}${s.netResale > 0 ? `, −${deskMoney(s.netResale, cur)} resale` : ""}`;
+  const bName = desk.alternativeConfirmed ? "My alternative" : "My example";
+  const bDetail = `${altCostText}, worn ${s.alternativeWears} ${s.alternativeWears === 1 ? "time" : "times"}`;
+
+  // Editor A's offer shelf: up to four asks by delivered total, unknown
+  // postage last, use gated to the desk currency — same rules as before.
+  const offers = (desk.askRows || []).filter((r) => r.currency === cur)
+    .slice()
+    .sort((a, b) => (a.shipping == null ? Infinity : a.price + a.shipping) - (b.shipping == null ? Infinity : b.price + b.shipping))
+    .slice(0, 4);
+  const offerDate = offers.find((r) => r.date)?.date;
+  const offerDateText = offerDate
+    ? new Date(`${offerDate}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+    : null;
+
+  const watchTarget = d?.cheaper === "alternative" && cost?.delivered != null
+    && d.ceiling != null && d.ceiling >= cost.delivered / 3 ? d.ceiling : null;
+  const citedRow = s.offerId ? (desk.askRows || []).find((r) => r.id === s.offerId) : null;
+  const listingUrl = citedRow?.url || piece.url || null;
+
   return (
-    <div className="fd-decision">
+    <div className="fd-decision" ref={rootRef}>
       <div className="bd-answer" role="status" aria-atomic="true">
         <p className="bd-headline">{head}</p>
         {support && <p className="bd-support">{support}</p>}
@@ -482,191 +544,215 @@ function BuyDecision({ desk }) {
             </button>
           </div>
         )}
-        {desk.compareOffer && (
-          <button type="button" className="bd-underbtn"
-            onClick={() => desk.updateScenario({ price: desk.compareOffer.price, shipping: desk.compareOffer.shipping, offerId: desk.compareOffer.id, stage: 1 })}>
-            Same item, {deskMoney(desk.compareOffer.gap, cur)} less
-          </button>
+      </div>
+
+      {hasChart && (
+        <WearChart s={s} cost={cost} d={d} rate={rate} cur={cur} clipId={clipId} />
+      )}
+
+      <div className="bd-rows">
+        <button type="button" ref={rowARef}
+          className={`bd-row${editor === "a" ? " bd-row-open" : ""}`}
+          aria-expanded={editor === "a"} aria-controls="bd-editor-a"
+          onClick={() => toggleEditor("a")}>
+          <i className="fd-key fd-key-piece" aria-hidden="true" />
+          <span className="bd-row-main">
+            <span className="bd-row-name">This one</span>
+            <span className="bd-row-val">{aDetail}</span>
+          </span>
+          <span className="bd-row-fig">
+            <span className={`fd-stamp${d?.cheaper === "piece" ? "" : " fd-stamp-hid"}`} aria-hidden={d?.cheaper === "piece" ? undefined : "true"}>Lower</span>
+            {cost?.perWear != null
+              ? <AnimatedFigure value={cost.perWear} format={(v) => `${deskMoney(Math.round(v), cur)}/wear`} />
+              : "—"}
+          </span>
+        </button>
+        {editor === "a" && (
+          <div id="bd-editor-a" className="bd-editor">
+            <CostField label="Price" minorValue={s.price} allowZero={false} inputId="bd-price"
+              onCommit={(v) => desk.updateScenario({ price: v, offerId: null })} />
+            <div className="mk-cost-line">
+              <CostField label="Delivery" minorValue={s.shipping}
+                onCommit={(v) => desk.updateScenario({ shipping: v, offerId: null })}
+                onClear={() => desk.updateScenario({ shipping: null, offerId: null })}
+                note={s.shipping == null ? "no postage figure — enter 0 only if it is free" : ""} />
+              {s.shipping == null && (
+                <button type="button" className="mk-cost-free"
+                  onClick={() => desk.updateScenario({ shipping: 0, offerId: null })}>
+                  Set free
+                </button>
+              )}
+            </div>
+            {piece.deliveryOptions?.length && s.offerId == null && s.price < 9900 ? (
+              <div className="fd-delivery" role="group" aria-label="Delivery option">
+                <span className="fd-ticket">Delivery · under £99 order</span>
+                {piece.deliveryOptions.map((o) => (
+                  <button key={o.label} type="button" aria-pressed={s.shipping === o.cost}
+                    className={`fd-chip${s.shipping === o.cost ? " fd-chip-on" : ""}`}
+                    onClick={() => desk.updateScenario({ shipping: o.cost, offerId: null })}>
+                    {o.label} {deskMoney(o.cost, cur)}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {desk.featured && (
+              <p className="bd-terms">
+                Checked {piece.checked}, not a live quote.{" "}
+                <a href={piece.deliveryUrl} target="_blank" rel="noreferrer">Delivery</a>
+                {" · "}
+                <a href={piece.returnsPolicyUrl} target="_blank" rel="noreferrer">Returns</a>
+              </p>
+            )}
+            <CostField label="Resale after fees" minorValue={s.netResale} allowZero inputId="bd-resale"
+              onCommit={(v) => desk.updateScenario({ netResale: v })}
+              note="Your guess, not a forecast." />
+            {desk.bench?.sold?.median != null ? (
+              <p className="bd-note">
+                Median past sale {deskMoney(desk.bench.sold.median, cur)}
+                {(desk.soldRows || []).some((r) => r.synthetic) ? " (illustrative)" : ""}
+              </p>
+            ) : !(desk.listRows || []).length ? (
+              <p className="bd-note">I found no second-hand prices.</p>
+            ) : null}
+            {offers.length > 0 && (
+              <>
+                <p className="bd-note bd-note-head">Other offers</p>
+                <ul className="bd-offers">
+                  {offers.map((row) => (
+                    <li key={row.id} className="bd-offer">
+                      <span className="bd-offer-figs">
+                        {deskMoney(row.price, row.currency)}
+                        {" + "}{row.shipping == null ? "postage?" : deskMoney(row.shipping, row.currency)}
+                        {" = "}<b>{row.shipping == null ? "—" : deskMoney(row.price + row.shipping, row.currency)}</b>
+                      </span>
+                      {row.condition && <span className="bd-offer-cond">{row.condition}</span>}
+                      {row.url && (
+                        <a className="bd-offer-link" href={row.url} target="_blank" rel="noopener noreferrer">listing</a>
+                      )}
+                      <button type="button" aria-pressed={s.offerId === row.id}
+                        aria-label={`Use this offer, ${deskMoney(row.price, row.currency)}${row.shipping == null ? " plus unknown postage" : ` delivered ${deskMoney(row.price + row.shipping, row.currency)}`}`}
+                        onClick={() => desk.updateScenario({ price: row.price, shipping: row.shipping ?? null, offerId: row.id, stage: 1 })}
+                        className="mk-offer-pick">
+                        use
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {offers.some((r) => r.source === "snapshot") ? (
+                  <p className="bd-note">
+                    Title-matched eBay offers{offerDateText ? `, ${offerDateText}` : ""}. Availability and authenticity not verified.
+                  </p>
+                ) : offers.some((r) => r.synthetic) ? (
+                  <p className="bd-note">Illustrative, not real listings.</p>
+                ) : null}
+              </>
+            )}
+            {desk.hasOverrides && (
+              <button type="button" className="mk-reset" onClick={desk.resetScenario}>Reset</button>
+            )}
+          </div>
+        )}
+        <button type="button" ref={rowBRef}
+          className={`bd-row${editor === "b" ? " bd-row-open" : ""}`}
+          aria-expanded={editor === "b"} aria-controls="bd-editor-b"
+          onClick={() => toggleEditor("b")}>
+          <i className="fd-key fd-key-alt" aria-hidden="true" />
+          <span className="bd-row-main">
+            <span className="bd-row-name">{bName}</span>
+            <span className="bd-row-val">{bDetail}</span>
+          </span>
+          <span className="bd-row-fig">
+            <span className={`fd-stamp${d?.cheaper === "alternative" ? "" : " fd-stamp-hid"}`} aria-hidden={d?.cheaper === "alternative" ? undefined : "true"}>Lower</span>
+            {rate != null
+              ? <AnimatedFigure value={Math.round(rate)} format={(v) => `${deskMoney(Math.round(v), cur)}/wear`} />
+              : "—"}
+          </span>
+        </button>
+        {editor === "b" && (
+          <div id="bd-editor-b" className="bd-editor">
+            <CostField label="Alternative total" minorValue={s.alternativeCost} allowZero={false} inputId="bd-altcost"
+              onCommit={(v) => desk.updateScenario({ alternativeCost: v })} />
+            <Slider label={`Worn ${s.alternativeWears} ${s.alternativeWears === 1 ? "time" : "times"}`}
+              min={1} max={200} value={s.alternativeWears} onChange={setAltWears} tickStep={10} />
+          </div>
         )}
       </div>
 
-      {hasChart ? (
-        <WearChart s={s} cost={cost} d={d} rate={rate} cur={cur} clipId={clipId}
-          altCostText={altCostText} altEdited={desk.altEdited}
-          onAltEdit={() => openNumbers("bd-altcost")} />
-      ) : surplus ? (
-        <p className="mk-note" role="status">
-          {cost.adjusted === 0
-            ? "Assumed resale covers delivery and price. No per-wear curve."
-            : "Cost after resale is negative — a hypothetical surplus, not predicted proceeds. No per-wear chart."}
-        </p>
-      ) : null}
-
-      <div className="bd-wears">
+      <div className="bd-wears"
+        onPointerDown={() => setDragging(true)}
+        onPointerUp={() => { setDragging(false); setLastChange(Date.now()); }}
+        onPointerCancel={() => { setDragging(false); setLastChange(Date.now()); }}
+        onBlur={() => { setDragging(false); setLastChange(Date.now()); }}
+        onChange={() => setLastChange(Date.now())}>
         <Slider label={<>I&apos;d wear it <strong>{s.wears} {s.wears === 1 ? "time" : "times"}</strong></>}
           min={1} max={200} value={s.wears} onChange={setWears} tickStep={10} />
+      </div>
+
+      <div className={`bd-prompt${editor || desk.sealedNow ? " bd-prompt-off" : ""}`} aria-live="polite">
+        <div className={`bd-prompt-in${promptOn && prompt ? " bd-prompt-on" : ""}`}>
+          {promptOn && prompt && (
+            <>
+              <span className="bd-prompt-text">
+                {prompt.id === "offer" && `A matching listing is ${promptMoney(prompt.saving)} less.`}
+                {prompt.id === "delivery" && `${prompt.option.label} delivery is ${promptMoney(prompt.saving)} less. ${deliveryOutcome?.cheaper === "tie" ? "That makes it even." : "That's enough to win."}`}
+                {prompt.id === "alternative" && `What would you buy instead? ${deskMoney(prompt.amount, cur)} is my example.`}
+                {prompt.id === "resale" && `Would you resell it? ${promptMoney(prompt.needed)} back makes it even.`}
+              </span>
+              {prompt.id === "offer" && (
+                <button type="button" className="bd-prompt-act"
+                  onClick={() => desk.updateScenario({ price: prompt.offer.price, shipping: prompt.offer.shipping, offerId: prompt.offer.id, stage: 1 })}>
+                  Use it
+                </button>
+              )}
+              {prompt.id === "delivery" && (
+                <button type="button" className="bd-prompt-act"
+                  onClick={() => desk.updateScenario({ shipping: prompt.option.cost, offerId: null })}>
+                  Use it
+                </button>
+              )}
+              {prompt.id === "alternative" && (
+                <>
+                  <button type="button" className="bd-prompt-act" onClick={() => openEditor("b", "bd-altcost")}>
+                    Change it
+                  </button>
+                  <button type="button" className="bd-prompt-act" onClick={desk.confirmAlternative}>
+                    Keep {altCostText}
+                  </button>
+                </>
+              )}
+              {prompt.id === "resale" && (
+                <button type="button" className="bd-prompt-act" onClick={() => openEditor("a", "bd-resale")}>
+                  Add a figure
+                </button>
+              )}
+              {prompt.id !== "alternative" && (
+                <button type="button" className="bd-prompt-x" aria-label="Not now"
+                  onClick={() => desk.dismissPrompt(prompt.id)}>
+                  ×
+                </button>
+              )}
+            </>
+          )}
+        </div>
       </div>
 
       {desk.seal}
 
       <div className="bd-quiet">
-        <WatchButton item={{ key: `desk:${piece.id || piece.slug || piece.name}`, name: piece.name, priceMinor: s.price, currency: cur, url: piece.url }} />
-        {piece.url && (
-          <a href={piece.url} target="_blank" rel="noreferrer" className="fd-chip fd-link">Listing ↗</a>
+        <WatchButton
+          item={{ key: `desk:${piece.id || piece.slug || piece.name}`, name: piece.name, priceMinor: s.price, currency: cur, url: listingUrl, targetMinor: watchTarget }}
+          label={watchTarget ? `Watch · wins at ${deskMoney(watchTarget, cur)}` : null} />
+        {listingUrl && (
+          <a href={listingUrl} target="_blank" rel="noreferrer" className="fd-chip fd-link">Listing ↗</a>
         )}
       </div>
-
-      <details className="bd-disc" id="bd-numbers">
-        <summary>Change the numbers</summary>
-        <div className="bd-disc-body">
-          <CostField label="Price" minorValue={s.price} allowZero={false} inputId="bd-price"
-            onCommit={(v) => desk.updateScenario({ price: v, offerId: null })} />
-          <div className="mk-cost-line">
-            <CostField label="Delivery" minorValue={s.shipping}
-              onCommit={(v) => desk.updateScenario({ shipping: v, offerId: null })}
-              onClear={() => desk.updateScenario({ shipping: null, offerId: null })}
-              note={s.shipping == null ? "no postage figure — enter 0 only if it is free" : ""} />
-            {s.shipping == null && (
-              <button type="button" className="mk-cost-free"
-                onClick={() => desk.updateScenario({ shipping: 0, offerId: null })}>
-                Set free
-              </button>
-            )}
-          </div>
-          {piece.deliveryOptions?.length && s.offerId == null && s.price < 9900 ? (
-            <div className="fd-delivery" role="group" aria-label="Delivery option">
-              <span className="fd-ticket">Delivery · under £99 order</span>
-              {piece.deliveryOptions.map((o) => (
-                <button key={o.label} type="button" aria-pressed={s.shipping === o.cost}
-                  className={`fd-chip${s.shipping === o.cost ? " fd-chip-on" : ""}`}
-                  onClick={() => desk.updateScenario({ shipping: o.cost, offerId: null })}>
-                  {o.label} {deskMoney(o.cost, cur)}
-                </button>
-              ))}
-            </div>
-          ) : null}
-          <CostField label="Resale after fees" minorValue={s.netResale} allowZero
-            onCommit={(v) => desk.updateScenario({ netResale: v })}
-            note="Your guess, not a forecast." />
-          {!desk.listRows?.length && (
-            <p className="bd-gapline">
-              I found no second-hand comparisons, so resale starts at zero.{" "}
-              <button type="button" className="bd-underbtn" onClick={desk.openImport}>Add some</button>
-            </p>
-          )}
-          <CostField label="Alternative total" minorValue={s.alternativeCost} allowZero={false} inputId="bd-altcost"
-            onCommit={(v) => desk.updateScenario({ alternativeCost: v })} />
-          <Slider label={`Alternative wears · ${s.alternativeWears}`} min={1} max={200} value={s.alternativeWears}
-            onChange={setAltWears} tickStep={10} />
-          {canTryDelivered && (
-            <button type="button" className="fd-chip fd-try"
-              onClick={() => desk.updateScenario({ price: trialPrice, offerId: null })}>
-              At {deskMoney(d.ceiling, cur)} delivered it wins today — try it
-            </button>
-          )}
-          {desk.hasOverrides && (
-            <button type="button" className="mk-reset" onClick={desk.resetScenario}>Reset</button>
-          )}
-          {desk.featured && (
-            <p className="bd-terms">
-              Lucy &amp; Yak listed {deskMoney(piece.price, cur)} + {deskMoney(piece.shipping, cur)}{" "}
-              <a href={piece.deliveryUrl} target="_blank" rel="noreferrer">UK standard</a> for this{" "}
-              <a href={piece.url} target="_blank" rel="noreferrer">order</a>, checked {piece.checked}.
-              {" "}Independent example, not a live quote.{" "}
-              <a href={piece.returnUrl} target="_blank" rel="noreferrer">Re:Yak</a> offers a £25 voucher for
-              eligible UK returns, not deducted.{" "}
-              <a href={piece.returnsPolicyUrl} target="_blank" rel="noreferrer">Return charges</a> apply.
-            </p>
-          )}
-        </div>
-      </details>
     </div>
-  );
-}
-
-// Disclosure 7 — all comparison evidence folded into one ruled row: the
-// rendered instrument parts, the merged use/manage row list, the caveats.
-function ComparisonsDisclosure({ parts, render }) {
-  const desk = useDesk();
-  const cur = desk.currency;
-  const n = desk.askRows.length + desk.soldRows.length;
-  const delivered = desk.askRows.filter((r) => r.shipping != null).map((r) => ({ ...r, price: r.price + r.shipping }));
-  const dBench = benchmark(delivered, "ask", cur);
-  const med = dBench.median != null ? ` · median ${deskMoney(dBench.median, cur)} delivered` : "";
-  const rows = (desk.listRows || []).filter((row) => row.title.toLowerCase().includes(desk.rowQuery.trim().toLowerCase()));
-  const usable = new Set(desk.askRows.filter((r) => r.currency === cur).map((r) => r.id));
-  const summary = n === 0 ? "Comparisons · none included" : `${n} comparison${n === 1 ? "" : "s"}${med}`;
-  return (
-    <details className="bd-disc bd-comps mk-part">
-      <summary>{summary}</summary>
-      <div className="bd-disc-body">
-        <div className="mk-sheet">
-          {parts.map((part, i) => <div key={i} className="mk-part">{render(part)}</div>)}
-        </div>
-        {usable.size > 0 && (
-          <p className="mk-note">Pick an offer to use its figures.</p>
-        )}
-        <input
-          type="search"
-          value={desk.rowQuery}
-          onChange={(e) => desk.setRowQuery(e.target.value)}
-          placeholder="Filter by style code or title"
-          aria-label="Filter comparison rows by style code or title"
-          className="bd-row-filter"
-        />
-        <ul className="mk-offer-list">
-          {rows.map((row) => (
-            <li key={row.id} className="mk-offer">
-              {!row.synthetic && (
-                <input id={`row-${row.id}`} type="checkbox" checked={!desk.excludedIds.has(row.id)}
-                  onChange={() => desk.toggleRow(row.id)} className="bd-row-check"
-                  aria-label={`Include ${row.title}`} />
-              )}
-              <label htmlFor={`row-${row.id}`} className="mk-offer-title">
-                {row.title}
-                {row.url && <> · <a href={row.url} target="_blank" rel="noopener noreferrer" className="mk-offer-link" onClick={(e) => e.stopPropagation()}>listing</a></>}
-                <span className="bd-row-meta">
-                  {compRowLabel(row)}{row.date ? ` · ${row.date}` : ""}{row.condition ? ` · ${row.condition}` : ""}{row.merchant ? ` · ${row.merchant}` : ""}
-                  {row.synthetic ? " · illustrative" : ""}
-                </span>
-              </label>
-              <span className="mk-offer-nums">
-                <b>{deskMoney(row.price, row.currency)}</b>
-                {" + "}{row.shipping == null ? "postage?" : deskMoney(row.shipping, row.currency)}
-                {" = "}<b>{row.shipping == null ? "—" : deskMoney(row.price + row.shipping, row.currency)}</b>
-              </span>
-              {usable.has(row.id) && (
-                <button type="button" aria-pressed={desk.scenario.offerId === row.id}
-                  aria-label={`Use this offer, ${deskMoney(row.price, row.currency)}${row.shipping == null ? " plus unknown postage" : ` delivered ${deskMoney(row.price + row.shipping, row.currency)}`}`}
-                  onClick={() => desk.updateScenario({ price: row.price, shipping: row.shipping ?? null, offerId: row.id, stage: 1 })}
-                  className="mk-offer-pick">
-                  use
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-        {desk.piece?.source === "snapshot" && (
-          <p className="bd-caveat">
-            New, title-matched offers via Monid / eBay UK. Availability and authenticity not verified. Delivery may vary.
-          </p>
-        )}
-        {desk.reviewCount > 0 && (
-          <p className="bd-caveat bd-caveat-stamp">
-            {desk.reviewCount} undated sale record{desk.reviewCount === 1 ? "" : "s"} kept for reference — they cannot affect medians, history or resale assumptions.
-          </p>
-        )}
-        {desk.importedRows.some((r) => r.synthetic) && (
-          <p className="bd-caveat">Illustrative rows are marked as such — not real listings or sales.</p>
-        )}
-      </div>
-    </details>
   );
 }
 
 // Cost-per-wear curve on ruled paper: the piece's falling line against the
 // alternative's flat rate, break-even marked at the first matching wear.
-function WearChart({ s, cost, d, rate, cur, clipId, altCostText, altEdited, onAltEdit }) {
+function WearChart({ s, cost, d, rate, cur, clipId }) {
   const maxY = Math.max(rate, cost.adjusted / s.wears) * 1.55;
   const x = (n) => 44 + (340 * (n - 1)) / 199;
   const y = (v) => 108 - (90 * v) / maxY;
@@ -713,21 +799,6 @@ function WearChart({ s, cost, d, rate, cur, clipId, altCostText, altEdited, onAl
           </g>
         )}
       </svg>
-      <figcaption className="fd-legend">
-        <span className="fd-legend-entry">
-          <i className="fd-key fd-key-piece" /> this one{" "}
-          <span className="bd-fig"><AnimatedFigure value={cost.perWear} format={(v) => `${deskMoney(Math.round(v), cur)}/wear`} /></span>
-          {d.cheaper === "piece" ? <span className="fd-stamp">Lower</span> : null}
-        </span>
-        <span className="fd-legend-entry">
-          <i className="fd-key fd-key-alt" /> {altCostText} alternative{" "}
-          <span className="bd-fig"><AnimatedFigure value={rate == null ? null : Math.round(rate)} format={(v) => `${deskMoney(Math.round(v), cur)}/wear`} /></span>
-          {d.cheaper === "alternative" ? <span className="fd-stamp">Lower</span> : null}
-          <button type="button" className="bd-alt-edit" onClick={onAltEdit}>
-            {altEdited ? "change" : "my example · change"}
-          </button>
-        </span>
-      </figcaption>
     </figure>
   );
 }
@@ -805,11 +876,9 @@ const MarketSheet = defineComponent({
     const desk = useDesk();
     if (desk?.buyDesk) {
       const tc = props.parts.filter((p) => p?.typeName === "TrueCost");
-      const rest = props.parts.filter((p) => p?.typeName !== "TrueCost" && p?.typeName !== "EvidenceGap");
       return (
         <div className="mk-sheet">
           {tc.map((part) => <div key="tc" className="mk-part">{render(part)}</div>)}
-          {(rest.length > 0 || (desk.listRows || []).length > 0) && <ComparisonsDisclosure key="comps" parts={rest} render={render} />}
         </div>
       );
     }

@@ -1,5 +1,5 @@
-import React, { useRef, useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import React, { Suspense, useRef, useState } from "react";
+import { useLocation, useOutlet } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 // Persistent layout for the tabbed routes — keeps the TabBar mounted across
@@ -15,6 +15,14 @@ const pageVariants = {
   center: { opacity: 1, x: 0 },
   exit: (dir) => ({ opacity: 0, x: dir * -28 }),
 };
+
+// The exiting page must keep rendering its own route: a live <Outlet /> there
+// would mount the incoming page a second time.
+function FrozenOutlet() {
+  const outlet = useOutlet();
+  const [frozen] = useState(outlet);
+  return frozen;
+}
 
 export default function AppLayout() {
   const location = useLocation();
@@ -47,7 +55,11 @@ export default function AppLayout() {
           }}
           className="flex flex-1 min-h-screen h-full w-full flex-col"
         >
-          <Outlet />
+          {/* Lazy pages must suspend inside the wrapper; suspending above it
+              drops the exit animation and leaves the old page mounted. */}
+          <Suspense fallback={<div className="min-h-screen" />}>
+            <FrozenOutlet />
+          </Suspense>
         </motion.div>
       </AnimatePresence>
     </>

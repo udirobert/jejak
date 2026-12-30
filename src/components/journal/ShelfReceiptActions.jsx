@@ -3,6 +3,7 @@ import { CheckCircle2, Link2, Loader2 } from "lucide-react";
 import { buildReceiptUrl } from "@/lib/receiptLink";
 import { encodePayTerms, payoutKeypair } from "@/lib/escrowPay";
 import AskFields, { copyTextToClipboard } from "./AskFields";
+import JournalButton from "./JournalButton";
 import { vibrate } from "@/lib/haptics";
 
 // The shelf-row lifecycle actions: a receipt sealed in December becomes a
@@ -19,6 +20,21 @@ export default function ShelfReceiptActions({ decision }) {
     // receipt body is not on this device. Honest absence, not a broken button.
     return null;
   }
+
+  // Once the receipt says you own it, the seller desk is one door away.
+  const rec = decision.envelope.receipt;
+  const sellState = rec?.desk_mode === "buy" && rec.piece?.name && Number.isInteger(rec.inputs?.item_price_minor)
+    ? {
+        desk: "journal",
+        mode: "resell",
+        pieces: [{
+          name: rec.piece.name, brand: rec.piece.brand || "", quantity: 1,
+          price: rec.inputs.item_price_minor, shipping: rec.inputs.delivery_minor ?? null,
+          currency: rec.piece.currency || decision.currency || "GBP",
+          source: "journal",
+        }],
+      }
+    : null;
 
   const copy = async () => {
     if (state === "working") return;
@@ -65,13 +81,20 @@ export default function ShelfReceiptActions({ decision }) {
         </button>
       </div>
       {askOpen && (
-        <AskFields
-          currency={decision.currency || "GBP"}
-          amount={askAmount}
-          setAmount={setAskAmount}
-          windowHours={askWindow}
-          setWindowHours={setAskWindow}
-        />
+        <>
+          <AskFields
+            currency={decision.currency || "GBP"}
+            amount={askAmount}
+            setAmount={setAskAmount}
+            windowHours={askWindow}
+            setWindowHours={setAskWindow}
+          />
+          {sellState && (
+            <JournalButton variant="secondary" to="/market" state={sellState} className="mt-2">
+              What would I clear?
+            </JournalButton>
+          )}
+        </>
       )}
     </div>
   );

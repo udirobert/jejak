@@ -15,7 +15,7 @@ import { useApp } from "@/lib/AppContext";
 import { useAuth } from "@/lib/AuthContext";
 import { minor, benchmark, deal, basketMix, readComparables, defaultScenario, trueCost, stockScenario, wearDecision } from "@/lib/priceDesk";
 import { marketSnapshot } from "@/lib/marketSnapshot";
-import { featuredDungarees, featuredPaths } from "@/data/featuredDungarees";
+import { featuredDungarees } from "@/data/featuredDungarees";
 import { marketLibrary, inspectMarketProgram, DeskContext, deskMoney } from "@/openui/market";
 import { modulesFor, sheet, validateSheet } from "../../base44/shared/marketSheet";
 import { useSliderTick } from "@/hooks/useSliderTick";
@@ -250,7 +250,11 @@ function MarketDesk() {
 
   const [pieces, setPieces] = useState(initialPieces);
   const [activeIdx, setActiveIdx] = useState(0);
-  const [mode, setMode] = useState("buy");
+  const [mode, setMode] = useState(() => {
+    const q = new URLSearchParams(location.search).get("mode");
+    return ["buy", "resell", "stock"].includes(deskState.mode) ? deskState.mode
+      : ["buy", "resell", "stock"].includes(q) ? q : "buy";
+  });
   const [evidenceOnly, setEvidenceOnly] = useState(false);
   const [imports, setImports] = useState(() =>
     // The reviewed eBay snapshot behaves like pre-vetted imports: same
@@ -260,6 +264,9 @@ function MarketDesk() {
   const [overridesByKey, setOverridesByKey] = useState({});
   const [featuredOfferId, setFeaturedOfferId] = useState(null); // featured buy offer selection — page-local, never persisted
   const [staged, setStaged] = useState(null); // {forKey, rows, skipped}
+  const [promptDismissed, setPromptDismissed] = useState({}); // pieceKey -> [ids]
+  const [altConfirmed, setAltConfirmed] = useState({}); // pieceKey -> bool
+  const [sealedByKey, setSealedByKey] = useState({}); // sealKey -> true
   const [rowQuery, setRowQuery] = useState("");
   const [importError, setImportError] = useState(null);
   const [addingPiece, setAddingPiece] = useState(false);
@@ -409,6 +416,12 @@ function MarketDesk() {
   const selectPiece = (idx) => {
     setActiveIdx(idx);
     cancelImport();
+    invalidate();
+  };
+
+  const switchMode = (m) => {
+    setMode(m);
+    if (m === "buy") setEvidenceOnly(false);
     invalidate();
   };
 
@@ -631,6 +644,17 @@ function MarketDesk() {
     altEdited: overrides.alternativeCost !== undefined || overrides.alternativeWears !== undefined,
     compareOffer: showCompare && gap > 0 ? { ...lowest, gap } : null,
     importedRows, excludedIds, rowQuery, setRowQuery, toggleRow, reviewCount, listRows,
+    sealedNow: !!sealedByKey[sealKey],
+    alternativeConfirmed: overrides.alternativeCost !== undefined || overrides.alternativeWears !== undefined || !!altConfirmed[key],
+    confirmAlternative: () => setAltConfirmed((prev) => ({ ...prev, [key]: true })),
+    dismissPrompt: (id) => setPromptDismissed((prev) => ({ ...prev, [key]: [...(prev[key] || []), id] })),
+    promptFeed: buyDesk ? {
+      scenario,
+      deliveryOptions: piece === featuredDungarees && scenario.offerId == null && scenario.price < 9900 ? piece.deliveryOptions : [],
+      cheaperOffer: showCompare && gap > 0 ? { ...lowest, gap } : null,
+      alternativeConfirmed: overrides.alternativeCost !== undefined || overrides.alternativeWears !== undefined || !!altConfirmed[key],
+      dismissed: promptDismissed[key] || [],
+    } : null,
     // filled in below — the seal rides into the sheet for the buy desk
     seal: null,
   };
@@ -702,6 +726,7 @@ function MarketDesk() {
       cited={cited}
       observed={observed || retailObserved}
       evidenceKind={sealEvidenceKind}
+      onSealChange={() => setSealedByKey((prev) => ({ ...prev, [sealKey]: true }))}
     />
     </div>
   ) : null;
@@ -840,6 +865,11 @@ function MarketDesk() {
                           <span className="block font-plexmono text-[9px] uppercase tracking-[0.1em] opacity-70">{money(p.price, p.currency)}</span>
                         </button>
                       ))}
+                      <button type="button"
+                        onClick={() => { setAddingPiece(true); setFormError(null); }}
+                        className="min-h-[40px] border border-dashed border-journal-rule px-3 py-1.5 text-left font-grotesk text-[13px] text-journal-ink-soft transition-colors hover:border-journal-ink hover:text-journal-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp">
+                        Something else…
+                      </button>
                     </div>
                   </div>
                 )}
@@ -889,12 +919,16 @@ function MarketDesk() {
                       <select
                         aria-label="Piece on the desk"
                         value={activeIdx}
-                        onChange={(e) => selectPiece(Number(e.target.value))}
+                        onChange={(e) => {
+                          if (e.target.value === "__new") { setAddingPiece(true); setFormError(null); }
+                          else selectPiece(Number(e.target.value));
+                        }}
                         className="mt-1 w-full border border-journal-rule bg-journal-card px-2 py-1.5 text-right font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-ink"
                       >
                         {pieces.map((p, i) => (
                           <option key={pieceKey(p)} value={i}>{p.selectorLabel ?? pieceTitle(p)}{p.source === "sample" ? " · demo" : ""} · {money(p.price, p.currency)}</option>
                         ))}
+                        <option value="__new">Something else…</option>
                       </select>
                     ) : null}
                   </div>
@@ -902,7 +936,7 @@ function MarketDesk() {
 
                 {!buyDesk && (
                   <div className="mt-2 border border-journal-rule bg-journal-paper">
-                    <ModeSwitch mode={mode} setMode={(m) => { setMode(m); invalidate(); }} />
+                    <ModeSwitch mode={mode} setMode={switchMode} />
                     {stagePanel && <div className="px-4 py-3">{stagePanel}</div>}
                   </div>
                 )}
@@ -971,73 +1005,38 @@ function MarketDesk() {
                   </div>
                 )}
 
-                {/* everything else folded into one quiet row */}
-                {piece && (
-                  <details className="bd-disc">
-                    <summary>More</summary>
-                    <div className="bd-disc-body space-y-3 pb-2">
-                      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Desk mode">
-                        {[["buy", "Buy"], ["resell", "Resell"], ["stock", "Stock"]]
-                          .filter(([m]) => m !== mode)
-                          .map(([m, label]) => (
-                            <button key={m} type="button"
-                              onClick={() => { setMode(m); invalidate(); }}
-                              className="min-h-[44px] border border-journal-rule px-4 py-1.5 font-grotesk text-[13px] text-journal-ink hover:border-journal-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp">
-                              {label}
-                            </button>
-                          ))}
-                      </div>
-                      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                        <button type="button" onClick={() => { setAddingPiece((v) => !v); setFormError(null); }}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 font-grotesk text-sm font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp">
-                          <Plus size={14} /> New piece
-                        </button>
-                        <JournalButton variant="secondary" to="/trace" onClick={() => reset()}>
-                          <ScanLine size={14} /> Scan / receipt
-                        </JournalButton>
-                        <button type="button" onClick={openImport}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 font-grotesk text-sm font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp">
-                          <FileUp size={14} /> Add comparisons
-                        </button>
-                        {piece === featuredDungarees && (
-                          <JournalButton variant="secondary" to={featuredPaths.field} className="whitespace-nowrap">Open field brief</JournalButton>
-                        )}
-                      </div>
-                      <label className="flex items-center gap-2 font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
-                        <input type="checkbox" checked={evidenceOnly}
-                          onChange={(e) => { setEvidenceOnly(e.target.checked); invalidate(); }}
-                          className="h-4 w-4 accent-[#C8442B]" />
-                        Evidence only{evidenceOnly ? " — uncheck to restore scenarios" : ""}
-                      </label>
-                      {isAuthenticated && !evidenceOnly && (
-                        <button
-                          type="button"
-                          onClick={compose}
-                          disabled={composeState.status === "loading"}
-                          className="inline-flex min-h-[44px] items-center gap-2 rounded-[2px] border border-journal-ink px-4 py-2 font-grotesk text-sm font-medium text-journal-ink transition hover:-translate-y-px hover:bg-journal-ink hover:text-journal-paper disabled:opacity-50"
-                        >
-                          {composeState.status === "loading" ? <LoaderCircle size={14} className="animate-spin" /> : <Sparkles size={14} />}
-                          Compose with OpenUI
-                        </button>
-                      )}
-                      {composeState.error && (
-                        <p className="text-sm text-journal-stamp">{composeState.error} The local sheet still works.</p>
-                      )}
-                      <details className="text-xs text-journal-ink-soft">
-                        <summary className="cursor-pointer font-plexmono text-[10px] uppercase tracking-[0.14em] hover:text-journal-ink">
-                          How this desk was built
-                        </summary>
-                        <p className="mt-2">
-                          Source: <strong>{modelProgram ? "model-composed OpenUI" : "local OpenUI rules"}</strong>.
-                          {" "}The local sheet is deterministic — no model involved.
-                          {!isAuthenticated && " Sign in to let the model re-order this sheet."}
-                        </p>
-                        <pre className="mt-2 max-h-36 overflow-auto whitespace-pre-wrap break-all border border-journal-rule bg-journal-card p-2 font-mono text-[10px] leading-relaxed text-journal-ink-soft">
-                          {activeProgram}
-                        </pre>
-                      </details>
-                    </div>
-                  </details>
+                {/* seller desk doors — one plain row, nothing folded */}
+                {piece && !buyDesk && (
+                  <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-journal-rule pt-3">
+                    <button type="button" onClick={() => { setAddingPiece((v) => !v); setFormError(null); }}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 font-grotesk text-sm font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp">
+                      <Plus size={14} /> New piece
+                    </button>
+                    <button type="button" onClick={openImport}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 font-grotesk text-sm font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp">
+                      <FileUp size={14} /> Add comparisons
+                    </button>
+                    <label className="inline-flex min-h-[44px] items-center gap-2 font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
+                      <input type="checkbox" checked={evidenceOnly}
+                        onChange={(e) => { setEvidenceOnly(e.target.checked); invalidate(); }}
+                        className="h-4 w-4 accent-[#C8442B]" />
+                      Evidence only{evidenceOnly ? " — uncheck to restore scenarios" : ""}
+                    </label>
+                    {isAuthenticated && !evidenceOnly && (
+                      <button
+                        type="button"
+                        onClick={compose}
+                        disabled={composeState.status === "loading"}
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-[2px] border border-journal-ink px-4 py-2 font-grotesk text-sm font-medium text-journal-ink transition hover:-translate-y-px hover:bg-journal-ink hover:text-journal-paper disabled:opacity-50"
+                      >
+                        {composeState.status === "loading" ? <LoaderCircle size={14} className="animate-spin" /> : <Sparkles size={14} />}
+                        Compose with OpenUI
+                      </button>
+                    )}
+                    {composeState.error && (
+                      <p className="text-sm text-journal-stamp">{composeState.error} The local sheet still works.</p>
+                    )}
+                  </div>
                 )}
               </div>
             </section>

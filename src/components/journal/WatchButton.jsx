@@ -7,7 +7,7 @@ import { selectHaptic, tapHaptic } from "@/lib/haptics";
 // Wishlist heart in journal dress (docs/consumer-feel.md §7): spring pop on
 // press, stamp-red fill when watching. `item` = {key, name, priceMinor,
 // currency, url}. Toggling on = select haptic; off = tap.
-export default function WatchButton({ item, className = "" }) {
+export default function WatchButton({ item, className = "", label = null }) {
   const reduce = useReducedMotion();
   const items = useWatchlist();
   const watching = items.some((i) => i.key === item.key);
@@ -25,7 +25,7 @@ export default function WatchButton({ item, className = "" }) {
       className={`pressable inline-flex min-h-[40px] items-center gap-1.5 border border-journal-rule bg-journal-card px-3 font-plexmono text-[11px] uppercase tracking-[0.12em] no-tap focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp ${watching ? "text-journal-stamp" : "text-journal-ink"} ${className}`}
     >
       <Heart size={15} strokeWidth={1.8} fill={watching ? "var(--j-stamp)" : "none"} color="var(--j-stamp)" aria-hidden="true" />
-      {watching ? "Watching" : "Watch"}
+      {watching ? "Watching" : label ?? "Watch"}
     </motion.button>
   );
 }

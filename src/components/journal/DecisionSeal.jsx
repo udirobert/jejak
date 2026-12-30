@@ -41,6 +41,7 @@ export default function DecisionSeal({
   cited,
   observed,
   evidenceKind,
+  onSealChange,
 }) {
   const reduce = useReducedMotion();
   const [busy, setBusy] = useState(false);
@@ -191,6 +192,7 @@ export default function DecisionSeal({
         // Local history is a convenience; the sealed receipt above is the record.
       }
       vibrate([0, 30, 40, 60]);
+      onSealChange?.(true);
     } catch (e) {
       setError(
         e?.message ||
@@ -412,16 +414,18 @@ export default function DecisionSeal({
             {busy ? <Loader2 size={14} className="animate-spin" /> : <Fingerprint size={14} />}
             {busy ? "Sealing…" : "Seal this decision"}
           </button>
-          <button
-            type="button"
-            onClick={() => setShowJson((v) => !v)}
-            className="min-h-[44px] font-grotesk text-sm text-journal-ink-soft underline underline-offset-4 hover:text-journal-ink"
-          >
-            {showJson ? "Hide the record" : "See the record"}
-          </button>
         </div>
         <p className="mt-1 font-grotesk text-[12px] leading-relaxed text-journal-ink-soft">
-          Locks these numbers on a public ledger. It proves what you assumed, not what&apos;s true.
+          Locks{" "}
+          <button
+            type="button"
+            aria-expanded={showJson}
+            onClick={() => setShowJson((v) => !v)}
+            className="font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
+          >
+            these numbers
+          </button>{" "}
+          on a public ledger. It proves what you assumed, not what&apos;s true.
         </p>
         {error && (
           <p className="mt-2 font-grotesk text-sm text-journal-stamp">{error}</p>

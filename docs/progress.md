@@ -294,3 +294,13 @@ Repeated user feedback: the desk was too verbose. The buy view now leads with a 
 - Measured on production at 390px, same script before and after: featured dungarees sheet 249 → 102 words, 1396 → 683px, 16 → 8 controls; default `/market` page 552 → 135 words, 2864 → 1022px.
 - Removed: the sticky verdict bar, seal teaser banner, cost-stage slider, shopping-brief form, shortcut chips and undo. Resell and Stock moved into *More*.
 - The sealed record format is unchanged. The v8 film still shows the previous desk layout.
+
+## Just in time, not just in case (Dec 30)
+
+Feedback on the consolidated desk: drawers moved the overwhelm, they didn't remove it. The buy view now has no drawers. Rule and evidence: `docs/consumer-feel.md` §2a; prompt rules: `docs/agentic.md` §8.
+
+- The verdict's two inputs (this item, the alternative) are rows you tap to edit in place.
+- One prompt at a time (`src/lib/nextPrompt.js`), shown only if it could change the verdict, after the slider settles. Pure arithmetic, no model.
+- Resell, stock, imports, evidence-only and OpenUI composition moved to the seller desk (`/market?mode=resell`), reached from the journal.
+- **Bug found on the way:** every in-app navigation between tabbed pages left the page mounted twice, both copies visible. Lazy routes suspended above the page wrapper, which dropped its exit animation. Fixed in `AppLayout.jsx`.
+- Not yet shown: that testers find it clearer. The v8 film shows an older desk.
