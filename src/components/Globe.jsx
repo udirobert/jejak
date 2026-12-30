@@ -1,9 +1,8 @@
 import React, { useMemo, useRef, useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { geoOrthographic, geoPath, geoGraticule10, geoInterpolate } from "d3-geo";
+import { geoOrthographic, geoPath, geoGraticule10, geoInterpolate, geoDistance } from "d3-geo";
 import { feature } from "topojson-client";
 import worldTopo from "world-atlas/countries-110m.json";
-import { COLORS } from "@/lib/tokens";
 import { vibrate } from "@/lib/haptics";
 import { useApp } from "@/lib/AppContext";
 import { currencySymbolOf } from "@/lib/money";
@@ -31,6 +30,11 @@ export default function Globe({
   onSelectStop = null,
   currency: currencyProp = null,
   fluid = false,
+  // The atlas contract: every traced origin as a field dot, so the globe is
+  // the same world as the ink map — rounder, not different. Routes render on
+  // top when one is active. Pages without a field (the journey) pass nothing.
+  field = [],
+  onSelectField = null,
 }) {
   const appCtx = useApp();
   const currency = currencyProp || appCtx?.currency || "GBP";
@@ -214,6 +218,22 @@ export default function Globe({
     };
   });
 
+  // Field dots — the atlas's traced origins, so the globe shows the same
+  // world as the ink map. Orthographic projections happily plot far-side
+  // points, so cull anything more than 90° from the visible centre.
+  const fieldDots = useMemo(() => {
+    if (!field.length) return [];
+    const center = [-rot.lng, -rot.lat];
+    return field
+      .map((f) => {
+        if (geoDistance([f.lng, f.lat], center) > Math.PI / 2) return null;
+        const xy = project([f.lng, f.lat]);
+        return xy ? { x: xy[0], y: xy[1], country: f.country } : null;
+      })
+      .filter(Boolean);
+     
+  }, [field, rot.lng, rot.lat, projection]);
+
   // Pointer drag handlers for interactive globe spin
   const onPointerDown = (e) => {
     dragging.current = true;
@@ -251,40 +271,90 @@ export default function Globe({
         aria-label="Interactive 3D globe showing the product supply chain route"
       >
         <defs>
-          <radialGradient id="oceanG" cx="36%" cy="30%" r="72%">
-            <stop offset="0%" stopColor="#F2F7FF" />
-            <stop offset="65%" stopColor="#D4E4FF" />
-            <stop offset="100%" stopColor="#B3CBF7" />
+          {/* Paper ocean: card-bright centre deepening to paper-deep at the
+              limb — sphere volume inside the journal palette, no blue. */}
+          <radialGradient id="oceanG" cx="38%" cy="32%" r="75%">
+            <stop offset="0%" stopColor="#FBF8F2" />
+            <stop offset="62%" stopColor="#F3EDE2" />
+            <stop offset="100%" stopColor="#E4DAC7" />
           </radialGradient>
-          <radialGradient id="atmoGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="82%" stopColor="#2D5BFF" stopOpacity="0" />
-            <stop offset="100%" stopColor="#FF8A65" stopOpacity="0.28" />
+          {/* Ink limb shade — the woodcut rim light, replacing the blue
+              atmosphere glow. */}
+          <radialGradient id="limbShade" cx="50%" cy="50%" r="50%">
+            <stop offset="78%" stopColor="#1E1B16" stopOpacity="0" />
+            <stop offset="97%" stopColor="#1E1B16" stopOpacity="0.10" />
+            <stop offset="100%" stopColor="#1E1B16" stopOpacity="0.16" />
           </radialGradient>
+          {/* The printed coin: paper-bright centre, ink rim — typeset, not
+              minted. */}
           <radialGradient id="coinG" cx="38%" cy="32%" r="70%">
-            <stop offset="0%" stopColor="#FFF3C4" />
-            <stop offset="55%" stopColor="#FFC24B" />
-            <stop offset="100%" stopColor="#E8921A" />
+            <stop offset="0%" stopColor="#FBF8F2" />
+            <stop offset="60%" stopColor="#F3EDE2" />
+            <stop offset="100%" stopColor="#D9CDB4" />
           </radialGradient>
+          {/* The same hatch the flat atlas inks its landmasses with. */}
+          <pattern id="globeHatch" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="0" x2="0" y2="7" stroke="#D8CBB4" strokeWidth="0.7" />
+          </pattern>
+          <pattern id="globeHatchTraced" width="7" height="7" patternTransform="rotate(-45)" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="0" x2="0" y2="7" stroke="#C8A17F" strokeWidth="0.9" />
+          </pattern>
           <clipPath id="globeClip">
             <circle cx={size / 2} cy={size / 2} r={R} />
           </clipPath>
         </defs>
 
-        {/* Outer atmospheric halo */}
-        <circle cx={size / 2} cy={size / 2} r={R + 8} fill="url(#atmoGlow)" />
         <circle cx={size / 2} cy={size / 2} r={R} fill="url(#oceanG)" />
 
         <g clipPath="url(#globeClip)">
-          <path d={graticulePath} fill="none" stroke="#B4C6E8" strokeWidth="0.5" opacity="0.55" />
+          <path d={graticulePath} fill="none" stroke="#CFC4B1" strokeWidth="0.5" opacity="0.7" />
           {countryPaths.map((c, i) => (
             <path
               key={i}
               d={c.d}
-              fill={c.highlight ? COLORS.amber : "#F6EEFF"}
-              stroke={c.highlight ? COLORS.coral : "#DECFF5"}
-              strokeWidth={c.highlight ? 0.9 : 0.4}
-              opacity={c.highlight ? 0.98 : 0.88}
+              fill={c.highlight ? "#E0CBA8" : "#E8DFCF"}
+              stroke={c.highlight ? "#1E1B16" : "#8B8271"}
+              strokeWidth={c.highlight ? 0.7 : 0.4}
+              opacity={c.highlight ? 0.98 : 0.92}
             />
+          ))}
+          {/* Ink hatch over the land — the flat atlas's texture, on a sphere.
+              Traced countries take the denser cross-hatch, same as the map. */}
+          {countryPaths.map((c, i) => (
+            <path
+              key={`h-${i}`}
+              d={c.d}
+              fill={c.highlight ? "url(#globeHatchTraced)" : "url(#globeHatch)"}
+              opacity="0.5"
+              pointerEvents="none"
+            />
+          ))}
+
+          {/* The field: every traced origin as an ink dot — the same world
+              the flat atlas shows, routes layered on top when active. */}
+          {fieldDots.map((d) => (
+            <g
+              key={`f-${d.country}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onSelectField) {
+                  vibrate(6);
+                  onSelectField(d.country);
+                }
+              }}
+              style={{ cursor: onSelectField ? "pointer" : "default" }}
+            >
+              <circle cx={d.x} cy={d.y} r={7} fill="transparent" />
+              <circle
+                cx={d.x}
+                cy={d.y}
+                r={2.6}
+                fill="#1E1B16"
+                stroke="#FBF8F2"
+                strokeWidth="1"
+                opacity="0.9"
+              />
+            </g>
           ))}
 
           {/* Base route arcs */}
@@ -294,37 +364,37 @@ export default function Globe({
                 <path
                   d={a.d}
                   fill="none"
-                  stroke="#FFC24B"
+                  stroke="#FBF8F2"
                   strokeWidth={a.w + 3.2}
                   strokeLinecap="round"
-                  opacity={0.55}
+                  opacity={0.75}
                 />
               )}
               <path
                 d={a.d}
                 fill="none"
-                stroke={COLORS.freight}
+                stroke="#5B544A"
                 strokeWidth={a.bright ? a.w + 0.8 : a.w}
                 strokeLinecap="round"
-                opacity={a.bright ? 0.55 : a.dimmed ? 0.16 : 0.32}
+                opacity={a.bright ? 0.4 : a.dimmed ? 0.12 : 0.25}
               />
-              {/* Animated flowing trade stream */}
+              {/* Animated flowing trade stream — ink, stamp-red when focused */}
               <path
                 d={a.d}
                 fill="none"
-                stroke={a.bright ? "#1B1B3A" : COLORS.freight}
+                stroke={a.bright ? "#C8442B" : "#1E1B16"}
                 strokeWidth={a.bright ? Math.max(2.4, a.w * 0.8) : Math.max(1.8, a.w * 0.65)}
                 strokeLinecap="round"
                 strokeDasharray={a.bright ? "6 5" : "5 7"}
                 strokeDashoffset={dashOffset}
-                opacity={a.bright ? 1 : a.dimmed ? 0.38 : 0.95}
+                opacity={a.bright ? 1 : a.dimmed ? 0.3 : 0.85}
               />
             </g>
           ))}
 
           {/* Coin wake trail */}
           {trail && (
-            <circle cx={trail.x} cy={trail.y} r={3.5} fill="#FFC24B" opacity="0.55" />
+            <circle cx={trail.x} cy={trail.y} r={3.5} fill="#C8442B" opacity="0.4" />
           )}
 
           {/* Travelling gold coin following active currency (£ or S$) */}
@@ -335,7 +405,7 @@ export default function Globe({
                 cy={coin.y}
                 r={7.5}
                 fill="url(#coinG)"
-                stroke="#B5750E"
+                stroke="#1E1B16"
                 strokeWidth="1.2"
               >
                 {!reduce && (
@@ -351,7 +421,7 @@ export default function Globe({
                 x={coin.x}
                 y={coin.y + (coinSymbol.length > 1 ? 2.1 : 2.5)}
                 textAnchor="middle"
-                fill="#7A4B04"
+                fill="#1E1B16"
                 fontSize={coinSymbol.length > 1 ? "5.6" : "7.2"}
                 fontWeight="900"
                 fontFamily={IBM_PLEX_MONO}
@@ -366,10 +436,17 @@ export default function Globe({
           cx={size / 2}
           cy={size / 2}
           r={R}
+          fill="url(#limbShade)"
+          pointerEvents="none"
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={R}
           fill="none"
-          stroke="#ffffff"
-          strokeWidth="1.5"
-          opacity="0.75"
+          stroke="#1E1B16"
+          strokeWidth="1.2"
+          opacity="0.8"
         />
 
         {/* Stop markers rendered above the globe clip path with clamped callout pills so top/left stops never clip */}
@@ -408,7 +485,7 @@ export default function Globe({
                 cx={m.x}
                 cy={m.y}
                 r={isFocused ? 12 : 8}
-                fill={isOrigin ? COLORS.labour : COLORS.coral}
+                fill={isOrigin ? "#D9822B" : "#1E1B16"}
                 opacity={0.25}
               >
                 {!reduce && (
@@ -432,8 +509,8 @@ export default function Globe({
                 cx={m.x}
                 cy={m.y}
                 r={isFocused ? 6.5 : 4.8}
-                fill={isOrigin ? COLORS.labour : isFinal ? COLORS.materials : COLORS.coral}
-                stroke="#fff"
+                fill={isOrigin ? "#D9822B" : isFinal ? "#3F7D4E" : "#1E1B16"}
+                stroke="#FBF8F2"
                 strokeWidth="1.8"
               />
 
@@ -444,8 +521,8 @@ export default function Globe({
                   width={pillWidth}
                   height={pillHeight}
                   rx={pillHeight / 2}
-                  fill={isFocused ? "#1B1B3A" : "rgba(27,27,58,0.86)"}
-                  stroke={isFocused ? "#FFC24B" : "rgba(255,255,255,0.75)"}
+                  fill={isFocused ? "#1E1B16" : "rgba(30,27,22,0.88)"}
+                  stroke={isFocused ? "#C8442B" : "rgba(251,248,242,0.75)"}
                   strokeWidth={isFocused ? 1.2 : 0.7}
                 />
                 {isFocused ? (
@@ -461,7 +538,7 @@ export default function Globe({
                       x={6}
                       y={-pillHeight / 2 + 2.8}
                       textAnchor="middle"
-                      fill="#ffffff"
+                      fill="#FBF8F2"
                       fontSize="8"
                       fontWeight="800"
                       fontFamily={IBM_PLEX_MONO}

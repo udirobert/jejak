@@ -216,6 +216,7 @@ export default function Explore() {
           onOpenInfo={() => setShowInfoSheet(true)}
           onTraceUntracedOrigin={handleTraceYours}
           activeRoute={activeRoute}
+          globeRoute={globeRoute}
           reduce={reduce}
         />
 

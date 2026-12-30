@@ -160,6 +160,19 @@ export default function ExploreFullBleedMap({
     [originChips]
   );
 
+  // The globe's field contract: every traced origin as a dot, so the round
+  // world is the same world as the flat one.
+  const globeField = useMemo(
+    () =>
+      originChips
+        .map((c) => {
+          const coords = ORIGIN_COORDS[c.origin];
+          return coords ? { country: c.origin, lng: coords[0], lat: coords[1] } : null;
+        })
+        .filter(Boolean),
+    [originChips]
+  );
+
   const liveCount = useMemo(
     () => originChips.reduce((sum, c) => sum + (c.real || 0), 0),
     [originChips]
@@ -792,7 +805,7 @@ export default function ExploreFullBleedMap({
             </svg>
           </motion.div>
         ) : (
-          /* Morph to the spinning planet view — the same atlas, in colour */
+          /* Morph to the spinning planet view — the same atlas, round */
           <motion.div
             key="3d-globe"
             initial={reduce ? false : { opacity: 0, scale: 0.92 }}
@@ -802,7 +815,7 @@ export default function ExploreFullBleedMap({
             className="flex h-full w-full flex-col items-center justify-center"
             style={{
               background:
-                "radial-gradient(circle at 50% 42%, #1B4D7E 0%, #113257 60%, #0C223D 100%)",
+                "radial-gradient(circle at 50% 42%, var(--j-card) 0%, var(--j-paper) 58%, var(--j-paper-deep) 100%)",
             }}
           >
             <div className="w-full max-w-[min(88vw,70vh)] aspect-square">
@@ -811,6 +824,13 @@ export default function ExploreFullBleedMap({
                 activeStop={(globeRoute || []).length}
                 focusedIdx={(globeRoute || []).length - 1}
                 fluid
+                field={globeField}
+                onSelectField={(country) => {
+                  if (tracedSet.has(country)) {
+                    vibrate(6);
+                    onSelectOrigin(country);
+                  }
+                }}
                 onSelectStop={(_, stop) => {
                   if (stop?.country && tracedSet.has(stop.country)) {
                     vibrate(6);
