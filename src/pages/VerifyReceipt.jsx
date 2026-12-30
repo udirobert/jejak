@@ -34,6 +34,13 @@ const TX_RE = /^[0-9a-f]{64}$/;
 
 const displayFont = { fontVariationSettings: '"opsz" 144, "SOFT" 50, "WONK" 1' };
 
+
+function formatSealedAt(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toUTCString().replace(/:\d{2} GMT$/, " GMT");
+}
+
 function memoBase64ToHex(b64) {
   try {
     const bin = atob(b64);
@@ -253,7 +260,7 @@ export default function VerifyReceipt() {
             </p>
           )}
           <p className="mt-1 font-plexmono text-[11px] uppercase tracking-[0.14em] text-journal-ink-soft/70">
-            {[summary.mode && `${summary.mode} desk`, summary.sealedAt && `sealed ${summary.sealedAt}`]
+            {[summary.mode && `${summary.mode} desk`, summary.sealedAt && `sealed ${formatSealedAt(summary.sealedAt)}`]
               .filter(Boolean)
               .join(" · ")}
           </p>
