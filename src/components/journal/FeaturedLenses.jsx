@@ -15,14 +15,16 @@ import {
 } from "@/data/featuredDungarees";
 import PairComparison from "./PairComparison";
 import { useApp } from "@/lib/AppContext";
-import { defaultScenario, trueCost, wearDecision } from "@/lib/priceDesk";
+import { shopperScenario, trueCost, wearDecision } from "@/lib/priceDesk";
+import { LIFE_SOURCE_URL, WEAR_RHYTHMS, typicalLife } from "@/lib/garmentLife";
+import { lifeEach, wearMoney } from "@/lib/wearCopy";
 import { formatMoney } from "@/lib/money";
 
 const displayFont = { fontVariationSettings: '"opsz" 144, "SOFT" 50, "WONK" 1' };
 
 /** @type {[id: string, label: string, question: string, Icon: import("lucide-react").LucideIcon][]} */
 const lenses = [
-  ["value", "Value", "Is it worth it?", Tag],
+  ["value", "Value", "Will I wear it?", Tag],
   ["people", "People", "What do people think?", MessagesSquare],
   ["style", "Style", "How would I wear it?", Shirt],
   ["origins", "Origins", "Where is it made?", Globe2],
@@ -91,10 +93,12 @@ export default function FeaturedLenses({ lens, setLens, outfit, setOutfit, outfi
 
 function ValueLens() {
   const { featuredBuy, setFeaturedBuy } = useApp();
-  const defaults = defaultScenario(item, null);
+  const defaults = shopperScenario(item, null);
   const s = { ...defaults, ...featuredBuy };
   const cost = trueCost(s);
-  const decision = wearDecision(s);
+  const life = typicalLife(item);
+  const comparing = s.alternativeCost != null && s.alternativeWears != null;
+  const decision = comparing ? wearDecision(s) : null;
   const pick = (wears) =>
     setFeaturedBuy((prev) => ({
       ...prev,
@@ -105,31 +109,38 @@ function ValueLens() {
     }));
 
   const delivered = cost?.delivered;
-  const altered = s.price !== item.price || s.shipping !== item.shipping || s.netResale !== 0;
-  const altAltered = s.alternativeCost !== defaults.alternativeCost || s.alternativeWears !== defaults.alternativeWears;
+  const untouched = featuredBuy.wears == null;
+  const altered = s.price !== item.price || s.shipping !== item.shipping || s.netResale !== 0 || (s.upkeep ?? 0) !== 0;
+  const perWearEach = wearMoney(cost?.perWear ?? 0, item.currency);
 
   // "until" / "from" must be true at the threshold itself: if the curves only
   // level there, say level — the win comes one wear after.
   let verdict = null;
   if (delivered == null) {
-    verdict = <span>Delivery isn&rsquo;t set for this scenario — add it on the desk to compare per wear.</span>;
+    verdict = <span>Delivery isn&rsquo;t set for this scenario — add it on the desk to see the per-wear cost.</span>;
   } else if (cost.adjusted < 0) {
     verdict = <span>Your net resale assumption exceeds the delivered price — inspect it on the desk.</span>;
-  } else if (decision) {
-    const level = cost.adjusted * s.alternativeWears === s.alternativeCost * decision.threshold;
-    const altText = `The ${headlineMoney(s.alternativeCost)} pair`;
-    const line = decision.cheaper === "alternative"
-      ? `${altText} costs less until ${level ? "they level at " : ""}${wearCount(decision.threshold)}.`
-      : decision.cheaper === "piece"
-        ? `This pair costs less ${level ? "after" : "from"} ${wearCount(decision.threshold)}.`
-        : "They cost the same per wear.";
+  } else {
+    const detail = lifeEach({ life, totalMinor: cost.adjusted, currency: item.currency });
+    let line;
+    if (decision) {
+      const level = cost.adjusted * s.alternativeWears === s.alternativeCost * decision.threshold;
+      const altText = `The ${headlineMoney(s.alternativeCost)} pair`;
+      line = decision.cheaper === "alternative"
+        ? `${altText} is cheaper until ${level ? "they level at " : ""}${wearCount(decision.threshold)}.`
+        : decision.cheaper === "piece"
+          ? `This pair is cheaper ${level ? "after" : "from"} ${wearCount(decision.threshold)}.`
+          : "They cost the same per wear.";
+    } else if (detail) {
+      line = <>{detail.pre}<span className="fl-eu">(<a href={LIFE_SOURCE_URL} target="_blank" rel="noreferrer" className="fl-link">EU average</a>)</span>{detail.post}</>;
+    }
     verdict = (
       <>
         <strong className="fl-verdict-figure">
           <span className="sr-only">This pair: </span>
-          {money(cost.perWear)} <small>/ wear</small>
+          {perWearEach} <small>/ wear</small>
         </strong>
-        <span>{line}</span>
+        {line && <span>{line}</span>}
       </>
     );
   }
@@ -138,29 +149,25 @@ function ValueLens() {
   if (delivered != null) {
     noteParts.push(altered ? `Your price: ${money(delivered)} delivered.` : `${money(delivered)} delivered.`);
   }
-  noteParts.push(altAltered ? `Your alternative is ${headlineMoney(s.alternativeCost)}.` : `The ${headlineMoney(s.alternativeCost)} pair is my example.`);
 
   return (
     <>
       <h1 className="fl-h1" style={displayFont}>
-        {altAltered
-          ? <>Which costs less <em>per wear?</em></>
-          : <>Can a {headlineMoney(s.price)} pair beat a <em>{headlineMoney(s.alternativeCost)}</em> pair?</>}
+        Will I wear it <em>enough?</em>
       </h1>
-      <p className="fl-wears-label">If I wear it</p>
-      <div role="group" aria-label="Wear estimate" className="fl-wears">
-        {[20, 60].map((w) => (
+      <div role="group" aria-label="Wear rhythm" className="fl-wears">
+        {WEAR_RHYTHMS.map((r) => (
           <button
-            key={w}
+            key={r.id}
             type="button"
-            aria-pressed={s.wears === w}
+            aria-pressed={s.wears === r.wears}
             className="fl-wear"
-            onClick={() => pick(w)}
+            onClick={() => pick(r.wears)}
           >
-            {w} times
+            {r.label}
           </button>
         ))}
-        {s.wears !== 20 && s.wears !== 60 ? (
+        {!untouched && !WEAR_RHYTHMS.some((r) => r.wears === s.wears) ? (
           <span className="fl-wear fl-wear-cur" aria-current="true">{wearCount(s.wears)}</span>
         ) : null}
       </div>

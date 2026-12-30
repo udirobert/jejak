@@ -12,21 +12,18 @@ history — driven by the shared contract in `base44/shared/marketSheet.ts`.
   receipt (journal → "Analyse priced items"), a journal entry, a manual
   piece, the reviewed eBay UK snapshot (see below), the curated retail
   example, or the built-in illustrative sample.
-- **Buy answers one question: is it worth it, at how many wears?** A verdict
-  line, the cost-per-wear curve, one wears slider, and the seal. Two rows under
-  the curve show what the verdict rests on — this item and the alternative —
-  and tapping either opens its inputs in place. There are no drawers. Net
-  resale and wears are the shopper's assumptions; care and taxes are excluded;
-  unknown postage stays unknown until entered (`0` means free).
+- **Buy answers one question: what will each wear really cost?** The spec is
+  [`one-garment.md`](./one-garment.md) §1. The desk opens at the garment type's
+  typical life, asks how often the shopper would wear it, and redraws. Care and
+  taxes are excluded unless the shopper adds upkeep; unknown postage stays
+  unknown until entered (`0` means free).
+- **Comparing is opt-in.** There is no default alternative. When one is added,
+  `wearComparison` compares fractions before rounding, so a displayed tie can be
+  a fraction of a penny apart.
 - **One prompt at a time** (`src/lib/nextPrompt.js`, rules in
-  [`agentic.md` §8](./agentic.md)): the desk raises something only if it could
-  change the verdict, and otherwise says nothing.
-- The alternative is an editable example (£25 over 20 wears, not market data)
-  and is labelled as one until the shopper confirms it. `wearComparison`
-  compares fractions before rounding, so a displayed tie can be a fraction of a
-  penny apart.
+  [`agentic.md` §8](./agentic.md)).
 - **Resell and stock are the seller desk**: `/market?mode=resell` or
-  `?mode=stock`, reached from the journal once an item is yours. Comparison
+  `?mode=stock`, for traders. Someone selling their own clothes uses the journal's "Sell it" sheet instead. Comparison
   imports, exclusions, rails, sale history, evidence-only and OpenUI
   composition live there, not on the shopper's view.
 - Resell defaults its acquisition cost to the Buy desk's delivered total

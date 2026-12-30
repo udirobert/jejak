@@ -102,9 +102,32 @@ export function setPageMeta({ title, description, url, image }) {
 // inherit the last trace's title.
 export function resetPageMeta() {
   setPageMeta({
-    title: "Jejak — the fit check with receipts",
+    title: "Jejak — buy it, wear it, pass it on",
     description:
       "Scan something before you buy it, guess what the label does not tell you, then compare the evidence-backed reveal with the crowd.",
     url: appOrigin(),
   });
+}
+
+// Copy helper with the clipboard fallback chain, shared so every copy
+// affordance behaves identically.
+export async function copyTextToClipboard(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      return true;
+    } catch {
+      return false;
+    }
+  }
 }

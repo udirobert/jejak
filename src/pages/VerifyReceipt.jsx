@@ -18,6 +18,7 @@ import { vibrate, HAPTIC, coinClink } from "@/lib/haptics";
 import ScreenShell from "@/components/ScreenShell";
 import EscrowPanel from "@/components/journal/EscrowPanel";
 import { payTermsFromHash } from "@/lib/escrowPay";
+import { statementFromHash, statementHash, judgeStatement } from "@/lib/sellerStatement";
 import sampleReceipt from "../../examples/sample-receipt.json";
 
 // /verify — the second-party ceremony. A friend, partner, parent or resale
@@ -76,7 +77,7 @@ function memoBase64ToHex(b64) {
   }
 }
 
-async function checkLedger(txHash, fingerprint) {
+async function lookupTx(txHash) {
   if (!TX_RE.test(txHash || "")) {
     return { state: "unavailable", reason: "no valid transaction reference in the file" };
   }
@@ -84,9 +85,9 @@ async function checkLedger(txHash, fingerprint) {
     const res = await fetch(`${HORIZON_TX}${txHash}`);
     if (!res.ok) return { state: "unavailable", reason: `Horizon returned ${res.status}` };
     const tx = await res.json();
-    const memoHex = memoBase64ToHex(tx.memo || "");
     return {
-      state: memoHex === fingerprint ? "pass" : "fail",
+      state: "found",
+      memoHex: memoBase64ToHex(tx.memo || ""),
       ledger: tx.ledger,
       closedAt: tx.created_at,
       anchoredBy: tx.source_account,
@@ -97,10 +98,18 @@ async function checkLedger(txHash, fingerprint) {
   }
 }
 
-function Row({ ok, children, index }) {
+async function checkLedger(txHash, fingerprint) {
+  const tx = await lookupTx(txHash);
+  if (tx.state !== "found") return tx;
+  return { ...tx, state: tx.memoHex === fingerprint ? "pass" : "fail" };
+}
+
+function Row({ ok, children, index, mark: markProp }) {
   const reduce = useReducedMotion();
-  const mark = ok === true ? "✓" : ok === false ? "✗" : "!";
-  const cls = ok === true
+  const mark = markProp ?? (ok === true ? "✓" : ok === false ? "✗" : "!");
+  const cls = markProp
+    ? "text-journal-ink-soft"
+    : ok === true
     ? "text-journal-materials"
     : ok === false
       ? "text-journal-stamp"
@@ -185,6 +194,31 @@ export default function VerifyReceipt() {
     setResult((r) => (r ? { ...r, status: "checked", banner } : r));
     vibrate(HAPTIC.stamp);
     if (banner === "checks-out") coinClink();
+
+    // The seller's words ride the same link as `&say=` — checked after the
+    // verdict lands, never delaying or changing it.
+    const sayParsed = statementFromHash(window.location.hash);
+    const sayPresent = /(?:^#?|&)say=/.test(window.location.hash);
+    if (sayPresent) {
+      if (!sayParsed) {
+        setResult((r) => (r ? { ...r, say: { judge: { state: "altered", sameAccount: false } } } : r));
+      } else {
+        const [hash, anchor] = await Promise.all([
+          statementHash(sayParsed.statement),
+          lookupTx(sayParsed.txHash),
+        ]);
+        const judge = judgeStatement({
+          statement: sayParsed.statement,
+          hash,
+          receiptHash: fingerprint,
+          receiptAccount: ledger.anchoredBy ?? null,
+          anchor: anchor.state === "found"
+            ? { state: "found", memoHex: anchor.memoHex, account: anchor.anchoredBy, closedAt: anchor.closedAt }
+            : { state: "unavailable" },
+        });
+        setResult((r) => (r ? { ...r, say: { statement: sayParsed.statement, judge, closedAt: anchor.closedAt } } : r));
+      }
+    }
   };
 
   // A receipt riding in the URL hash checks itself — no buttons, no forms.
@@ -234,6 +268,32 @@ export default function VerifyReceipt() {
   const [figsOpen, setFigsOpen] = useState(false);
   // A forger can recompute the hash; only the ledger gives that away.
   const altered = settled && (result.fingerprintState === "fail" || result.ledger?.state === "fail");
+
+  // The seller's words — only beside a receipt that checks out. Untrusted
+  // text: rendered as text only, long words broken.
+  const say = settled && result.banner === "checks-out" ? result.say : null;
+  const sayState = say?.judge?.state ?? null;
+  const sayWords = say?.statement
+    ? [
+        say.statement.stated_wears != null
+          ? `Worn about ${say.statement.stated_wears} ${say.statement.stated_wears === 1 ? "time" : "times"}.`
+          : "",
+        textOf(say.statement.note),
+      ].filter(Boolean).join(" ")
+    : "";
+  const sayWhen = (() => {
+    if (sayState !== "locked" || !say?.closedAt) return null;
+    const when = `Written ${new Date(say.closedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
+    if (!result.ledger?.closedAt) return `${when}.`;
+    const days = Math.floor((Date.parse(say.closedAt) - Date.parse(result.ledger.closedAt)) / 86400000);
+    if (days < 0) return `${when}.`;
+    return `${when}, ${days === 0 ? "the same day as the record" : `${days} ${days === 1 ? "day" : "days"} after the record`}.`;
+  })();
+  const payRefusal = sayState === "altered"
+    ? "The seller attached a price, but the description was changed after it was locked — payment isn't offered."
+    : sayState === "unchecked"
+      ? "The seller attached a price, but the seller's words couldn't be checked — payment isn't offered. Reload to try again."
+      : null;
 
   return (
     <ScreenShell section="Receipt check" showCurrency={false} showHelp={false}>
@@ -364,7 +424,7 @@ export default function VerifyReceipt() {
               </Row>
             )}
             {result.sigResults && result.sigResults.length === 0 && result.ledger && (
-              <Row index={2} ok={null}>No signature — anchored only</Row>
+              <Row index={2} ok={null} mark="–">Not signed with a passkey (optional)</Row>
             )}
             {result.sigResults?.map((sig, i) => (
               <React.Fragment key={i}>
@@ -406,6 +466,42 @@ export default function VerifyReceipt() {
                   It doesn&apos;t prove who made it, whether the guesses came true, or what condition
                   the item is in. The checks asked the public ledger, not jejak.
                 </p>
+              )}
+
+              {say && (
+                <div className="mt-4 border-l-2 border-journal-ink/25 pl-3">
+                  <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft/80">
+                    Seller says
+                  </p>
+                  {sayState === "altered" && (
+                    <p className="mt-1 break-words text-sm leading-relaxed text-journal-stamp">
+                      The seller&apos;s description was changed after it was locked, so I&apos;m not
+                      showing it.
+                    </p>
+                  )}
+                  {sayState === "unchecked" && (
+                    <>
+                      <p className="mt-1 break-words text-sm leading-relaxed text-journal-ink">
+                        &ldquo;{sayWords}&rdquo;
+                      </p>
+                      <p className="mt-1 text-[12px] leading-relaxed text-journal-ink-soft">
+                        I couldn&apos;t check whether these words were changed. Reload to try again.
+                      </p>
+                    </>
+                  )}
+                  {sayState === "locked" && (
+                    <>
+                      <p className="mt-1 break-words text-sm leading-relaxed text-journal-ink">
+                        &ldquo;{sayWords}&rdquo;
+                      </p>
+                      <p className="mt-1 text-[12px] leading-relaxed text-journal-ink-soft">
+                        {sayWhen} The words can&apos;t have been changed since, but nobody has checked
+                        they&apos;re true.
+                        {say.judge.sameAccount ? " Written from the same account that made the record." : ""}
+                      </p>
+                    </>
+                  )}
+                </div>
               )}
 
               {summary && (
@@ -472,12 +568,15 @@ export default function VerifyReceipt() {
                 </div>
               )}
 
-              {payTerms && result.banner === "checks-out" && (
+              {payTerms && result.banner === "checks-out" && !payRefusal && !(/(?:^#?|&)say=/.test(window.location.hash) && !say) && (
                 <EscrowPanel terms={payTerms} receiptHashHex={result.fingerprint || null} />
               )}
-              {payTerms && result.banner !== "checks-out" && (
+              {payTerms && (result.banner !== "checks-out" || payRefusal || (say === null && /(?:^#?|&)say=/.test(window.location.hash))) && (
                 <p className="mt-6 border border-journal-ink/15 px-4 py-3 text-[12px] leading-relaxed text-journal-ink-soft">
-                  The seller attached a price, but payment is only offered when the receipt checks out.
+                  {payRefusal ||
+                    (/say=/.test(window.location.hash) && !say && result.banner === "checks-out"
+                      ? "The seller attached a price, but payment is only offered once the seller's words can be checked."
+                      : "The seller attached a price, but payment is only offered when the receipt checks out.")}
                 </p>
               )}
 

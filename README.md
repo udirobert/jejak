@@ -1,15 +1,23 @@
-# Jejak — a second opinion before you buy
+# Jejak — buy it, wear it, pass it on
 
-> **Is it worth it for me?**
+> A second opinion before you buy, and a record you can't backdate when you sell.
 > *jejak* /jə·dʒak/ (n.) Malay & Indonesian — a trace; a footprint left behind.
 
-Jejak helps someone decide whether to buy, wait, compare or pass. In the featured example, compare a pair of dungarees with a cheaper alternative and see exactly when changing expected wear changes the answer. The field journal separates what a source says from what you assume and what we still don't know.
+One garment, one number: **what each wear costs you**. It starts high, falls every time you wear the thing, and settles when you sell it on.
 
-The existing scan game, category guesses and trade evidence offer ways to explore. The broader [social shopping direction](./docs/social.md#the-second-opinion) is a hypothesis: bring in other people's experience when it helps, without treating attention as sales or judging the shopper. It isn't a claim that Jejak knows who wears a particular product.
+| | The question | What Jejak does |
+|---|---|---|
+| **Buy** | How much will I really wear this? | A £63.95 pair is £5.33 a wear at once a month, and 91p if it reaches the 70 wears trousers typically last (EU average). Move one slider and see. |
+| **Wear** | Is it earning its keep? | Tap "Wore it today" and watch the number fall. |
+| **Pass on** | Why should anyone believe me? | A record dated before it was for sale, plus a description the seller can't quietly change. A buyer checks both with no account. |
+
+**What it doesn't do:** it isn't proof of purchase, and it can't prove condition or how often something was worn. Those stay the seller's word, dated and locked. Story, evidence and limits: [`docs/one-garment.md`](./docs/one-garment.md).
+
+Supply-chain tracing, the guessing rooms, brand letters and the Atlas are also in the app, described [further down](#what-it-does).
 
 Built with **Base44**. The frontend, data, auth, AI, automations and hosting all run on Base44; the optional Stellar proof layer is documented below and pitched in `docs/hackmeridian.md`.
 
-**Live app:** https://jejak.base44.app · **Featured OpenUI demo:** [How many wears make it worth it?](https://jejak.base44.app/trace?sample=lucy-yak-original) · **Project status:** [`docs/progress.md`](./docs/progress.md)
+**Live app:** https://jejak.base44.app · **Featured OpenUI demo:** [Will I wear it enough?](https://jejak.base44.app/trace?sample=lucy-yak-original) · **Project status:** [`docs/progress.md`](./docs/progress.md)
 
 ## Stellar Hacks: Full Orbit — verifiable decision receipts
 
@@ -37,7 +45,7 @@ Built with **Base44**. The frontend, data, auth, AI, automations and hosting all
 
 **Demo video (95s, live production app):** https://youtu.be/wEX8wc8bXB0
 
-**Try it in one minute, no account:** open the [Price Desk](https://jejak.base44.app/market?piece=lucy-yak-original), change any assumption, then press **Seal this decision**. The exact scenario — prices, your assumptions, the verdict, the dated evidence behind it — freezes into a canonical `jejak.decision.v1` record whose SHA-256 is written to Stellar testnet as a transaction memo hash. Then press **check the fingerprint**: the receipt re-hashes to what the ledger holds. Press **change one penny**: it doesn't. The seal says what you assumed, not what is true — that distinction is the product.
+**Try it in one minute, no account:** open the [Price Desk](https://jejak.base44.app/market?piece=lucy-yak-original), say how often you'd wear it, then press **Seal this decision**. The exact numbers — price, delivery, how many wears you expect, the dated evidence behind them — freezes into a canonical `jejak.decision.v1` record whose SHA-256 is written to Stellar testnet as a transaction memo hash. Then press **check the fingerprint**: the receipt re-hashes to what the ledger holds. Press **change one penny**: it doesn't. The seal says what you assumed, not what is true — that distinction is the product.
 
 Most anchors on chain prove *transactions*. This one proves *reasoning*: what the evidence said, what you assumed, and when you decided.
 
@@ -53,13 +61,15 @@ It re-computes the fingerprint, reads the memo straight off Horizon (a public AP
 
 Under every seal the app offers a **passport co-sign**: your passkey signs the full receipt hash as the WebAuthn challenge, and the assertion — public key, authenticator data, signature — travels inside the receipt envelope. Anyone can verify it offline against the public key in the envelope (`node scripts/verify-receipt.mjs` does exactly that). Since 29 Dec the same signature is also **verified on-chain**: the browser simulates it against OpenZeppelin's deployed WebAuthn/secp256r1 verifier contract (not written by us; live on testnet at `CC7EKIHQ…OM3F`) and records the verification on the ledger — no jejak server involved. The honest remainder: the signature is verified as a signature, but the public key travels inside the receipt and is not tied to an identity.
 
-**Who needs this:** someone buying with money that is not only theirs, such as stock bought with a partner's cash. The buyer seals what they assumed (price, fees, markdown, how many will sell) and sends the file. The partner opens [/verify](https://jejak.base44.app/verify), with no account, and sees what was assumed, when, and whether it has changed since. This is the use we designed for, not a claim of existing users.
+**Who needs this:** someone who will one day sell what they bought. A listing saying "worn a few times" is a claim nobody can check, and a note written on the day of the sale proves nothing. A record made months earlier, before there was anything to sell, is harder to dismiss, and its date only means something because neither the seller nor Jejak can change it. This is the use we designed for, not a claim of existing users or of higher prices.
 
-**The receipt unlocks the payment.** A seller attaching an asking price to the share link turns verification into settlement: the buyer, having just watched the receipt check itself, can pay *through the receipt* — XLM locked in a CAP-23 claimable balance whose mirrored timelocks give the buyer a protection window (reclaim before the deadline if the goods never arrive or aren't as described) and the seller a guaranteed collection after it. No contract was needed: the two-claimant timelock is native CAP-23. The fiat ask converts at payment time from **Reflector's testnet SEP-40 feeds** — the FX feed for the currency, the CEX/DEX feed for XLM, their ratio cancelling the shared scale — and the UI shows the rate and its age rather than hiding them; a feed older than 15 minutes refuses the conversion outright. Everything browser-direct again: the buyer's keypair funds the escrow, the seller discovers it by asking the ledger who claims to them — no jejak server anywhere in the loop. The honest gap, stated in the UI too: this protects the buyer; it cannot protect the seller, because there is no referee on-chain — dispute resolution is future work, and we say so.
+**The seller's description is locked too.** In the journal, **Sell it** asks what the item is like now and what it should cost. The words (`jejak.seller_statement.v1`, [`src/lib/sellerStatement.js`](./src/lib/sellerStatement.js)) name the receipt they belong to by its SHA-256, are hashed and anchored on Stellar the same way, and travel in the same link. The buyer's page keeps the two apart: what was *checked*, and what the *seller says*. Change one word in the link and the page refuses to show it, and refuses payment. Locking makes a description undeniable, not true.
 
-**The receipt has a life between sealing and settlement.** Sealed receipts persist in the journal's decision shelf (envelope included, this device only), so a receipt sealed in December becomes a listing in June: copy the link again, attach an asking price, send it off. And because money is stateful where receipts are not, the journal carries a **your payments** section beside the shelf — countdowns and pull-back for the buyer, collection for the seller, every answer sourced from the ledger and the device rather than a jejak database. One surface for your receipts and their settlement; `/verify` stays a pure ceremony for strangers.
+**The buyer can pay through the link (testnet only).** XLM is locked in a CAP-23 claimable balance with mirrored timelocks: the buyer can take it back until the deadline, the seller can collect after it. No contract of ours was needed. The price converts at payment time from **Reflector's testnet SEP-40 feeds**, shows its rate and age, and refuses anything older than 15 minutes. All browser-direct: the seller finds the payment by asking the ledger, not a Jejak server. The gap, stated in the app: a buyer could receive the item and still take the money back, because nobody referees a dispute on-chain. It is off by default and marked as test money.
 
-**Stellar pieces it uses:** our receipt-registry contract, OpenZeppelin's WebAuthn verifier, passkey smart accounts deployed from the OpenZeppelin Protocol 27 WASM with fee-sponsored deployment, sub-cent transactions that make per-record anchoring viable at consumer scale, CAP-23 claimable balances (the wager's pots and the resale escrow's mirrored timelocks), and Reflector's SEP-40 oracle feeds for fiat→XLM conversion at payment time.
+**Where it lives:** records, wear counts and payments sit together in the journal, on this device. Wear counts are a private diary and are never sent anywhere unless the seller types them into a description.
+
+**Stellar pieces it uses:** our receipt-registry contract, OpenZeppelin's WebAuthn verifier, passkey smart accounts deployed from the OpenZeppelin Protocol 27 WASM with fee-sponsored deployment, sub-cent transactions that make per-record anchoring viable at consumer scale, CAP-23 claimable balances (the wager's pots and the resale payment's mirrored timelocks), and Reflector's SEP-40 oracle feeds for fiat→XLM conversion at payment time.
 
 #### Proof a judge can check (Stellar testnet, inside the hackathon window):
 
@@ -99,7 +109,7 @@ A cheaper garment can be the better choice. A lower cost per wear can still exce
 | **Read the label** | Snap the care tag and the "made in" country becomes a fact. That stage is stamped *read from the label*; everything else stays *estimated*. |
 | **Change its mind** | A care tag moves the origin from *fairly sure* to *sure* — and the app shows the shift: what it was, what it is now, and what did **not** change. |
 | **Follow the money** | Guess first, then reveal. A torn receipt shows where the money went, with the labour line circled in red pen. |
-| **Check the price** | The Price Desk (`/market`) turns a scan or receipt line into a commercial decision: sticker → delivered → resale-adjusted → cost per wear, against dated market evidence. Postage is never assumed free, undated sales never become benchmarks, and resale is an editable assumption — not a forecast. |
+| **See what a wear costs** | The Price Desk (`/market`) divides the delivered price by how often you'd really wear it, against how long that type of garment typically lasts. Comparing with something else is optional. It mentions hiring, leather care or a cheaper matching listing only when that would change the number. Postage is never assumed free and resale is your guess, not a forecast. |
 | **Scan-and-guess game** | Guess what the label does not tell you before the receipt opens. Your guess is locked first; afterwards you see the whole crowd on one hand-inked axis — where everyone stood, where you stood, and where the trade data thought. Selected category rooms are public and need no account. |
 | **Corroboration** | The Atlas says what people agree on: *5 of 7 got Bangladesh*. Agreement, not approval — same conclusion reached independently, which is worth more than any rating. |
 | **Hand things off** | Ask a brand a transparency question and it becomes a task on your desk — *drafted → sent → awaiting reply → flagged after 14 days*. Jejak drafts the follow-up; you press send. |

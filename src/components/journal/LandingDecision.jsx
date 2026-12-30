@@ -1,53 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { motion, animate, useReducedMotion, useInView } from "framer-motion";
+import { animate, useReducedMotion, useInView } from "framer-motion";
 import { useApp } from "@/lib/AppContext";
 import { featuredDungarees as item, featuredPaths } from "@/data/featuredDungarees";
-import { defaultScenario, trueCost, wearDecision } from "@/lib/priceDesk";
+import { shopperScenario, trueCost } from "@/lib/priceDesk";
+import { LIFE_SOURCE_URL, WEAR_RHYTHMS, typicalLife } from "@/lib/garmentLife";
+import { lifeEach, wearMoney } from "@/lib/wearCopy";
 import { GarmentArt } from "@/components/journal/GarmentStamp";
 import AnimatedFigure from "@/components/journal/AnimatedFigure";
+import Tally from "@/components/journal/Tally";
 import Specimen from "@/components/journal/Specimen";
-import { formatMoney, formatSmallMoney } from "@/lib/money";
-import { SPRING_SNAP } from "@/lib/motion";
+import { formatMoney } from "@/lib/money";
 import { tickHaptic, successHaptic, coinClink } from "@/lib/haptics";
 import { isAmazonInput, extractAmazonAsin } from "../../../base44/shared/verdict.ts";
 import "./landing-decision.css";
 
-const defaults = defaultScenario(item, null);
+const defaults = shopperScenario(item, null);
+const life = typicalLife(item);
 const money = (pence) => formatMoney(pence / 100, item.currency);
 const price = (pence) => formatMoney(pence / 100, item.currency, { minDigits: 0 });
 
 const displayFont = { fontVariationSettings: '"opsz" 144, "SOFT" 50, "WONK" 1' };
 
-// Small hand-drawn tally: one mark per five wears, gates of five, capped so
-// the strip stays decorative rather than a chart.
-function Tally({ wears }) {
-  const marks = Math.min(Math.max(1, Math.ceil(wears / 5)), 20);
-  const gates = Math.ceil(marks / 5);
-  return (
-    <svg
-      className="ld-tally"
-      viewBox={`0 0 ${gates * 16} 20`}
-      aria-hidden="true"
-      width={gates * 8}
-      height="10"
-    >
-      {Array.from({ length: marks }).map((_, i) => {
-        const g = Math.floor(i / 5);
-        const k = i % 5;
-        return k < 4 ? (
-          <line key={i} x1={g * 16 + 3 + k * 3.4} y1={3} x2={g * 16 + 3 + k * 3.4} y2={17} />
-        ) : (
-          <line key={i} x1={g * 16 + 1} y1={16.5} x2={g * 16 + 14.5} y2={3.5} />
-        );
-      })}
-    </svg>
-  );
-}
+// Tally lives in its own component now (also used on journal garment cards).
 
-// One ticket in the comparison: torn paper, garment art, totals, per-wear.
-function Ticket({ tone, art, name, wears, perWear, winner, tag, tagSide }) {
-  const reduce = useReducedMotion();
+// The garment ticket: torn paper, garment art, delivered total, per-wear.
+function Ticket({ tone, art, name, meta, wears, perWear, tag, tagSide }) {
   return (
     <article className={`ld-ticket ld-ticket--${tone}`}>
       <span className={`ld-tag ld-tag--${tagSide}`}>
@@ -56,26 +34,13 @@ function Ticket({ tone, art, name, wears, perWear, winner, tag, tagSide }) {
       </span>
       <div className="ld-ticket-art">{art}</div>
       <h3 className="ld-ticket-name">{name}</h3>
-      <p className="ld-ticket-meta">{wears} {wears === 1 ? "wear" : "wears"}</p>
+      <p className="ld-ticket-meta">{meta}</p>
       <p className="ld-perwear">
         <AnimatedFigure value={perWear} format={money} />
         <span className="ld-perwear-unit"> / wear</span>
       </p>
       <div className="ld-ticket-foot">
         <Tally wears={wears} />
-        <span className="ld-stamp-slot">
-          {winner && (
-            <motion.span
-              layoutId={reduce ? undefined : "ld-lower-stamp"}
-              initial={reduce ? false : { scale: 1.5, rotate: -14, opacity: 0.4 }}
-              animate={{ scale: 1, rotate: -7, opacity: 1 }}
-              transition={reduce ? { duration: 0 } : SPRING_SNAP}
-              className="ld-stamp-lower"
-            >
-              Lower cost / wear
-            </motion.span>
-          )}
-        </span>
       </div>
     </article>
   );
@@ -163,13 +128,11 @@ export default function LandingDecision() {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
 
-  const [wears, setWears] = useState(defaults.wears);
+  const [wears, setWears] = useState(() => {
+    try { return sessionStorage.getItem("jejak:landing-demo") === "1" ? 52 : 1; } catch { return 1; }
+  });
   const scenario = { ...defaults, wears };
   const cost = trueCost(scenario);
-  const decision = wearDecision(scenario);
-  const wins = decision?.cheaper === "piece";
-  const gap = decision ? Math.abs(cost.perWear - decision.alternativePerWear) : 0;
-  const threshold = decision?.threshold ?? 52;
 
   const demoRef = useRef(null);
   const demoFlagRef = useRef(false);
@@ -210,7 +173,7 @@ export default function LandingDecision() {
     let seen = false;
     try { seen = sessionStorage.getItem("jejak:landing-demo") === "1"; } catch { /* private mode */ }
     if (seen) return undefined;
-    const controls = animate(defaults.wears, 60, {
+    const controls = animate(1, 52, {
       delay: 1.4,
       duration: 1.6,
       ease: "easeInOut",
@@ -233,8 +196,7 @@ export default function LandingDecision() {
     stopDemo();
     if (!reduce) {
       tickHaptic(wears, v);
-      const next = wearDecision({ ...defaults, wears: v });
-      if (next && decision && next.cheaper !== decision.cheaper) {
+      if (life && wears < life.wears && v >= life.wears) {
         successHaptic();
         coinClink();
       }
@@ -259,14 +221,14 @@ export default function LandingDecision() {
   };
 
   const wearWord = wears === 1 ? "wear" : "wears";
-  const upfront = cost.delivered - defaults.alternativeCost;
-  const gapText = gap >= 100 ? money(gap) : formatSmallMoney(gap / 100, item.currency);
-  const verdictTitle = decision?.cheaper === "tie"
-    ? "Same cost per wear."
-    : wins
-      ? `The ${money(cost.delivered)} pair wins from ${decision.threshold} wears.`
-      : `Wear the ${money(cost.delivered)} pair ${decision?.threshold ?? "—"} times to beat ${price(defaults.alternativeCost)}.`;
-  const verdictDetail = `${money(upfront)} more today, ${gapText} ${wins ? "less" : "more"} per wear.`;
+  const rhythm = WEAR_RHYTHMS.find((r) => r.wears === wears);
+  const perWearText = wearMoney(cost.perWear, item.currency);
+  const verdictTitle = wears === 1
+    ? `Worn once, that's ${perWearText}.`
+    : rhythm
+      ? `Worn ${rhythm.label.toLowerCase()} for a year, that's ${perWearText} each time.`
+      : `Worn ${wears} times, that's ${perWearText} each time.`;
+  const detail = lifeEach({ life, totalMinor: cost.adjusted, currency: item.currency });
 
   const actions = (
     <>
@@ -274,7 +236,7 @@ export default function LandingDecision() {
         Check my own purchase
       </button>
       <Link to={featuredPaths.market} onClick={openExample} className="ld-cta-quiet">
-        Explore this comparison
+        Explore this example
       </Link>
 
     </>
@@ -286,7 +248,7 @@ export default function LandingDecision() {
       <section
         id="decide"
         className="ld-hero"
-        aria-label="A worked example: dungarees versus a cheaper pair"
+        aria-label="A worked example: what each wear of the dungarees costs"
         onPointerDown={stopDemo}
         onKeyDown={stopDemo}
         onFocusCapture={stopDemo}
@@ -296,50 +258,44 @@ export default function LandingDecision() {
             <p className="ld-kicker">A second opinion before you buy.</p>
             <h1 className="ld-title" style={displayFont}>
               <span className="ld-title-line">Love it.</span>
-              <em className="ld-title-stamp">But worth it?</em>
+              <em className="ld-title-stamp">Will you wear it?</em>
             </h1>
             <p className="ld-sub">
-              See which pair costs less each time you wear it.
+              What it really costs depends on how often you wear it.
             </p>
           </div>
 
           <div className="ld-spread">
-            <div className="ld-spread-head">
-              <h2 className="ld-spread-title">
-                Can {money(cost.delivered)} beat {price(defaults.alternativeCost)}?
-              </h2>
-              <p className="ld-spread-sub">Delivered prices · example</p>
-            </div>
-            <div className="ld-tickets">
+            <div className="ld-tickets ld-tickets--one">
               <Ticket
                 tone="love"
                 art={<GarmentArt title="Ink study of black cotton dungarees" />}
-                name="The pair you love"
+                name={<>Dungarees, {money(cost.delivered)} delivered</>}
+                meta="example"
                 wears={wears}
                 perWear={cost.perWear}
-                winner={wins}
                 tag={price(cost.delivered)}
                 tagSide="left"
-              />
-              <Ticket
-                tone="cheap"
-                art={<GarmentArt fabric="denim" title="Illustrative alternative" />}
-                name="The cheaper pair"
-                wears={defaults.alternativeWears}
-                perWear={decision?.alternativePerWear}
-                winner={decision?.cheaper === "alternative"}
-                tag={price(defaults.alternativeCost)}
-                tagSide="right"
               />
             </div>
 
             <div className="ld-tape-wrap">
               <div className="ld-tape-head">
-                <label htmlFor="ld-wears" className="ld-tape-question">
-                  Drag to change wears
-                  <span className="max-[420px]:sr-only"> · {money(cost.delivered)} pair</span>
-                </label>
+                <span className="ld-tape-question">How often would you wear it? <span className="ld-tape-cap">over a year</span></span>
                 <span className="ld-tape-value">{wears} {wearWord}</span>
+              </div>
+              <div className="ld-presets" role="group" aria-label="Wear rhythm">
+                {WEAR_RHYTHMS.map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    aria-pressed={wears === r.wears}
+                    onClick={() => changeWears(r.wears)}
+                    className="ld-preset"
+                  >
+                    {r.label}
+                  </button>
+                ))}
               </div>
               <div className="ld-tape-track">
                 <input
@@ -354,35 +310,28 @@ export default function LandingDecision() {
                   aria-valuetext={`${wears} ${wearWord}`}
                   aria-describedby="ld-verdict"
                 />
-                <span
-                  className="ld-tape-mark"
-                  style={{ left: `${((threshold - 1) / 99) * 100}%` }}
-                  aria-hidden="true"
-                >
-                  {threshold}
-                </span>
-              </div>
-              <div className="ld-presets" role="group" aria-label="Wear presets">
-                {[20, threshold, 100].map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    aria-pressed={wears === p}
-                    onClick={() => changeWears(p)}
-                    className="ld-preset"
+                {life && (
+                  <span
+                    className="ld-tape-mark"
+                    style={{ left: `${((life.wears - 1) / 99) * 100}%` }}
+                    aria-hidden="true"
                   >
-                    {p}
-                    {p === threshold && (
-                      <span className="ld-preset-note">Weekly for a year</span>
-                    )}
-                  </button>
-                ))}
+                    {life.wears}
+                    <span className="ld-tape-mark-label">typical life</span>
+                  </span>
+                )}
               </div>
             </div>
 
             <div id="ld-verdict" className="ld-verdict" aria-live={demoRunning ? "off" : "polite"}>
               <p className="ld-verdict-title">{verdictTitle}</p>
-              <p className="ld-verdict-detail">{verdictDetail}</p>
+              {detail && (
+                <p className="ld-verdict-detail">
+                  {detail.pre}
+                  <span className="ld-eu">(<a href={LIFE_SOURCE_URL} target="_blank" rel="noreferrer">EU average</a>)</span>
+                  {detail.post}
+                </p>
+              )}
             </div>
           </div>
 
@@ -427,7 +376,7 @@ export default function LandingDecision() {
           <Link to={featuredPaths.market} onClick={openExample} className="ld-shelf-card">
             <GarmentArt title="Ink study of black cotton dungarees" className="ld-shelf-art" />
             <span className="ld-shelf-name">The dungarees</span>
-            <span className="ld-shelf-q">When does spending more pay off?</span>
+            <span className="ld-shelf-q">What will each wear cost?</span>
           </Link>
           <Link to="/verdict/jbl-vibe-beam" className="ld-shelf-card">
             <EarbudArt />
@@ -510,17 +459,10 @@ export default function LandingDecision() {
                 </span>
               </li>
               <li className="ld-receipt-fact-row">
-                <span className="ld-chip ld-chip--assumption">Assumption</span>
+                <span className="ld-chip ld-chip--typical">Typical</span>
                 <span className="ld-receipt-fact">
-                  {price(defaults.alternativeCost)} pair · {defaults.alternativeWears} wears
-                  <span className="ld-receipt-fact-note">illustrative stand-in, not a real listing</span>
-                </span>
-              </li>
-              <li className="ld-receipt-fact-row">
-                <span className="ld-chip ld-chip--derived">Derived</span>
-                <span className="ld-receipt-fact">
-                  {money(cost.perWear)} vs {decision ? money(decision.alternativePerWear) : "—"} per wear
-                  <span className="ld-receipt-fact-note">same numbers, live</span>
+                  <a href={LIFE_SOURCE_URL} target="_blank" rel="noreferrer">{life.wears} wears · EU average for trousers</a>
+                  <span className="ld-receipt-fact-note">used in its clothing footprint rules — not a test of this pair</span>
                 </span>
               </li>
             </ul>
@@ -541,23 +483,23 @@ export default function LandingDecision() {
       </section>
 
       {/* ── 04 · Remember ─────────────────────────────────────── */}
-      <section className="ld-remember" aria-label="Keep the receipt of your decision">
+      <section className="ld-remember" aria-label="Sell it with its story">
         <div className="ld-remember-inner">
           <div className="ld-remember-copycol">
-            <p className="ld-kicker">Remember</p>
-            <h2 className="ld-h2" style={displayFont}>Remember why you bought it.</h2>
+            <p className="ld-kicker">Pass it on</p>
+            <h2 className="ld-h2" style={displayFont}>Sell it with its story.</h2>
             <p className="ld-remember-copy">
-              Keep the prices and the assumptions, and check later whether they changed.
-              It records what you <em>assumed</em>, not what&rsquo;s true.
+              Keep a dated record when you decide. When you sell, a buyer can check
+              it was made before the listing.
             </p>
             <div className="ld-sealcard">
               <p className="ld-sealcard-badge">Example · not sealed</p>
               <p className="ld-sealcard-line">
                 {item.name} · {wears} {wearWord} · {money(cost.perWear)} per wear
               </p>
-              <p className="ld-sealcard-print">fingerprint: written when you seal it</p>
+              <p className="ld-sealcard-print">record: written when you seal it</p>
               <Link to={featuredPaths.market} onClick={openExample} className="ld-cta-quiet">
-                Continue to seal this example →
+                Make a record of this example →
               </Link>
             </div>
           </div>

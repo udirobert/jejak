@@ -15,7 +15,9 @@
 
 ## The pitch in one sentence
 
-> *"Jejak seals your purchase decisions on Stellar — what the evidence said, what you assumed, what the crowd guessed, and when — so the reasoning behind what you buy is verifiable forever, not just the product's journey."*
+> *"Jejak shows what each wear will really cost before you buy, and gives you a record nobody can backdate when you sell."*
+
+Current story, evidence and limits: [`docs/one-garment.md`](./docs/one-garment.md).
 
 ## The positioning reframe (30 Dec, after judge feedback)
 
@@ -28,8 +30,8 @@ downstream of the decision**, and it reorders the pitch:
 > everything sells at a discount — honest sellers eat the same price cut as
 > liars. The pain is acute enough that authentication businesses exist purely
 > to check claims by hand at double-digit commissions. jejak's sealed receipt
-> makes the claim checkable for sub-cent: what was paid, what was assumed,
-> when — anchored where neither jejak nor the seller can edit it.
+> makes part of it checkable for sub-cent: what price was recorded, what was
+> assumed, when — anchored where neither jejak nor the seller can edit it.
 
 Substantiation cited on the submission (all linked sources): US retail returns
 **$890B in 2024, 16.9% of sales** (NRF/Happy Returns); secondhand apparel

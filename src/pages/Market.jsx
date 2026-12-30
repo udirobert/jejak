@@ -13,7 +13,7 @@ import ProductGallery, { productSlides } from "@/components/journal/ProductGalle
 import DecisionSeal from "@/components/journal/DecisionSeal";
 import { useApp } from "@/lib/AppContext";
 import { useAuth } from "@/lib/AuthContext";
-import { minor, benchmark, deal, basketMix, readComparables, defaultScenario, trueCost, stockScenario, wearDecision } from "@/lib/priceDesk";
+import { minor, benchmark, deal, basketMix, readComparables, defaultScenario, shopperScenario, trueCost, stockScenario, wearDecision } from "@/lib/priceDesk";
 import { marketSnapshot } from "@/lib/marketSnapshot";
 import { featuredDungarees } from "@/data/featuredDungarees";
 import { marketLibrary, inspectMarketProgram, DeskContext, deskMoney } from "@/openui/market";
@@ -265,7 +265,6 @@ function MarketDesk() {
   const [featuredOfferId, setFeaturedOfferId] = useState(null); // featured buy offer selection — page-local, never persisted
   const [staged, setStaged] = useState(null); // {forKey, rows, skipped}
   const [promptDismissed, setPromptDismissed] = useState({}); // pieceKey -> [ids]
-  const [altConfirmed, setAltConfirmed] = useState({}); // pieceKey -> bool
   const [sealedByKey, setSealedByKey] = useState({}); // sealKey -> true
   const [rowQuery, setRowQuery] = useState("");
   const [importError, setImportError] = useState(null);
@@ -323,9 +322,9 @@ function MarketDesk() {
   const overrides = featuredBuyMode ? featuredBuy : (overridesByKey[scenarioKey] || {});
   // The resell desk inherits the buy desk's delivered cost as its default
   // acquisition figure; unknown delivery means the user must enter it.
-  const buy = { ...defaultScenario(piece ?? { price: 1 }, bench.sold.median), ...(piece === featuredDungarees ? featuredBuy : overridesByKey[`${key}:buy`]) };
+  const buy = { ...shopperScenario(piece ?? { price: 1 }, bench.sold.median), ...(piece === featuredDungarees ? featuredBuy : overridesByKey[`${key}:buy`]) };
   const acquisition = piece ? trueCost(buy)?.delivered : null;
-  const scenario = piece ? { ...defaultScenario(piece, bench.sold.median), ...overrides } : defaultScenario({ price: 1 }, null);
+  const scenario = piece ? { ...(mode === "buy" ? shopperScenario : defaultScenario)(piece, bench.sold.median), ...overrides } : shopperScenario({ price: 1 }, null);
   if (featuredBuyMode) scenario.offerId = featuredOfferId;
   if (mode === "resell" && overrides.price === undefined && acquisition != null) scenario.price = acquisition;
   const missingCost = mode === "resell" && acquisition == null && overrides.price === undefined;
@@ -561,7 +560,7 @@ function MarketDesk() {
     : "none";
   // Editing any input remounts the seal — a seal belongs to one exact scenario.
   const sealKey = piece ? `${key}:${mode}:${JSON.stringify([
-    scenario.price, scenario.shipping, scenario.wears, scenario.netResale,
+    scenario.price, scenario.shipping, scenario.wears, scenario.netResale, scenario.upkeep,
     scenario.alternativeCost, scenario.alternativeWears, scenario.stage, scenario.offerId,
     scenario.salePrice, scenario.feePct, scenario.overhead, scenario.cost,
     scenario.inbound, scenario.markdownPct, scenario.units, scenario.soldUnits, scenario.targetPct,
@@ -641,18 +640,16 @@ function MarketDesk() {
     hasRealEvidence, evidenceOnly, openImport,
     buyDesk,
     featured: piece === featuredDungarees,
-    altEdited: overrides.alternativeCost !== undefined || overrides.alternativeWears !== undefined,
     compareOffer: showCompare && gap > 0 ? { ...lowest, gap } : null,
     importedRows, excludedIds, rowQuery, setRowQuery, toggleRow, reviewCount, listRows,
     sealedNow: !!sealedByKey[sealKey],
-    alternativeConfirmed: overrides.alternativeCost !== undefined || overrides.alternativeWears !== undefined || !!altConfirmed[key],
-    confirmAlternative: () => setAltConfirmed((prev) => ({ ...prev, [key]: true })),
+    untouched: buyDesk && overrides.wears === undefined,
     dismissPrompt: (id) => setPromptDismissed((prev) => ({ ...prev, [key]: [...(prev[key] || []), id] })),
     promptFeed: buyDesk ? {
       scenario,
+      piece,
       deliveryOptions: piece === featuredDungarees && scenario.offerId == null && scenario.price < 9900 ? piece.deliveryOptions : [],
       cheaperOffer: showCompare && gap > 0 ? { ...lowest, gap } : null,
-      alternativeConfirmed: overrides.alternativeCost !== undefined || overrides.alternativeWears !== undefined || !!altConfirmed[key],
       dismissed: promptDismissed[key] || [],
     } : null,
     // filled in below — the seal rides into the sheet for the buy desk

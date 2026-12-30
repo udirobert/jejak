@@ -104,9 +104,20 @@ Deno.test("resale assumptions are named, and a surplus makes no per-wear claim",
   );
 });
 
+Deno.test("without an alternative the story is the cost per wear", () => {
+  assertEquals(
+    receiptStory(buy({ assumed_wears: 12 }, { per_wear_minor: 533 }, null), pounds),
+    "Someone recorded that at £63.95 delivered, 12 wears would make it £5.33 a wear.",
+  );
+  assertEquals(
+    receiptStory(buy({ assumed_wears: 1, assumed_upkeep_minor: 3000, assumed_net_resale_minor: 2000 }, { per_wear_minor: 7395, adjusted_minor: 7395 }, null), pounds),
+    "Someone recorded that at £63.95 delivered, £30 of upkeep and £20 back on resale, 1 wear would make it £73.95 a wear.",
+  );
+});
+
 Deno.test("missing or hostile fields never become a sentence about nothing", () => {
   assertEquals(receiptStory(buy({}, { delivered_minor: null }, null), pounds), "Someone recorded a price of £59, with delivery unknown.");
-  assertEquals(receiptStory(buy({}, {}, null), pounds), "Someone recorded a cost of £63.95 delivered.");
+  assertEquals(receiptStory(buy({ assumed_wears: null }, {}, null), pounds), "Someone recorded a cost of £63.95 delivered.");
   assertEquals(receiptStory({ desk_mode: "buy", verdict: { delivered_minor: "<b>" }, inputs: {} }, pounds), null);
   assertEquals(receiptStory({ desk_mode: "other" }, pounds), null);
   assertEquals(receiptStory(null, pounds), null);

@@ -311,3 +311,13 @@ Feedback on the consolidated desk: drawers moved the overwhelm, they didn't remo
 - `/`: the five "Field notes" drawers (562 hidden words) are gone, replaced by two links.
 - Featured trace: four tabs, one primary button each. "Compare with OpenUI" stays because the OpenUI submission documents it.
 - Not yet covered: resell and stock desks, journey and money split after a real scan, the signed-in journal.
+
+## Buy it, wear it, pass it on (Dec 30)
+
+Plan, evidence and limits: [`one-garment.md`](./one-garment.md). Supersedes the "worth it against a £25 pair" framing in older entries.
+
+- **Buy:** the desk, landing and featured trace show cost per wear against the garment type's typical life (EU averages, `src/lib/garmentLife.js`). No invented alternative; comparing is opt-in. Hiring and leather care are raised only when they apply.
+- **Wear:** sealed records become "Your things" in the journal: *I bought it* → *Wore it today*. Local to the device.
+- **Pass on:** the "Sell it" sheet locks the seller's description on Stellar (`jejak.seller_statement.v1`), tied to the receipt. `/verify` shows it apart from what was checked, and withholds it if altered.
+- The receipt format is unchanged apart from an optional `assumed_upkeep_minor`; the README sample still verifies.
+- Not done: DoraHacks copy and the film still tell the older story. No tester has seen this version. No proof of purchase.

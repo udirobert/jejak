@@ -198,8 +198,8 @@ to raise and when* is the agentic part; the decision stays with the shopper.
 
 1. **It must be able to change the answer.** A prompt qualifies if it would flip
    the cheaper side, or move the break-even by at least a tenth. Delivery
-   options on the featured dungarees change the verdict at one slider position
-   in 200 (51 wears), so everywhere else they stay silent.
+   options on the featured dungarees, set against a £25 pair, change the verdict
+   at one slider position in 200, so everywhere else they stay silent.
 2. **One at a time, in one fixed place.** The slot does not move and its space
    is reserved, so nothing jumps under a thumb. It closes only while an input
    row is open or once the decision is sealed.
@@ -215,9 +215,11 @@ to raise and when* is the agentic part; the decision stays with the shopper.
 **Arithmetic, not a model.** `nextPrompt` is a pure function over the same maths
 as the verdict, so it cannot disagree with it, costs nothing, and works offline.
 
-**Order:** a matching listing for less → a delivery option that flips it → what you would
-buy instead (until you have confirmed it, since that figure is our example) →
-resale that would make it even.
+**Order:** a matching listing for less → hiring, for a few wears of something
+people hire → upkeep, for leather or suede → and only when the shopper has added
+something to compare: a delivery option that flips it → resale that makes it even.
+Without a comparison, "changes the answer" means moving the cost per wear by at
+least a tenth. See [`one-garment.md`](./one-garment.md).
 
 **Why these rules.** [Horvitz (CHI '99)](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/chi99horvitz.pdf):
 act only when the expected value beats doing nothing. A

@@ -41,6 +41,7 @@ const INPUT_LABELS = {
   delivery_minor: "Delivery",
   assumed_wears: "Assumed wears",
   assumed_net_resale_minor: "Assumed net resale",
+  assumed_upkeep_minor: "Assumed upkeep",
   alternative_total_minor: "Alternative total",
   alternative_wears: "Alternative wears",
   cost_stage: "Cost stage",
@@ -147,11 +148,17 @@ export function receiptStory(record, fmt) {
   if (record?.desk_mode === "buy") {
     if (!isMinor(v.delivered_minor)) return isMinor(i.item_price_minor) ? `Someone recorded a price of ${fmt(i.item_price_minor)}, with delivery unknown.` : null;
     const cost = `${fmt(v.delivered_minor)} delivered`;
-    const resale = isMinor(i.assumed_net_resale_minor) && i.assumed_net_resale_minor > 0
-      ? ` and ${fmt(i.assumed_net_resale_minor)} back on resale` : "";
+    const extras = [
+      i.assumed_upkeep_minor > 0 && isMinor(i.assumed_upkeep_minor) && `${fmt(i.assumed_upkeep_minor)} of upkeep`,
+      i.assumed_net_resale_minor > 0 && isMinor(i.assumed_net_resale_minor) && `${fmt(i.assumed_net_resale_minor)} back on resale`,
+    ].filter(Boolean);
+    const resale = extras.length ? `${extras.length > 1 ? ", " : " and "}${extras.join(" and ")}` : "";
     const c = v.comparison;
     const known = c && isMinor(c.break_even_wears) && isMinor(i.assumed_wears) && isMinor(i.alternative_total_minor);
-    if (!known || !(v.adjusted_minor > 0)) return `Someone recorded a cost of ${cost}${resale}.`;
+    if (!(v.adjusted_minor > 0)) return `Someone recorded a cost of ${cost}${resale}.`;
+    if (!known) return isMinor(i.assumed_wears) && i.assumed_wears > 0 && isMinor(v.per_wear_minor)
+      ? `Someone recorded that at ${cost}${resale}, ${wearsOf(i.assumed_wears)} would make it ${fmt(v.per_wear_minor)} a wear.`
+      : `Someone recorded a cost of ${cost}${resale}.`;
     const plan = `They expected ${i.assumed_wears.toLocaleString("en-GB")}.`;
     const alt = `a ${fmt(i.alternative_total_minor)} alternative`;
     if (c.cheaper === "alternative") return `Someone recorded that at ${cost}${resale}, it needs ${wearsOf(c.break_even_wears)} to match ${alt}. ${plan}`;

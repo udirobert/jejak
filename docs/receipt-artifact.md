@@ -89,7 +89,11 @@ form upload.
 - **Payment caveats arrive at the step they affect.** The offer shows the
   price. Choosing to pay shows what gets locked, how to pull it back, and what
   the receipt can't tell you about the garment, directly above the button that
-  locks the money. The seller's own risk is told to the seller, in `AskFields`.
+  locks the money. The seller's own risk is told to the seller, in
+  the "Sell it" sheet, before they turn payment on.
+- **The seller's words sit apart from what was checked**, labelled "Seller
+  says". Locked words are shown with their date; altered words are withheld and
+  payment is refused; if the ledger can't be read, payment waits.
 - **Loop-closer**, last and quiet: *seal your own decisions* → the desk. An
   invitation after value, never a gate.
 

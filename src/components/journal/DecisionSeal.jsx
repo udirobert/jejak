@@ -14,9 +14,9 @@ import {
   verifyPasskeySignature,
 } from "@/lib/decisionReceipt";
 import { buildReceiptUrl } from "@/lib/receiptLink";
-import { encodePayTerms, payoutKeypair } from "@/lib/escrowPay";
+import { copyTextToClipboard } from "@/lib/share";
 import { vibrate } from "@/lib/haptics";
-import AskFields from "./AskFields";
+import JournalButton from "./JournalButton";
 import Stamp from "./Stamp";
 import PassportSign from "./PassportSign";
 
@@ -55,9 +55,6 @@ export default function DecisionSeal({
   const [passkeySig, setPasskeySig] = useState(null);
   const [sigVerdict, setSigVerdict] = useState(null);
   const [onchain, setOnchain] = useState(null);
-  const [askEnabled, setAskEnabled] = useState(false);
-  const [askAmount, setAskAmount] = useState("");
-  const [askWindow, setAskWindow] = useState("24");
 
   useEffect(() => {
     prewarmAnchor();
@@ -332,34 +329,8 @@ export default function DecisionSeal({
     vibrate(6);
     setLinkState("working");
     try {
-      let url = await buildReceiptUrl(payload);
-      if (askEnabled && Number(askAmount) > 0) {
-        // The ask rides outside the sealed receipt — it is this listing's
-        // terms, not part of the decision record. The payout key is this
-        // browser's own testnet account; the seller collects from here.
-        const kp = await payoutKeypair();
-        const terms = encodePayTerms({
-          currency: piece?.currency || "GBP",
-          amount: Number(askAmount),
-          address: kp.publicKey(),
-          windowHours: Number(askWindow),
-        });
-        url = `${url}&pay=${terms}`;
-      }
-      try {
-        await navigator.clipboard.writeText(url);
-      } catch {
-        // Clipboard API can refuse outside a direct gesture chain — fall back
-        // to the hidden-textarea copy path before giving up.
-        const ta = document.createElement("textarea");
-        ta.value = url;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-      }
+      const url = await buildReceiptUrl(payload);
+      await copyTextToClipboard(url);
       setLinkState("copied");
       setTimeout(() => setLinkState("idle"), 4000);
     } catch {
@@ -416,7 +387,7 @@ export default function DecisionSeal({
           </button>
         </div>
         <p className="mt-1 font-grotesk text-[12px] leading-relaxed text-journal-ink-soft">
-          Locks{" "}
+          Keeps a dated record of{" "}
           <button
             type="button"
             aria-expanded={showJson}
@@ -425,7 +396,7 @@ export default function DecisionSeal({
           >
             these numbers
           </button>{" "}
-          on a public ledger. It proves what you assumed, not what&apos;s true.
+          that nobody can change, even you.
         </p>
         {error && (
           <p className="mt-2 font-grotesk text-sm text-journal-stamp">{error}</p>
@@ -439,16 +410,28 @@ export default function DecisionSeal({
     );
   }
 
+  const keptDate = sealed.record?.sealed_at
+    ? new Date(sealed.record.sealed_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+    : null;
+
   return (
     <div className="mt-3 border border-journal-rule bg-journal-paper p-3">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-stamp">
-            Sealed · this exact scenario
+            {keptDate ? `Kept. Dated ${keptDate}.` : "Kept."}
           </p>
           <p className="mt-1 font-grotesk text-[13px] leading-relaxed text-journal-ink">
-            Yours in three steps.
+            It&apos;s in your journal. If you sell this one day, a buyer can check the record came first.
           </p>
+          <a
+            href={sealed.explorerUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 inline-flex items-center gap-1 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-stamp underline decoration-journal-stamp/40 underline-offset-2 no-tap hover:text-journal-ink"
+          >
+            open the transaction <ExternalLink size={11} />
+          </a>
         </div>
         <Stamp
           animate
@@ -460,177 +443,20 @@ export default function DecisionSeal({
         />
       </div>
 
-      <div className="mt-3 space-y-3 border-t border-journal-rule pt-3">
-        {/* step 1 — sealed (always done in this state) */}
-        <div className="flex items-start gap-2.5">
-          <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-journal-stamp" />
-          <div className="min-w-0">
-            <p className="font-grotesk text-[13px] font-medium leading-snug text-journal-ink">
-              Sealed — the fingerprint is on the ledger
-              {sealed.ledger ? <span className="text-journal-ink-soft"> · ledger {sealed.ledger}</span> : null}
-            </p>
-            <a
-              href={sealed.explorerUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-0.5 inline-flex items-center gap-1 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-stamp underline decoration-journal-stamp/40 underline-offset-2 no-tap hover:text-journal-ink"
-            >
-              open the transaction <ExternalLink size={11} />
-            </a>
-
-          </div>
-        </div>
-
-        {/* step 2 — sign it */}
-        <div className="flex items-start gap-2.5">
-          {passkeySig ? (
-            <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-journal-stamp" />
-          ) : (
-            <span className="mt-0.5 flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full border border-journal-stamp font-plexmono text-[9px] font-bold text-journal-stamp">
-              2
-            </span>
-          )}
-          <div className="min-w-0 flex-1">
-            <p className={`font-grotesk text-[13px] font-medium leading-snug ${passkeySig ? "text-journal-ink" : "text-journal-ink"}`}>
-              {passkeySig ? "Signed — it's yours, not just ours" : "Sign it with your passport — then it's yours, not just ours"}
-            </p>
-            <div className="mt-1.5">
-              <PassportSign
-                embedded
-                key={sealed.hashHex}
-                recordHash={sealed.hashHex}
-                label={`${mode} decision`}
-                kind="decision"
-                onSigned={(action) => {
-                  setSigVerdict(null);
-                  setPasskeySig(action?.passkeySignature || null);
-                }}
-              />
-            </div>
-            {passkeySig && onchain && (
-              <p className="mt-1.5 font-grotesk text-[12px] leading-snug text-journal-ink-soft">
-                {onchain.status === "pending" && (
-                  <>
-                    <Loader2 size={11} className="mr-1 inline animate-spin" />
-                    Asking the Stellar verifier contract to check your signature…
-                  </>
-                )}
-                {onchain.status === "verified" && (
-                  <>
-                    Checked on-chain — the Stellar WebAuthn verifier contract accepted your passkey
-                    signature.{" "}
-                    <a
-                      href={onchain.explorerUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="underline decoration-journal-stamp underline-offset-2 hover:text-journal-ink"
-                    >
-                      open the verification transaction <ExternalLink size={10} className="inline" />
-                    </a>
-                  </>
-                )}
-                {onchain.status === "verified-no-tx" &&
-                  "The verifier contract accepts this signature (read-only check; no transaction was recorded)."}
-                {onchain.status === "rejected" &&
-                  "The verifier contract rejected this signature."}
-                {onchain.status === "error" &&
-                  "Couldn't reach the verifier contract — the signature is unchecked on-chain for now."}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* step 3 — keep the receipt */}
-        <div className="flex items-start gap-2.5">
-          {passkeySig ? (
-            <span className="mt-0.5 flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full border border-journal-ink/50 font-plexmono text-[9px] font-bold text-journal-ink">
-              3
-            </span>
-          ) : (
-            <span className="mt-0.5 flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full border border-journal-ink/25 font-plexmono text-[9px] text-journal-ink-soft/70">
-              3
-            </span>
-          )}
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <button
-                type="button"
-                onClick={copyLink}
-                disabled={linkState === "working"}
-                className="inline-flex min-h-[40px] items-center gap-1 font-grotesk text-sm font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp disabled:opacity-50"
-              >
-                {linkState === "copied" ? <CheckCircle2 size={13} /> : linkState === "working" ? <Loader2 size={13} className="animate-spin" /> : <Link2 size={13} />}
-                {linkState === "copied" ? "Link copied" : linkState === "failed" ? "Copy failed — try the file" : "Copy the checkable link"}
-              </button>
-              <button
-                type="button"
-                onClick={download}
-                className="inline-flex min-h-[40px] items-center gap-1 font-grotesk text-sm text-journal-ink-soft underline decoration-journal-ink/30 underline-offset-4 hover:text-journal-ink"
-              >
-                <Download size={13} />
-                {passkeySig ? "or keep the file — signed by your passport" : "or keep the file — unsigned yet"}
-              </button>
-            </div>
-            <div className="mt-2">
-              <button
-                type="button"
-                onClick={() => setAskEnabled((v) => !v)}
-                className="font-plexmono text-[11px] text-journal-ink-soft underline decoration-journal-ink/30 underline-offset-4 hover:text-journal-ink"
-              >
-                {askEnabled ? "remove the asking price" : "selling it on? attach an asking price"}
-              </button>
-              {askEnabled && (
-                <AskFields
-                  currency={piece?.currency || "GBP"}
-                  amount={askAmount}
-                  setAmount={setAskAmount}
-                  windowHours={askWindow}
-                  setWindowHours={setAskWindow}
-                />
-              )}
-            </div>
-            <p className="mt-1 font-plexmono text-[11px] leading-relaxed text-journal-ink-soft/80">
-              Opens straight into the check. No account, and it works without jejak.
-            </p>
-          </div>
-        </div>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-journal-rule pt-3">
+        <JournalButton to="/journal" className="min-h-[44px]">
+          See it in my journal
+        </JournalButton>
+        <button
+          type="button"
+          onClick={copyLink}
+          disabled={linkState === "working"}
+          className="inline-flex min-h-[44px] items-center gap-1 font-grotesk text-sm font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp disabled:opacity-50"
+        >
+          {linkState === "copied" ? <CheckCircle2 size={13} /> : linkState === "working" ? <Loader2 size={13} className="animate-spin" /> : <Link2 size={13} />}
+          {linkState === "copied" ? "Link copied" : linkState === "failed" ? "Copy failed — try the file" : "Copy the checkable link"}
+        </button>
       </div>
-
-      <details className="mt-3 font-mono text-[10px] text-journal-ink-soft">
-        <summary className="cursor-pointer select-none font-plexmono uppercase tracking-[0.12em] text-journal-ink-soft/80 hover:text-journal-ink">
-          the proof, in full
-        </summary>
-        <div className="mt-1 space-y-0.5">
-          <p className="break-all">
-            <span className="text-journal-ink-soft/70">fingerprint:</span> {sealed.hashHex}
-          </p>
-          <p className="break-all">
-            <span className="text-journal-ink-soft/70">transaction:</span> {sealed.txHash}
-          </p>
-          {sealed.direct && (
-            <p className="mt-1 font-grotesk text-[11px] leading-snug">
-              Sealed from your browser with its own testnet account — jejak&apos;s server wasn&apos;t needed.
-            </p>
-          )}
-          <p className="mt-1 font-grotesk text-[11px] leading-snug">
-            The file checks itself too:{" "}
-            <a
-              href="https://github.com/udirobert/jejak"
-              target="_blank"
-              rel="noreferrer"
-              className="underline underline-offset-2 hover:text-journal-ink"
-            >
-              clone the repo
-            </a>
-            , run{' '}
-            <span className="text-journal-ink">
-              node scripts/verify-receipt.mjs path/to/receipt.json
-            </span>{' '}
-            — or <span className="text-journal-ink">examples/sample-receipt.json</span> for the
-            signed example.
-          </p>
-        </div>
-      </details>
 
       <div className="mt-3 border-t border-dashed border-journal-rule pt-2.5">
         <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft/80">
@@ -656,6 +482,8 @@ export default function DecisionSeal({
           </button>
         </div>
       </div>
+
+
 
       {verifyResult && (
         <motion.div
@@ -713,6 +541,93 @@ export default function DecisionSeal({
           )}
         </motion.div>
       )}
+
+      <details className="mt-3 font-mono text-[10px] text-journal-ink-soft" open={passkeySig ? true : undefined}>
+        <summary className="cursor-pointer select-none font-plexmono uppercase tracking-[0.12em] text-journal-ink-soft/80 hover:text-journal-ink">
+          Proof and signing
+        </summary>
+        <div className="mt-2">
+          <PassportSign
+            embedded
+            key={sealed.hashHex}
+            recordHash={sealed.hashHex}
+            label={`${mode} decision`}
+            kind="decision"
+            onSigned={(action) => {
+              setSigVerdict(null);
+              setPasskeySig(action?.passkeySignature || null);
+            }}
+          />
+          {passkeySig && onchain && (
+            <p className="mt-1.5 font-grotesk text-[12px] leading-snug text-journal-ink-soft">
+              {onchain.status === "pending" && (
+                <>
+                  <Loader2 size={11} className="mr-1 inline animate-spin" />
+                  Asking the Stellar verifier contract to check your signature…
+                </>
+              )}
+              {onchain.status === "verified" && (
+                <>
+                  Checked on-chain — the Stellar WebAuthn verifier contract accepted your passkey
+                  signature.{" "}
+                  <a
+                    href={onchain.explorerUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline decoration-journal-stamp underline-offset-2 hover:text-journal-ink"
+                  >
+                    open the verification transaction <ExternalLink size={10} className="inline" />
+                  </a>
+                </>
+              )}
+              {onchain.status === "verified-no-tx" &&
+                "The verifier contract accepts this signature (read-only check; no transaction was recorded)."}
+              {onchain.status === "rejected" &&
+                "The verifier contract rejected this signature."}
+              {onchain.status === "error" &&
+                "Couldn't reach the verifier contract — the signature is unchecked on-chain for now."}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={download}
+            className="mt-2 inline-flex min-h-[36px] items-center gap-1 font-grotesk text-[13px] text-journal-ink-soft underline decoration-journal-ink/30 underline-offset-4 hover:text-journal-ink"
+          >
+            <Download size={13} />
+            Keep the file
+          </button>
+          <div className="mt-2 space-y-0.5">
+            <p className="break-all">
+              <span className="text-journal-ink-soft/70">fingerprint:</span> {sealed.hashHex}
+            </p>
+            <p className="break-all">
+              <span className="text-journal-ink-soft/70">transaction:</span> {sealed.txHash}
+            </p>
+            {sealed.direct && (
+              <p className="mt-1 font-grotesk text-[11px] leading-snug">
+                Sealed from your browser with its own testnet account — jejak&apos;s server wasn&apos;t needed.
+              </p>
+            )}
+            <p className="mt-1 font-grotesk text-[11px] leading-snug">
+              The file checks itself too:{" "}
+              <a
+                href="https://github.com/udirobert/jejak"
+                target="_blank"
+                rel="noreferrer"
+                className="underline underline-offset-2 hover:text-journal-ink"
+              >
+                clone the repo
+              </a>
+              , run{' '}
+              <span className="text-journal-ink">
+                node scripts/verify-receipt.mjs path/to/receipt.json
+              </span>{' '}
+              — or <span className="text-journal-ink">examples/sample-receipt.json</span> for the
+              signed example.
+            </p>
+          </div>
+        </div>
+      </details>
 
     </div>
   );

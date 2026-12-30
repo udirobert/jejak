@@ -6,6 +6,10 @@
 > to every claim, transitions were directionless fades, and `navigator.vibrate`
 > silently no-ops on iOS Safari.
 
+> **Current story and plan:** [`one-garment.md`](./one-garment.md) — buy it, wear
+> it, pass it on. It supersedes §1a where they differ: a receipt does not show
+> what was *paid*, only the price someone recorded.
+
 ## 1 · One consumer loop
 
 Everything serves one job: **"Should I buy this, and at what price does it make sense?"**
@@ -43,7 +47,7 @@ question — but it changes what the loop *produces*:
   the anti-lemons value is actually delivered, and where every recipient of a
   receipt first meets jejak. It deserves first-class consumer design, not a
   utility page.
-- **Honesty boundary, unchanged:** the receipt proves what was *paid, assumed
+- **Honesty boundary, unchanged:** the receipt proves what was *recorded, assumed
   and when* — the garment's origin story — not its wear or condition. Wear
   history is direction, not product, and no copy may imply otherwise.
 

@@ -274,12 +274,6 @@
   align-items: center;
 }
 
-.ld-tally line {
-  stroke: var(--j-ink-soft);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-
 /* hanging price tag — text is real (accessible), only the string is decorative */
 .ld-tag {
   position: absolute;
@@ -345,6 +339,7 @@
   font-variant-numeric: tabular-nums;
   min-width: 7.5ch;
   text-align: right;
+  white-space: nowrap;
   color: var(--j-stamp);
 }
 
@@ -416,21 +411,30 @@
   pointer-events: none;
 }
 
+.ld-tape-cap {
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  white-space: nowrap;
+  color: var(--j-ink-soft);
+}
 .ld-presets {
-  margin-top: 0.75rem;
+  margin: 0.5rem 0 0.75rem;
   display: grid;
-  grid-template-columns: 1fr minmax(115px, 1.6fr) 1fr;
-  gap: 0.45rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+  align-items: center;
 }
 .ld-preset {
   min-width: 0;
   min-height: 44px;
-  padding: 0.2rem 0.25rem;
+  padding: 0.2rem 0.15rem;
   border: 1px solid var(--j-rule);
   border-radius: 2px;
   background: var(--j-paper);
   font-family: var(--font-mono, monospace);
-  font-size: 11px;
+  font-size: 10px;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
   color: var(--j-ink);
   cursor: pointer;
 }
@@ -438,12 +442,6 @@
   border-color: var(--j-ink);
   background: var(--j-ink);
   color: var(--j-paper);
-}
-.ld-preset-note {
-  display: block;
-  font-size: 10px;
-  line-height: 1.25;
-  color: inherit;
 }
 .ld-preset:focus-visible {
   outline: 2px solid var(--j-stamp);
@@ -1028,3 +1026,18 @@
   .ld-stamp-lower { font-size: 8px; letter-spacing: 0.04em; padding: 0.1rem 0.2rem; }
   .ld-ticket { padding-left: 0.35rem; padding-right: 0.35rem; }
 }
+
+/* one-garment hero */
+.ld-tickets--one { grid-template-columns: 1fr; max-width: 300px; margin-left: auto; margin-right: auto; }
+.ld-tape-mark-label {
+  display: block;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--j-ink-soft, #6b6153);
+  white-space: nowrap;
+}
+.ld-chip--typical { background: var(--j-labour, #b98a2c); color: var(--j-paper, #f7f1e2); }
+.ld-verdict-detail a { color: inherit; text-decoration: underline; text-decoration-color: var(--j-stamp, #b34429); text-underline-offset: 2px; }
+.ld-eu { white-space: nowrap; }

@@ -28,7 +28,7 @@ import { deriveObservations, openThreadSummary } from "@/lib/observations";
 import { minor, receiptPieces } from "@/lib/priceDesk";
 import { delegationState } from "@/lib/delegation";
 import { listLocalDecisions } from "@/lib/decisionReceipt";
-import ShelfReceiptActions from "@/components/journal/ShelfReceiptActions";
+import GarmentCard from "@/components/journal/GarmentCard";
 import PaymentsSection from "@/components/journal/PaymentsSection";
 import { toast } from "sonner";
 
@@ -86,38 +86,45 @@ function WatchingSection({ items }) {
 
 function LocalDecisionsSection({ localDecisions, poolCalls }) {
   if (localDecisions.length === 0 && poolCalls.length === 0) return null;
+  // Buy-mode records with an envelope are the garment cards; anything older or
+  // trader-side keeps a plain row.
+  const isGarment = (d) => d.mode === "buy" && d.envelope;
+  const dateText = (d) => new Date(d.sealedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   return (
-    <section aria-label="Your decisions" className="mt-6 border border-dashed border-journal-rule bg-journal-card p-4">
-      <p className="font-plexmono text-[11px] uppercase tracking-[0.16em] text-journal-stamp">Your decisions</p>
+    <section aria-label="Your things" className="mt-6 border border-dashed border-journal-rule bg-journal-card p-4">
+      <p className="font-plexmono text-[11px] uppercase tracking-[0.16em] text-journal-stamp">Your things</p>
       <p className="mt-1 font-grotesk text-[12px] text-journal-ink-soft">
-        Kept on this device only — the calls you made and the scenarios you sealed, so you can pick them back up.
+        Kept on this device only — the records you made and the things you bought.
       </p>
       {localDecisions.length > 0 && (
-        <ul className="mt-3 space-y-1.5">
+        <ul className="mt-3 space-y-3">
           {localDecisions.slice(0, 6).map((d) => (
-            <li key={d.hashHex} className="flex flex-wrap items-baseline gap-x-2 border-t border-dotted border-journal-rule pt-1.5 text-sm">
-              <span className="font-medium text-journal-ink">{d.pieceName || "Unnamed piece"}</span>
-              <span className="font-grotesk text-[13px] text-journal-ink-soft">
-                {d.mode} · {decisionLine(d)}
-              </span>
-              <span className="ml-auto font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-ink-soft">
-                sealed {new Date(d.sealedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
-                {d.explorerUrl && (
-                  <>
-                    {" · "}
-                    <a
-                      href={d.explorerUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="underline decoration-journal-stamp/40 underline-offset-2 hover:text-journal-stamp"
-                    >
-                      proof ↗
-                    </a>
-                  </>
-                )}
-              </span>
-              <ShelfReceiptActions decision={d} />
-            </li>
+            isGarment(d) ? (
+              <GarmentCard key={d.hashHex} decision={d} />
+            ) : (
+              <li key={d.hashHex} className="flex flex-wrap items-baseline gap-x-2 border-t border-dotted border-journal-rule pt-1.5 text-sm">
+                <span className="font-medium text-journal-ink">{d.pieceName || "Unnamed piece"}</span>
+                <span className="font-grotesk text-[13px] text-journal-ink-soft">
+                  {d.mode} · {decisionLine(d)}
+                </span>
+                <span className="ml-auto font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-ink-soft">
+                  recorded {dateText(d)}
+                  {d.explorerUrl && (
+                    <>
+                      {" · "}
+                      <a
+                        href={d.explorerUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline decoration-journal-stamp/40 underline-offset-2 hover:text-journal-stamp"
+                      >
+                        record ↗
+                      </a>
+                    </>
+                  )}
+                </span>
+              </li>
+            )
           ))}
         </ul>
       )}
@@ -295,13 +302,6 @@ function EntrySheet({ scan, onClose, onOpenJourney }) {
                 pieces: [{ name: scan.product_name, brand: scan.brand || "", price: minor(scan.price), quantity: 1, currency: scan.currency, source: "journal" }],
               }}>
                 Check the price
-              </JournalButton>
-              <JournalButton variant="secondary" to="/market" state={{
-                desk: "journal",
-                mode: "resell",
-                pieces: [{ name: scan.product_name, brand: scan.brand || "", price: minor(scan.price), quantity: 1, currency: scan.currency, source: "journal" }],
-              }}>
-                Sell it on
               </JournalButton>
             </>
           )}
@@ -598,6 +598,31 @@ export default function Journal() {
   }
 
   if (!isAuthenticated) {
+    const hasLocal = localDecisions.length > 0 || poolCalls.length > 0;
+    // With things already kept on this device, the journal is the journal —
+    // signing in becomes a quiet offer at the foot, not a wall up front.
+    if (hasLocal) {
+      return (
+        <ScreenShell section="Journal">
+          <div className="px-5 pt-6 lg:px-10 lg:pt-10">
+            <h1 className="font-serif-display text-5xl text-journal-ink" style={displayFont}>Your journal</h1>
+            <LocalDecisionsSection localDecisions={localDecisions} poolCalls={poolCalls} />
+            <PaymentsSection />
+            <WatchingSection items={watchItems} />
+            <p className="mt-6 pb-16 font-grotesk text-[13px] text-journal-ink-soft">
+              <button
+                type="button"
+                onClick={navigateToLogin}
+                className="font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp"
+              >
+                Sign in
+              </button>{" "}
+              to keep traces and letters too.
+            </p>
+          </div>
+        </ScreenShell>
+      );
+    }
     return (
       <ScreenShell section="Journal">
         <div className="flex flex-1 flex-col items-start justify-center px-5 py-24 lg:px-10">
@@ -653,6 +678,8 @@ export default function Journal() {
           <JournalButton to="/trace">Trace something</JournalButton>
         </div>
 
+        <LocalDecisionsSection localDecisions={localDecisions} poolCalls={poolCalls} />
+
         <WatchingSection items={watchItems} />
 
         {receiptParam && (
@@ -661,7 +688,6 @@ export default function Journal() {
           </div>
         )}
 
-        <LocalDecisionsSection localDecisions={localDecisions} poolCalls={poolCalls} />
           <PaymentsSection />
 
         {observations.length > 0 && (

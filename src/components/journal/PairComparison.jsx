@@ -45,7 +45,7 @@ function Ticket({ t }) {
 // alternative only copies its delivered total into the existing scenario.
 export default function PairComparison({ label = "Compare pairs" }) {
   const { featuredBuy, setFeaturedBuy } = useApp();
-  const altWears = featuredBuy?.alternativeWears ?? defaultScenario(item, null).alternativeWears;
+  const altWears = featuredBuy?.alternativeWears ?? featuredBuy?.wears ?? defaultScenario(item, null).wears;
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState(pairTickets[0]);
   const [applied, setApplied] = useState(null);
@@ -62,7 +62,9 @@ export default function PairComparison({ label = "Compare pairs" }) {
   const ghostTicket = drag.ghost ? pairTickets.find((t) => t.id === drag.ghost.key) : null;
 
   const apply = () => {
-    setFeaturedBuy((prev) => ({ ...prev, alternativeCost: delivered }));
+    // Comparing needs a total AND an expected wear count — the shopper's own
+    // wears are the honest default for the alternative.
+    setFeaturedBuy((prev) => ({ ...prev, alternativeCost: delivered, alternativeWears: prev.alternativeWears ?? prev.wears ?? altWears }));
     setApplied(delivered);
   };
 
@@ -157,7 +159,7 @@ export default function PairComparison({ label = "Compare pairs" }) {
                       <Link to={featuredPaths.market} className="fl-link">See comparison →</Link>
                     </p>
                   ) : (
-                    <p className="pair-note">Your estimate stays at {altWears} {altWears === 1 ? "wear" : "wears"}. Only the alternative total changes.</p>
+                    <p className="pair-note">It is compared at {altWears} {altWears === 1 ? "wear" : "wears"}, same as your estimate.</p>
                   )}
                 </>
               ) : (

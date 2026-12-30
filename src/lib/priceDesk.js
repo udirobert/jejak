@@ -1,3 +1,5 @@
+import { typicalLife } from "./garmentLife.js";
+
 // Prices are integer minor units throughout the desk. Never convert a listing
 // just because the visitor changed the currency on another screen.
 export function minor(value) {
@@ -139,16 +141,28 @@ export function defaultScenario(piece, soldMedian) {
 }
 
 
+// The shopper's starting point: no invented alternative, and wears at the
+// garment type's typical life when we know it (docs/one-garment.md).
+export function shopperScenario(piece, soldMedian) {
+  return {
+    ...defaultScenario(piece, soldMedian),
+    wears: typicalLife(piece)?.wears ?? 20,
+    alternativeCost: null,
+    alternativeWears: null,
+    upkeep: 0,
+  };
+}
+
 // Net resale is the user's after-fee assumption, never an asking price.
 // Unknown delivery blocks every downstream amount, including cost per wear.
-export function trueCost({ price, shipping, netResale, wears }) {
-  if (![price, netResale, wears].every(Number.isSafeInteger) ||
+export function trueCost({ price, shipping, netResale, wears, upkeep = 0 }) {
+  if (![price, netResale, wears, upkeep].every(Number.isSafeInteger) || upkeep < 0 || upkeep > 999999999 ||
       price < 1 || price > 999999999 || netResale < 0 || netResale > 999999999 ||
       wears < 1 || wears > 10000) return null;
   if (shipping == null) return { delivered: null, adjusted: null, perWear: null };
   if (!Number.isSafeInteger(shipping) || shipping < 0 || shipping > 999999999) return null;
   const delivered = price + shipping;
-  const adjusted = delivered - netResale;
+  const adjusted = delivered + upkeep - netResale;
   const perWear = Math.round(Math.abs(adjusted) / wears);
   return { delivered, adjusted, perWear: adjusted < 0 && perWear ? -perWear : perWear };
 }
@@ -175,7 +189,7 @@ export function wearDecision(scenario) {
   if (!comparison) return null;
   const { alternativeCost, alternativeWears, wears, netResale } = scenario;
   const budget = alternativeCost * wears;
-  const ceiling = Math.floor(budget / alternativeWears) + netResale;
+  const ceiling = Math.max(0, Math.floor(budget / alternativeWears) + netResale - (scenario.upkeep ?? 0));
   // At exact equality the alternative is not yet cheaper.
   const flip = cost.adjusted > 0 ? Math.floor(budget / cost.adjusted) + 1 : null;
   return { ...comparison, ceiling, exact: budget % alternativeWears === 0, flip };

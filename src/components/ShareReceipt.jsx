@@ -88,7 +88,7 @@ export default function ShareReceipt() {
       const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
       const file = new File([blob], "jejak-receipt.png", { type: "image/png" });
       const shareData = {
-        title: "Jejak — the fit check with receipts",
+        title: "Jejak — buy it, wear it, pass it on",
         text: challenge,
         files: [file],
       };

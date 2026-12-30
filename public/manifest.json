@@ -1,7 +1,7 @@
 {
-  "name": "Jejak — the fit check with receipts",
+  "name": "Jejak — buy it, wear it, pass it on",
   "short_name": "Jejak",
-  "description": "Scan before you buy, guess what the label hides, and compare the evidence-backed reveal with the crowd.",
+  "description": "What will each wear really cost? Find out before you buy, and keep a dated record for the day you sell.",
   "start_url": "/trace",
   "display": "standalone",
   "orientation": "portrait",

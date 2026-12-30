@@ -582,7 +582,7 @@
 .bd-headline {
   margin: 0;
   font-family: var(--font-display, "Fraunces", serif);
-  font-size: clamp(26px, 3vw, 34px);
+  font-size: clamp(34px, 4.5vw, 44px);
   line-height: 1.12;
   color: var(--j-ink);
 }
@@ -663,6 +663,20 @@
 }
 .fd-stamp-hid { visibility: hidden; }
 .bd-row-open .bd-row-val { color: var(--j-ink); }
+/* not comparing: the per-wear figure is already the headline — the row is
+   just the one editable line plus its door */
+.bd-row-compact { min-height: 44px; }
+.bd-row-compact .bd-row-val { font-size: 14px; color: var(--j-ink); }
+.bd-row-change {
+  flex: 0 0 auto;
+  margin-left: auto;
+  align-self: center;
+  font-family: var(--font-body, "Schibsted Grotesk", sans-serif);
+  font-size: 13px;
+  color: var(--j-ink-soft);
+}
+.bd-row:hover .bd-row-change, .bd-row-open .bd-row-change { color: var(--j-stamp); }
+.bd-eu { white-space: nowrap; }
 
 .bd-editor {
   padding: 2px 2px 10px 20px;
@@ -785,3 +799,72 @@
 @media (prefers-reduced-motion: reduce) {
   .bd-prompt-in { transition: none; }
 }
+
+/* one-garment buy view */
+.bd-ask { margin: 14px 0 4px; }
+.bd-ask-q {
+  margin: 0 0 8px;
+  font-family: var(--font-body, "Schibsted Grotesk", sans-serif);
+  font-size: 15px;
+  color: var(--j-ink);
+}
+.bd-ask-cap { font-size: 12px; color: var(--j-ink-soft); }
+.bd-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.bd-chip {
+  min-height: 40px;
+  border: 1px solid var(--j-rule);
+  font-family: var(--font-body, "Schibsted Grotesk", sans-serif);
+  font-size: 13px;
+  color: var(--j-ink-soft);
+  background: transparent;
+  cursor: pointer;
+}
+.bd-chip:hover { color: var(--j-ink); }
+.bd-chip-on, .bd-chip[aria-pressed="true"] { background: var(--j-ink); color: var(--j-paper); border-color: var(--j-ink); }
+.bd-chip:focus-visible { outline: 2px solid var(--j-stamp); outline-offset: 2px; }
+.bd-ask .bd-wears { margin-top: 10px; }
+.bd-answer { position: relative; }
+/* absolute next to the headline — appearing or leaving never moves the page */
+.bd-answer-stamped { padding-right: 76px; }
+.bd-wornwell {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1.5px solid var(--j-materials, #4a7a4e);
+  color: var(--j-materials, #4a7a4e);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.bd-support-link { color: inherit; text-decoration: underline; text-decoration-color: var(--j-stamp); text-underline-offset: 2px; }
+.bd-compare-link {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-top: 1px solid var(--j-rule);
+  font-family: var(--font-body, "Schibsted Grotesk", sans-serif);
+  font-size: 13px;
+  text-align: left;
+  color: var(--j-ink-soft);
+  background: transparent;
+  cursor: pointer;
+}
+.bd-compare-link:hover { color: var(--j-ink); text-decoration: underline; text-decoration-color: var(--j-stamp); text-underline-offset: 3px; }
+.bd-compare-link:focus-visible { outline: 2px solid var(--j-stamp); outline-offset: -2px; }
+.bd-garment { display: block; margin-top: 10px; }
+.bd-garment-sel {
+  display: block;
+  margin-top: 4px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--j-rule);
+  background: transparent;
+  font-family: var(--font-body, "Schibsted Grotesk", sans-serif);
+  font-size: 14px;
+  color: var(--j-ink);
+}
+.fd-flag-label { font-size: 7px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--j-ink-soft); }

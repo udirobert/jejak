@@ -81,6 +81,7 @@ function citeRow(row) {
 // Mode-relevant inputs only, all integer minor units or unitless counts.
 // Everything here is either an observed citation or a labelled assumption —
 // the `observed` flag on the record says which the headline price is.
+/** @returns {any} */
 function sealedInputs(mode, scenario) {
   if (mode === "buy") {
     return {
@@ -92,6 +93,8 @@ function sealedInputs(mode, scenario) {
       alternative_wears: int(scenario.alternativeWears),
       cost_stage: int(scenario.stage),
       offer_id: scenario.offerId || null,
+      // Only when used, so receipts without upkeep keep their exact v1 shape.
+      ...(int(scenario.upkeep) > 0 ? { assumed_upkeep_minor: scenario.upkeep } : {}),
     };
   }
   if (mode === "resell") {
