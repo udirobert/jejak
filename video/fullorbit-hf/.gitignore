@@ -1,0 +1,19 @@
+# The recipe is tracked — compositions, fonts, cards. What the recipe
+# produces is not: footage captures, TTS output, transcripts, renders.
+assets/seg-*.webm
+assets/L*.mp3
+assets/vo-full.wav
+assets/music-loop.wav
+assets/music-long.wav
+assets/transcript*.json
+assets/caption-words.json
+assets/specimen-crop.png
+assets/pop.mp3
+assets/click.mp3
+assets/click-soft.mp3
+assets/riser.mp3
+assets/impact-bass-*.mp3
+.hyperframes/
+*.mp4
+node_modules/
+assets/music-bed-96.wav
