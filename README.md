@@ -13,6 +13,27 @@ Built with **Base44**. The frontend, data, auth, AI, automations and hosting all
 
 ## Stellar Hacks: Full Orbit — verifiable decision receipts
 
+### Verify it yourself — five minutes, no account, no trust
+
+| # | Check | Time | What it proves |
+|---|---|---|---|
+| 1 | **Open the sample receipt link**: [the passkey-signed receipt, checking itself](https://jejak.base44.app/verify#r=H4sIAAAAAAAAE6VW227juhX9FYIPPS0qJ5Js-aKDoohzcZybJ3Zixy4KgSK3LcYUqSEp28ogQB_7XPQLz5ccULYzmTN9q58s7s194dprkd_wK7ySdaKBAi9sslQ6JxbH--UTBpQbruQJyA0IVcDJJsAePnjj-BtmYNZJrhjgGKdlhT3MuKGC8Bw0jvEEiACGNFClGVJLRFBRapoRA41jcGQoSKK5ipHNAHFZlNZ47j_XCDacgaSAUmK4QUSy2omqvCgtMLQBzTi1iFhkgAhkeQ4n6MyYMi8sV9IgoqHe4sygfzFIbSX67V__RTbjBnGDpLKIsA2n4LnyNLiAXEkPKY1yotdgESOWnGAPH8txracgaebsxn0Rs06oKqXFse_VXzkwTmSSc6k0jmUphIeNEuyTW_35s9-7hym3wBK1XMLH3jWXDMdYgyVcYA8XmlNIuElUakBvgOHY6hLePbw_wroqYUFLYvkGEqssEcc0YeS7Mj-Zt0C0wXFYV2_KHFgiwSYaDBFw3PbJ-MmfKmMTY8kKcBx4mIHgG9DVcVOrF3mYW8iTfcmH5ajnSqhbTDj76DwHmylWV-9QJpobJXGMl5rQPaL7ZWAohaXSgLQqJeNy9WuN86eeUD0xCBi3JBWAViBBc4qWiguvxv0TvD-gi1NNJGsUZSq4yYChuvJ6_I7dISXrfPvZBoZoBnQNzAWDesCIRFwyKEAykBbBjuSFgH1iglwU9LVUFrCHHXCJO0YcY2M5XYNGf_2e6rd__wcdzh1JsGgPiocYdxUzlFYf5hqWOr2EDWhE0NeSCG4rN82s1CTl9ZehSgN-93DB4TDPrmUc47uSVuhPaE7W2MO01BokrXCMB_0v2MMOKTwaDxv9u7PG-eip4ft-IwjH2MOS5PDDfjTSfMUlEeiilCuiAUytHm6Ak8Nx4RgHHXQBFIV-2P5uLrXAMc6sLUx8eipKWhHJKrI-oSo_LbRiJbXmVB0SNJReEclpgyprlWywY75GKghd_31DNCfS_q3ZC9udKAo6fids9rBjYKlrwD9oVZ--_XlU32vdU5oltircjlpQWHKUseQoYy4qzSAnyQa0s_wsp7WKHvbXcut6bwRhIwyfwjAOOnHUOQlbwQJ7-KBwNZvZa2mcLhzKajcdsz6z5EfGF6Brmh79gzDycKqBrBPYgDxSOAo9TDMgRS3ZnwLgDy4DSyhwweXqs4C8f7b_UNMfMzdD_92pWka4TNQyoaWxilWuYJORMGonGexwjGmn02m1g1bLT_2gx8Jeh4atXhCFHRq0WUhgybpdFpConS7ZsteMoMn81jLoBU3aDUKKPZwRkyW1Arp4RCrJKRFoDVXDKO3ujJvJ6MHdRQf2uqsM5ZCnoGveOJTr2wVtuc0QkRUytX40jNVcrviyQtwxOQdpiZMkB6YFIYhOLBgroUZLgt0qvXa34N6Ing5GJ3K5Os7R_eX9KLk-m1yjP0-uzxph1P6LG8Nd4jrBMW6Rdito-q202-q2IpKyIKLtlASkGYVhNwx96PkphE1Im8sw8CO2pAH4tB1SCFhKQ-xhAWwFe3D8bivyMOwKoTToP9Ds0MUJ7ArQ9vTodXro6tTuTv_vatwcGL6SxJYaDI7_8Q0fDmILKSltJhsFMabG6-jWqAlDNTgh5UQMnWzks-nNsPjyNLmH3UVnZ6b5ZLVdVZfPo5aTkaJ22hMvJQZarRNSFO7edKJOb8FpWv_2afa1P6lMG65C-yW_5m-jcteed9uaTMvs_rnKZ4_6eTq5828ebCfsgr8pJl8ymIqb5HUp1hfPu3Jz7z9eNvM07M0mtv8mho_Yw64TVywlVukLd7_E-KlY2KeoXH0ZRWQ2eunnohMkxUXrtmo2H9-SfiNdjfTLqJx1z9hZ_XNdCw7SughubnGMobrx4aUvhq-Ks3DK5y9Tnwxa5SKc-kO-5fMwy9LBTqQ5q33g4mE99hdXj012vbi0cxZaPV2r1liO79i0tyDiZjttzqO76XhOXvtXo6viajRgT6wammHeq8iMFSkftod55rPr_tuIdzckn36dz0w5z6_eFk-P_l1-taXnzv-hSpsPb0_Nm2IRinL4WuTz2e5tMdnytDlWi5ebJQmnEQ16r_NZtJzn0-V8Nl4vZuMlGUyrxcTlGW-Gg2jDzvuvaRhs5y83Yjh4MGQ2LdnlOGODq9tnvzcaDq7kfCZK2nxczSd9fzELtungyl9MWqvncCqGg-_1LsLe5i5n5q4psrnoCzi_qdX_OGA1DZ_Ph2f5w2Zw1Srno-qilSwvb2f3m_UiyrtnRXDbuNgNw-656Gy7S7U645dnu8fN4nx9d7N6HN3y7HH89dJ_FueLhd2eD6ssfHhbPQ_Jdbq29PmQDdjZ_9D7bhy0TnqdjtN7mhEhQK4gSXn9rHEydlxzL5rPsnUQDEQM0mSL0sqCOTxuAX10h0wBZG3QUmn3CqFWVPvX7_Eh__7P998BTcKuewoMAAA) — no buttons, the checks land one at a time | 20s | Verification is account-free, browser-local, and reads only public ledger + verifier contracts — it would pass with jejak gone |
+| 2 | `git clone` → `node scripts/verify-receipt.mjs examples/sample-receipt.json` | 30s | All five checks pass offline-capable: fingerprint, ledger memo, registry-contract entry, passkey signature offline, same signature on-chain — zero dependencies, not even the SDK |
+| 3 | Open the [Price Desk](https://jejak.base44.app/market?piece=lucy-yak-original), press **Seal this decision**, then **check the fingerprint**, then **change one penny** | 90s | The live end-to-end loop: seal → anchor → verify → tamper-evidence, driven entirely from your browser |
+| 4 | Click any transaction hash in the [proof table](#proof-a-judge-can-check) below | 30s | On-chain evidence is real testnet activity inside the hackathon window, inspectable on a public explorer |
+| 5 | Open [`contract/jejak-receipt-registry`](./contract/jejak-receipt-registry) — ~200 lines of Rust, `anchor(hash)` / `check(hash)` | 2min | The contract written for this hackathon is small enough to read in one sitting |
+
+### Architecture at a glance
+
+| Layer | What runs | Where |
+|---|---|---|
+| Consumer surfaces | Price Desk, verify ceremony, Atlas/globe, journal — Base44-hosted React | `src/pages`, `src/components/journal` |
+| Receipt protocol | Canonical `jejak.decision.v1` record → SHA-256 fingerprint, self-contained envelope, gzip+base64url share link (hash fragment, never touches a server) | `src/lib/decisionReceipt.js`, `src/lib/receiptLink.js` |
+| Anchoring | Browser-direct memo tx + registry-contract write, browser's own friendbot-funded keypair — no jejak backend | `src/lib/stellarDirect.js` |
+| Verification | Horizon memo read + registry `check()` + passkey ECDSA offline + on-chain simulation against OpenZeppelin's deployed verifier | `scripts/verify-receipt.mjs`, `src/lib/stellarDirect.js` |
+| Contracts | **Ours:** receipt-registry `CAO4SIOF…RQY6M` · **Composed:** OpenZeppelin WebAuthn/secp256r1 verifier `CC7EKIHQ…OM3F`, Protocol 27 passkey smart accounts, CAP-23 claimable balances | `contract/`, `src/lib/` |
+
+
 **Demo video (95s, live production app):** https://youtu.be/wEX8wc8bXB0
 
 **Try it in one minute, no account:** open the [Price Desk](https://jejak.base44.app/market?piece=lucy-yak-original), change any assumption, then press **Seal this decision**. The exact scenario — prices, your assumptions, the verdict, the dated evidence behind it — freezes into a canonical `jejak.decision.v1` record whose SHA-256 is written to Stellar testnet as a transaction memo hash. Then press **check the fingerprint**: the receipt re-hashes to what the ledger holds. Press **change one penny**: it doesn't. The seal says what you assumed, not what is true — that distinction is the product.
@@ -35,7 +56,7 @@ Under every seal the app offers a **passport co-sign**: your passkey signs the f
 
 **Stellar pieces it uses:** our receipt-registry contract, OpenZeppelin's WebAuthn verifier, passkey smart accounts deployed from the OpenZeppelin Protocol 27 WASM with fee-sponsored deployment, sub-cent transactions that make per-record anchoring viable at consumer scale, and CAP-23 claimable balances (the wager's pots).
 
-**Proof a judge can check** (Stellar testnet, inside the hackathon window):
+#### Proof a judge can check (Stellar testnet, inside the hackathon window):
 
 | What | Transaction | Ledger |
 |---|---|---|
