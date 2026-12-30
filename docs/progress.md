@@ -277,3 +277,12 @@ Mobile (390px emulation): adjust teaser no longer orphans mid-phrase
 inputs 32px hit height. Verdict-first hierarchy holds on phones; the
 shell has always been mobile-first (bottom tab bar). Untested on a
 physical device as of this note — slider feel is the open question.
+
+## Consolidation correction (Dec 30) — payments live in the journal, not a fifth room
+
+Design review caught the /escrow page as structural duplication: the receipt's settlement state belongs beside the receipts it settles. Corrected and production-verified:
+
+- `/journal` carries the **your payments** section adjacent to the shelf — buyer escrows with countdowns/pull-back, seller collections — collapsing to nothing on devices with no payment life.
+- `/escrow` now redirects to `/journal`; `/verify` returned to pure stranger ceremony (the seller-collections block removed — the seller is never a stranger, they have a journal).
+- Production verification: 6/6 consolidation checks + 3/3 collapse checks — quiet journals render no chrome, keyed journals show the section, seller discovery works from the journal, redirect confirmed.
+
