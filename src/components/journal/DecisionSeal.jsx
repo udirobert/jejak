@@ -18,7 +18,6 @@ import { encodePayTerms, payoutKeypair } from "@/lib/escrowPay";
 import { vibrate } from "@/lib/haptics";
 import AskFields from "./AskFields";
 import Stamp from "./Stamp";
-import MarginNote from "./MarginNote";
 import PassportSign from "./PassportSign";
 
 // The decision receipt — sealing a Price Desk scenario.
@@ -42,7 +41,6 @@ export default function DecisionSeal({
   cited,
   observed,
   evidenceKind,
-  onSealChange,
 }) {
   const reduce = useReducedMotion();
   const [busy, setBusy] = useState(false);
@@ -193,7 +191,6 @@ export default function DecisionSeal({
         // Local history is a convenience; the sealed receipt above is the record.
       }
       vibrate([0, 30, 40, 60]);
-      onSealChange?.(true);
     } catch (e) {
       setError(
         e?.message ||
@@ -400,28 +397,17 @@ export default function DecisionSeal({
   if (!sealed) {
     return (
       <div
-        className={`mt-3 border border-dashed border-journal-rule p-3 transition-colors ${
-          busy
-            ? "relative z-50 border-journal-stamp/50 bg-journal-card shadow-[0_18px_50px_-18px_rgba(30,27,22,0.5)]"
-            : "bg-journal-card/60"
+        className={`mt-2 transition-colors ${
+          busy ? "relative z-50" : ""
         }`}
       >
         {focusScrim}
-        <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft">
-          Seal this decision
-        </p>
-        <p className="mt-1 font-grotesk text-[13px] leading-relaxed text-journal-ink-soft">
-          Everything on this desk is yours to change — sealing is the one act that isn&apos;t. I
-          freeze this exact scenario — the prices, your assumptions, the verdict — and write its
-          fingerprint to a public ledger nobody can edit. It says what you assumed, not what is
-          true.
-        </p>
-        <div className="mt-2.5 flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <button
             type="button"
             onClick={seal}
             disabled={busy}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[2px] border border-journal-stamp px-4 py-2 font-grotesk text-sm font-medium text-journal-stamp transition hover:-translate-y-px hover:bg-journal-stamp hover:text-journal-paper disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[2px] bg-journal-ink px-4 py-2 font-grotesk text-sm font-medium text-journal-paper shadow-[3px_3px_0_0_var(--j-stamp)] transition hover:-translate-y-px disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
           >
             {busy ? <Loader2 size={14} className="animate-spin" /> : <Fingerprint size={14} />}
             {busy ? "Sealing…" : "Seal this decision"}
@@ -431,9 +417,12 @@ export default function DecisionSeal({
             onClick={() => setShowJson((v) => !v)}
             className="min-h-[44px] font-grotesk text-sm text-journal-ink-soft underline underline-offset-4 hover:text-journal-ink"
           >
-            {showJson ? "Hide the record" : "Read what would be sealed"}
+            {showJson ? "Hide the record" : "See the record"}
           </button>
         </div>
+        <p className="mt-1 font-grotesk text-[12px] leading-relaxed text-journal-ink-soft">
+          Locks these numbers on a public ledger. It proves what you assumed, not what&apos;s true.
+        </p>
         {error && (
           <p className="mt-2 font-grotesk text-sm text-journal-stamp">{error}</p>
         )}
@@ -454,8 +443,7 @@ export default function DecisionSeal({
             Sealed · this exact scenario
           </p>
           <p className="mt-1 font-grotesk text-[13px] leading-relaxed text-journal-ink">
-            Edit the desk all you like — this seal belongs to the scenario as it was. Three steps
-            make it yours:
+            Yours in three steps.
           </p>
         </div>
         <Stamp
@@ -485,11 +473,7 @@ export default function DecisionSeal({
             >
               open the transaction <ExternalLink size={11} />
             </a>
-            {sealed.direct && (
-              <p className="mt-1 font-grotesk text-[11px] leading-snug text-journal-ink-soft">
-                Sealed from your browser with its own testnet account — jejak&apos;s server wasn&apos;t needed.
-              </p>
-            )}
+
           </div>
         </div>
 
@@ -602,27 +586,7 @@ export default function DecisionSeal({
               )}
             </div>
             <p className="mt-1 font-plexmono text-[11px] leading-relaxed text-journal-ink-soft/80">
-              Buying with someone else&apos;s money — or ever planning to resell? Send them the
-              link. It opens straight into the check — no account, no upload; the receipt travels
-              inside the link itself, and the check asks the public ledger, not jejak. It still
-              passes if jejak is gone.
-            </p>
-            <p className="mt-1 font-plexmono text-[11px] leading-relaxed text-journal-ink-soft/80">
-              The file checks itself too:{" "}
-              <a
-                href="https://github.com/udirobert/jejak"
-                target="_blank"
-                rel="noreferrer"
-                className="underline underline-offset-2 hover:text-journal-ink"
-              >
-                clone the repo
-              </a>
-              , run{' '}
-              <span className="text-journal-ink">
-                node scripts/verify-receipt.mjs path/to/receipt.json
-              </span>{' '}
-              — or <span className="text-journal-ink">examples/sample-receipt.json</span> for the
-              signed example.
+              Opens straight into the check. No account, and it works without jejak.
             </p>
           </div>
         </div>
@@ -638,6 +602,28 @@ export default function DecisionSeal({
           </p>
           <p className="break-all">
             <span className="text-journal-ink-soft/70">transaction:</span> {sealed.txHash}
+          </p>
+          {sealed.direct && (
+            <p className="mt-1 font-grotesk text-[11px] leading-snug">
+              Sealed from your browser with its own testnet account — jejak&apos;s server wasn&apos;t needed.
+            </p>
+          )}
+          <p className="mt-1 font-grotesk text-[11px] leading-snug">
+            The file checks itself too:{" "}
+            <a
+              href="https://github.com/udirobert/jejak"
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-2 hover:text-journal-ink"
+            >
+              clone the repo
+            </a>
+            , run{' '}
+            <span className="text-journal-ink">
+              node scripts/verify-receipt.mjs path/to/receipt.json
+            </span>{' '}
+            — or <span className="text-journal-ink">examples/sample-receipt.json</span> for the
+            signed example.
           </p>
         </div>
       </details>
@@ -724,9 +710,6 @@ export default function DecisionSeal({
         </motion.div>
       )}
 
-      <div className="mt-2">
-        <MarginNote tone="stamp">what you assumed, kept honest</MarginNote>
-      </div>
     </div>
   );
 }

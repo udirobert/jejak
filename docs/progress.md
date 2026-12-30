@@ -286,3 +286,11 @@ Design review caught the /escrow page as structural duplication: the receipt's s
 - `/escrow` now redirects to `/journal`; `/verify` returned to pure stranger ceremony (the seller-collections block removed — the seller is never a stranger, they have a journal).
 - Production verification: 6/6 consolidation checks + 3/3 collapse checks — quiet journals render no chrome, keyed journals show the section, seller discovery works from the journal, redirect confirmed.
 
+
+## Price Desk consolidation (Dec 30) — one answer, one slider, one act
+
+Repeated user feedback: the desk was too verbose. The buy view now leads with a single verdict line ("Worth it after 52 wears"), the curve, one wears slider and the seal button, all inside the first phone viewport. Price inputs, comparisons and tools fold into three disclosures: *Change the numbers*, *N comparisons*, *More*.
+
+- Visible words at 390px: featured dungarees 249 → 79, default desk 552 → 97.
+- Removed: the sticky verdict bar, seal teaser banner, cost-stage slider, shopping-brief form, shortcut chips and undo. Resell and Stock moved into *More*.
+- The sealed record format is unchanged. The v8 film still shows the previous desk layout.

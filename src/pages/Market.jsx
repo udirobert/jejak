@@ -213,7 +213,6 @@ function MarketDesk() {
   const location = useLocation();
   const albumRail = useAlbumRail();
   const reduce = useReducedMotion();
-  const tickStage = useSliderTick(1);
   const tickPrice = useSliderTick(500); // £5 detents on the price slider
   const { product, market, photo, customPrice, featuredBuy, setFeaturedBuy, reset } = useApp();
   const { isAuthenticated } = useAuth();
@@ -260,7 +259,6 @@ function MarketDesk() {
   const [excluded, setExcluded] = useState({}); // pieceKey -> Set(ids)
   const [overridesByKey, setOverridesByKey] = useState({});
   const [featuredOfferId, setFeaturedOfferId] = useState(null); // featured buy offer selection — page-local, never persisted
-  const [lastEdit, setLastEdit] = useState(null); // originating featured patch, for undo validity
   const [staged, setStaged] = useState(null); // {forKey, rows, skipped}
   const [rowQuery, setRowQuery] = useState("");
   const [importError, setImportError] = useState(null);
@@ -272,6 +270,7 @@ function MarketDesk() {
   const composeToken = useRef(0);
   const importToken = useRef(0);
   const fileInput = useRef(null);
+  const nameInput = useRef(null);
   const stagedRef = useRef(null);
 
   const piece = pieces[Math.min(activeIdx, Math.max(pieces.length - 1, 0))] ?? null;
@@ -286,6 +285,10 @@ function MarketDesk() {
     if (piece.source === "sample") return [...sampleRows(piece, "ask"), ...sampleRows(piece, "sold")];
     return [];
   }, [hasRealEvidence, importedRows, piece]);
+
+  // The sheet's merged comparison list shows every row the desk knows —
+  // imported, snapshot or sample — before exclusion.
+  const listRows = piece ? (evidenceOnly ? importedRows : baseRows) : [];
 
   // Excluded rows are out of the scale, the benchmark and the trail entirely.
   const visibleRows = useMemo(
@@ -309,6 +312,7 @@ function MarketDesk() {
   // AppContext (memory only — a reload resets them, never a stored value).
   const featuredBuyMode = piece === featuredDungarees && mode === "buy";
   const focusBuy = featuredBuyMode && !evidenceOnly;
+  const buyDesk = !!piece && mode === "buy" && !evidenceOnly;
   const overrides = featuredBuyMode ? featuredBuy : (overridesByKey[scenarioKey] || {});
   // The resell desk inherits the buy desk's delivered cost as its default
   // acquisition figure; unknown delivery means the user must enter it.
@@ -326,7 +330,6 @@ function MarketDesk() {
       const rest = { ...patch };
       delete rest.offerId;
       setFeaturedBuy((prev) => ({ ...prev, ...rest }));
-      setLastEdit(patch);
       return;
     }
     setOverridesByKey((prev) => ({
@@ -338,7 +341,6 @@ function MarketDesk() {
     if (featuredBuyMode) {
       setFeaturedOfferId(null);
       setFeaturedBuy({});
-      setLastEdit(null);
       return;
     }
     setOverridesByKey((prev) => ({ ...prev, [scenarioKey]: {} }));
@@ -419,6 +421,13 @@ function MarketDesk() {
     if (staged) stagedRef.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
   }, [staged, reduce]);
 
+  useEffect(() => {
+    if (addingPiece) {
+      nameInput.current?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+      nameInput.current?.focus({ preventScroll: true });
+    }
+  }, [addingPiece, reduce]);
+
   const onFiles = async (event) => {
     const files = [...(event.target.files || [])];
     event.target.value = "";
@@ -455,7 +464,7 @@ function MarketDesk() {
 
   const applyStaged = () => {
     if (!staged || staged.forKey !== key) return;
-    const chosen = staged.rows.filter((r) => r.checked).map(({ checked, ...row }) => row);
+    const chosen = staged.rows.filter((r) => r.checked).map(({ checked: _checked, ...row }) => row);
     if (chosen.length) {
       const firstImport = !(imports[key] || []).length;
       setImports((prev) => ({ ...prev, [key]: [...(prev[key] || []), ...chosen] }));
@@ -544,8 +553,6 @@ function MarketDesk() {
     scenario.salePrice, scenario.feePct, scenario.overhead, scenario.cost,
     scenario.inbound, scenario.markdownPct, scenario.units, scenario.soldUnits, scenario.targetPct,
   ])}` : "empty";
-  const [sealedOnce, setSealedOnce] = useState(false);
-  useEffect(() => setSealedOnce(false), [sealKey]);
   const sealVerdict = mode === "buy" ? cost : mode === "resell" ? resell : stock;
 
   // Headline result per mode — editorial, with the vermilion accent on the
@@ -556,21 +563,6 @@ function MarketDesk() {
       return hasRealEvidence
         ? { accent: `${eligible.length}`, rest: `reviewed comparison${eligible.length === 1 ? "" : "s"} on the desk` }
         : { accent: "Evidence only", rest: "no scenarios or sample comparisons shown" };
-    }
-    if (mode === "buy") {
-      const values = [scenario.price, cost?.delivered, cost?.adjusted, cost?.perWear];
-      const labels = ["sticker price", "with delivery", "after resale", "per wear"];
-      const value = values[scenario.stage];
-      if (value == null) return { accent: "Postage unknown", rest: "add delivery to finish the receipt" };
-      const truth = scenario.stage <= 1
-        ? (observed
-          ? (cited.source === "snapshot" ? "asking price" : "imported offer")
-          : "scenario")
-        : "assumption";
-      return {
-        accent: `${value < 0 ? "hypothetical surplus " : ""}${money(Math.abs(value), piece.currency)}`,
-        rest: `${labels[scenario.stage]} · ${truth}`,
-      };
     }
     if (mode === "resell") {
       if (missingCost) return { accent: "Buy cost needed", rest: "confirm total including delivery" };
@@ -594,7 +586,7 @@ function MarketDesk() {
   const snapshotAsks = askRows.filter((r) => r.source === "snapshot" && r.shipping != null);
   const lowest = snapshotAsks.slice().sort((a, b) => (a.price + a.shipping) - (b.price + b.shipping))[0];
   const gap = lowest && cost?.delivered != null ? cost.delivered - lowest.price - lowest.shipping : null;
-  const showCompare = mode === "buy" && !evidenceOnly && scenario.stage === 1
+  const showCompare = mode === "buy" && !evidenceOnly
     && observed && cited.source === "snapshot"
     && snapshotAsks.some((r) => r.id === scenario.offerId);
 
@@ -616,15 +608,15 @@ function MarketDesk() {
 
   // The hanging tag follows the cost stage — captioned so a per-wear figure
   // can never be misread as a price. Evidence only restores the ticket.
-  const tagStages = ["sticker", "delivered", "after resale", "per wear"];
-  const tagValues = [scenario.price, cost?.delivered, cost?.adjusted, cost?.perWear];
-  const showStage = mode === "buy" && !evidenceOnly && tagValues[scenario.stage] != null;
-  const tagValue = evidenceOnly ? piece?.price : showStage ? tagValues[scenario.stage] : scenario.price;
-  const tagCaption = evidenceOnly ? "ticket"
+  const tagValue = buyDesk
+    ? (cost?.delivered ?? scenario.price)
+    : evidenceOnly ? piece?.price : scenario.price;
+  const tagCaption = buyDesk
+    ? (cost?.delivered != null ? "delivered" : "sticker")
+    : evidenceOnly ? "ticket"
     : missingCost ? "sticker"
     : mode === "resell" ? "buy cost"
     : mode === "stock" ? "sell price"
-    : showStage ? tagStages[scenario.stage]
     : "sticker";
 
   const desk = {
@@ -633,9 +625,14 @@ function MarketDesk() {
     markedPrice: evidenceOnly ? (piece?.price ?? 0) : mode === "resell" ? buy.price : scenario.price,
     scenario, updateScenario, resetScenario, hasOverrides, saleIsDefault,
     resell, stock, mix, sliderMax,
-    hasRealEvidence, evidenceOnly, featuredBuyMode, openImport, lastEdit,
-    // filled in below once built — the cost-maths panel rides into the sheet
-    stagePanel: null,
+    hasRealEvidence, evidenceOnly, openImport,
+    buyDesk,
+    featured: piece === featuredDungarees,
+    altEdited: overrides.alternativeCost !== undefined || overrides.alternativeWears !== undefined,
+    compareOffer: showCompare && gap > 0 ? { ...lowest, gap } : null,
+    importedRows, excludedIds, rowQuery, setRowQuery, toggleRow, reviewCount, listRows,
+    // filled in below — the seal rides into the sheet for the buy desk
+    seal: null,
   };
 
   const inputCls = "w-full border border-journal-rule bg-journal-paper px-3 py-2 font-grotesk text-sm text-journal-ink outline-none focus:border-journal-stamp";
@@ -656,65 +653,12 @@ function MarketDesk() {
     </div>
   );
 
-  const stagePanel = piece ? (
+  const stagePanel = piece && !buyDesk ? (
     <>
       <p className="font-serif-display text-[clamp(28px,3vw,40px)] leading-[1.05] text-journal-ink" style={displayFont}>
         <em className="italic text-journal-stamp">{headline.accent}</em>{" "}
         <span className="text-[0.6em]">{headline.rest}</span>
       </p>
-      {!evidenceOnly && mode === "buy" && scenario.stage === 1 && scenario.shipping != null && (
-        <p className="mt-1 font-plexmono text-[11px] tracking-[0.04em] text-journal-ink-soft">
-          Item {money(scenario.price, piece.currency)} + {money(scenario.shipping, piece.currency)} delivery
-        </p>
-      )}
-      {!evidenceOnly && featuredBuyMode && hasOverrides && (
-        <p className="mt-1 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-ink-soft">
-          Your price scenario: item {money(scenario.price, piece.currency)} · delivery {scenario.shipping == null ? "unknown" : money(scenario.shipping, piece.currency)} · {scenario.wears} wears
-        </p>
-      )}
-      {showCompare && gap > 0 && (
-        <button type="button"
-          onClick={() => updateScenario({ price: lowest.price, shipping: lowest.shipping, offerId: lowest.id, stage: 1 })}
-          className="mt-1 font-grotesk text-sm font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp">
-          See {money(lowest.price + lowest.shipping, piece.currency)} delivered · {money(gap, piece.currency)} less
-        </button>
-      )}
-      {showCompare && gap === 0 && (
-        <p className="mt-1 font-plexmono text-[11px] tracking-[0.04em] text-journal-ink-soft">
-          Lowest delivered of {snapshotAsks.length} matching snapshot offers
-        </p>
-      )}
-      {piece.source === "sample" && !hasRealEvidence && !evidenceOnly && (
-        <p className="mt-1 font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
-          illustrative comparison rows — import real listings to replace them
-        </p>
-      )}
-      {!evidenceOnly && mode === "buy" && (
-        <div className="mt-3">
-          <input
-            type="range"
-            min={0}
-            max={3}
-            step={1}
-            value={scenario.stage}
-            onChange={(e) => { const v = Number(e.target.value); tickStage(v); updateScenario({ stage: v }); }}
-            className="mk-range mt-1 w-full"
-            aria-label="True cost stage"
-            aria-valuetext={["sticker", "delivered", "resale", "per wear"][scenario.stage]}
-          />
-          <div className="mt-1 flex justify-between">
-            {["Sticker", "Delivered", "Resale", "Per wear"].map((stop, i) => (
-              <button key={stop} type="button" aria-pressed={scenario.stage === i}
-                onClick={() => updateScenario({ stage: i })}
-                className={`font-plexmono text-[10px] uppercase tracking-[0.12em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp ${
-                  scenario.stage === i ? "text-journal-stamp underline decoration-journal-stamp underline-offset-4" : "text-journal-ink-soft hover:text-journal-ink"
-                }`}>
-                {stop}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
       {!evidenceOnly && mode !== "buy" && (
         <label className="mt-3 block font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
           {mainSliderLabel} · {money(scenario.price, piece.currency)}
@@ -736,13 +680,33 @@ function MarketDesk() {
           Use sticker only
         </button>
       )}
-      {!evidenceOnly && hasOverrides && !focusBuy && (
+      {!evidenceOnly && hasOverrides && (
         <button type="button" className="mk-reset" onClick={resetScenario}>Reset scenario</button>
       )}
-
     </>
   ) : null;
-  desk.stagePanel = stagePanel;
+  // The seal rides into the sheet for the buy desk (between slider and
+  // numbers); for resell/stock it stays below the instruments as before.
+  const sealNode = piece && !evidenceOnly && sealVerdict ? (
+    <div id="decision-seal">
+    <DecisionSeal
+      key={sealKey}
+      piece={piece}
+      mode={mode}
+      scenario={scenario}
+      cost={cost}
+      wear={wear}
+      resell={resell}
+      stock={stock}
+      bench={bench}
+      cited={cited}
+      observed={observed || retailObserved}
+      evidenceKind={sealEvidenceKind}
+    />
+    </div>
+  ) : null;
+  desk.seal = buyDesk ? sealNode : null;
+
 
   return (
     <ScreenShell section="Price desk" showCurrency={false} showHelp={false}>
@@ -758,13 +722,13 @@ function MarketDesk() {
       <div className="mx-auto w-full max-w-[1180px] px-4 pt-4 lg:px-8 lg:pt-6">
 
         {/* ── Compact action line — everything starts here ── */}
-        {!focusBuy && deskActions}
+        {!piece && deskActions}
 
         {addingPiece && (
           <form onSubmit={addPiece} className="mt-3 grid gap-2 border border-journal-rule bg-journal-card p-3 sm:grid-cols-2 lg:max-w-2xl">
             <label className="font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
               Name
-              <input required maxLength={80} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+              <input ref={nameInput} required maxLength={80} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                 className={`mt-1 ${inputCls}`} placeholder="Denim jacket" />
             </label>
             <label className="font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
@@ -890,47 +854,10 @@ function MarketDesk() {
             {/* ── Sheet: perforated right page ── */}
             <section aria-label="Price sheet" className="relative">
               <div className="border-journal-rule/70 bg-journal-card/80 lg:border-l-2 lg:border-dashed lg:pl-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
                   <span className={`font-plexmono text-[10px] uppercase tracking-[0.16em] ${sourceBadge.tone === "stamp" ? "text-journal-stamp" : "text-journal-ink"}`}>
                     {sourceBadge.label}
                   </span>
-                  {focusBuy ? (
-                    <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-4 gap-y-2">
-                      <JournalButton variant="secondary" to={featuredPaths.field} className="whitespace-nowrap">Open field brief</JournalButton>
-                      {hasOverrides && <button type="button" className="mk-reset" onClick={resetScenario}>Reset scenario</button>}
-                      <details className="mk-tools">
-                        <summary>Desk tools</summary>
-                        <div className="flex min-w-0 flex-wrap items-center gap-3">
-                          <div className="w-full min-w-0">{deskActions}</div>
-                          {reviewCount > 0 && (
-                            <span className="font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
-                              {reviewCount} undated sale record{reviewCount === 1 ? "" : "s"} · reference only
-                            </span>
-                          )}
-                          <label className="flex items-center gap-2 font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
-                            <input type="checkbox" checked={evidenceOnly}
-                              onChange={(e) => { setEvidenceOnly(e.target.checked); invalidate(); }}
-                              className="h-4 w-4 accent-[#C8442B]" />
-                            Evidence only
-                          </label>
-                        </div>
-                      </details>
-                    </div>
-                  ) : (
-                    <>
-                      {reviewCount > 0 && (
-                        <span className="font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
-                          {reviewCount} undated sale record{reviewCount === 1 ? "" : "s"} · reference only
-                        </span>
-                      )}
-                      <label className="flex items-center gap-2 font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
-                        <input type="checkbox" checked={evidenceOnly}
-                          onChange={(e) => { setEvidenceOnly(e.target.checked); invalidate(); }}
-                          className="h-4 w-4 accent-[#C8442B]" />
-                        Evidence only
-                      </label>
-                    </>
-                  )}
                 </div>
 
                 {/* phone: compact specimen + tag + thread above the mode switch */}
@@ -969,54 +896,19 @@ function MarketDesk() {
                           <option key={pieceKey(p)} value={i}>{p.selectorLabel ?? pieceTitle(p)}{p.source === "sample" ? " · demo" : ""} · {money(p.price, p.currency)}</option>
                         ))}
                       </select>
-                    ) : (
-                      <p className="break-words text-right font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
-                        {piece.brand || "unbranded"} · ticket {money(piece.price, piece.currency)}
-                      </p>
-                    )}
+                    ) : null}
                   </div>
                 </div>
 
-                {piece === featuredDungarees && (
-                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-dashed border-journal-rule pb-1.5">
-                    <p className="font-plexmono text-[10px] uppercase tracking-[0.1em] leading-relaxed text-journal-ink-soft">
-                      {money(piece.price, piece.currency)} + {money(piece.shipping, piece.currency)}{" "}<a href={piece.deliveryUrl} target="_blank" rel="noreferrer" className="underline decoration-journal-stamp underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp">UK standard</a>
-                      {" · example"}
-                    </p>
-                    <details className="font-plexmono text-[10px] uppercase tracking-[0.1em] leading-relaxed text-journal-ink-soft">
-                      <summary className="cursor-pointer underline decoration-journal-stamp underline-offset-2">Source &amp; terms</summary>
-                      <p className="mt-1">
-                        Lucy &amp; Yak listed {money(piece.price, piece.currency)} + {money(piece.shipping, piece.currency)} UK standard for this
-                        {" "}<a href={piece.url} target="_blank" rel="noreferrer" className="underline decoration-journal-stamp underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp">order</a>, checked {piece.checked}. Independent example, not a live quote.
-                        {" "}<a href={piece.returnUrl} target="_blank" rel="noreferrer" className="underline decoration-journal-stamp underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp">Re:Yak</a>
-                        {" "}offers a £25 voucher for eligible UK returns, not cash. £60 minimum spend · valid 12 months · wash first, keep neck/back label intact. Not deducted.
-                      </p>
-                    </details>
+                {!buyDesk && (
+                  <div className="mt-2 border border-journal-rule bg-journal-paper">
+                    <ModeSwitch mode={mode} setMode={(m) => { setMode(m); invalidate(); }} />
+                    {stagePanel && <div className="px-4 py-3">{stagePanel}</div>}
                   </div>
-                )}
-                <div className="mt-2 border border-journal-rule bg-journal-paper">
-                  <ModeSwitch mode={mode} setMode={(m) => { setMode(m); invalidate(); }} />
-                  {!focusBuy && <div className="px-4 py-3">{stagePanel}</div>}
-                </div>
-
-                {/* the verdict below can be sealed — say so before the long sheet, or nobody finds it */}
-                {piece && !evidenceOnly && sealVerdict && (
-                  <button
-                    type="button"
-                    onClick={() => document.getElementById("decision-seal")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" })}
-                    className="mt-2 flex w-full items-center justify-between border border-dashed border-journal-stamp/60 bg-journal-stamp/5 px-3 py-2 text-left font-grotesk text-[13px] text-journal-ink transition hover:bg-journal-stamp/10"
-                  >
-                    {sealedOnce ? (
-                      <span>Sealed — check it, or change one penny and watch it break.</span>
-                    ) : (
-                      <span>Seal this verdict — fingerprint on a public ledger, signed by your passkey.</span>
-                    )}
-                    <span className="ml-3 shrink-0 font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-stamp">{sealedOnce ? "the proof ↓" : "seal it ↓"}</span>
-                  </button>
                 )}
 
                 {/* OpenUI sheet */}
-                <div className="mt-2" key={`${key}-${mode}-${evidenceOnly}`} style={reduce ? undefined : { animation: "mk-fade-in 0.4s ease-out" }}>
+                <div className="mt-5" key={`${key}-${mode}-${evidenceOnly}`} style={reduce ? undefined : { animation: "mk-fade-in 0.4s ease-out" }}>
                   <DeskContext.Provider value={desk}>
                     {sheetInspection.errors.length ? (
                       <p className="border border-dashed border-journal-stamp/50 p-3 text-sm text-journal-ink">
@@ -1029,28 +921,10 @@ function MarketDesk() {
                 </div>
 
                 {/* the decision receipt — sealing is the one act that isn't ephemeral */}
-                {piece && !evidenceOnly && sealVerdict && (
-                  <div id="decision-seal">
-                  <DecisionSeal
-                    key={sealKey}
-                    piece={piece}
-                    mode={mode}
-                    scenario={scenario}
-                    cost={cost}
-                    wear={wear}
-                    resell={resell}
-                    stock={stock}
-                    bench={bench}
-                    cited={cited}
-                    observed={observed || retailObserved}
-                    evidenceKind={sealEvidenceKind}
-                    onSealChange={setSealedOnce}
-                  />
-                  </div>
-                )}
+                {!buyDesk && sealNode}
 
                 {/* imported rows management — separate from the maths */}
-                {importedRows.length > 0 && (
+                {!buyDesk && importedRows.length > 0 && (
                   <div className="mt-3 border border-journal-rule bg-journal-card p-3">
                     <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft">
                       {piece.source === "snapshot"
@@ -1097,36 +971,74 @@ function MarketDesk() {
                   </div>
                 )}
 
-                {/* compose + how it was built */}
-                <div className="mt-5 border-t border-dashed border-journal-rule pt-3">
-                  {isAuthenticated && !evidenceOnly && (
-                    <button
-                      type="button"
-                      onClick={compose}
-                      disabled={composeState.status === "loading"}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-[2px] border border-journal-ink px-4 py-2 font-grotesk text-sm font-medium text-journal-ink transition hover:-translate-y-px hover:bg-journal-ink hover:text-journal-paper disabled:opacity-50"
-                    >
-                      {composeState.status === "loading" ? <LoaderCircle size={14} className="animate-spin" /> : <Sparkles size={14} />}
-                      Compose with OpenUI
-                    </button>
-                  )}
-                  {composeState.error && (
-                    <p className="mt-2 text-sm text-journal-stamp">{composeState.error} The local sheet below still works.</p>
-                  )}
-                  <details className="mt-3 text-xs text-journal-ink-soft">
-                    <summary className="cursor-pointer font-plexmono text-[10px] uppercase tracking-[0.14em] hover:text-journal-ink">
-                      How this desk was built
-                    </summary>
-                    <p className="mt-2">
-                      Source: <strong>{modelProgram ? "model-composed OpenUI" : "local OpenUI rules"}</strong>.
-                      {" "}The local sheet is deterministic — no model involved.
-                      {!isAuthenticated && " Sign in to let the model re-order this sheet."}
-                    </p>
-                    <pre className="mt-2 max-h-36 overflow-auto whitespace-pre-wrap break-all border border-journal-rule bg-journal-card p-2 font-mono text-[10px] leading-relaxed text-journal-ink-soft">
-                      {activeProgram}
-                    </pre>
+                {/* everything else folded into one quiet row */}
+                {piece && (
+                  <details className="bd-disc">
+                    <summary>More</summary>
+                    <div className="bd-disc-body space-y-3 pb-2">
+                      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Desk mode">
+                        {[["buy", "Buy"], ["resell", "Resell"], ["stock", "Stock"]]
+                          .filter(([m]) => m !== mode)
+                          .map(([m, label]) => (
+                            <button key={m} type="button"
+                              onClick={() => { setMode(m); invalidate(); }}
+                              className="min-h-[44px] border border-journal-rule px-4 py-1.5 font-grotesk text-[13px] text-journal-ink hover:border-journal-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp">
+                              {label}
+                            </button>
+                          ))}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                        <button type="button" onClick={() => { setAddingPiece((v) => !v); setFormError(null); }}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 font-grotesk text-sm font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp">
+                          <Plus size={14} /> New piece
+                        </button>
+                        <JournalButton variant="secondary" to="/trace" onClick={() => reset()}>
+                          <ScanLine size={14} /> Scan / receipt
+                        </JournalButton>
+                        <button type="button" onClick={openImport}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 font-grotesk text-sm font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp">
+                          <FileUp size={14} /> Add comparisons
+                        </button>
+                        {piece === featuredDungarees && (
+                          <JournalButton variant="secondary" to={featuredPaths.field} className="whitespace-nowrap">Open field brief</JournalButton>
+                        )}
+                      </div>
+                      <label className="flex items-center gap-2 font-plexmono text-[10px] uppercase tracking-[0.12em] text-journal-ink-soft">
+                        <input type="checkbox" checked={evidenceOnly}
+                          onChange={(e) => { setEvidenceOnly(e.target.checked); invalidate(); }}
+                          className="h-4 w-4 accent-[#C8442B]" />
+                        Evidence only{evidenceOnly ? " — uncheck to restore scenarios" : ""}
+                      </label>
+                      {isAuthenticated && !evidenceOnly && (
+                        <button
+                          type="button"
+                          onClick={compose}
+                          disabled={composeState.status === "loading"}
+                          className="inline-flex min-h-[44px] items-center gap-2 rounded-[2px] border border-journal-ink px-4 py-2 font-grotesk text-sm font-medium text-journal-ink transition hover:-translate-y-px hover:bg-journal-ink hover:text-journal-paper disabled:opacity-50"
+                        >
+                          {composeState.status === "loading" ? <LoaderCircle size={14} className="animate-spin" /> : <Sparkles size={14} />}
+                          Compose with OpenUI
+                        </button>
+                      )}
+                      {composeState.error && (
+                        <p className="text-sm text-journal-stamp">{composeState.error} The local sheet still works.</p>
+                      )}
+                      <details className="text-xs text-journal-ink-soft">
+                        <summary className="cursor-pointer font-plexmono text-[10px] uppercase tracking-[0.14em] hover:text-journal-ink">
+                          How this desk was built
+                        </summary>
+                        <p className="mt-2">
+                          Source: <strong>{modelProgram ? "model-composed OpenUI" : "local OpenUI rules"}</strong>.
+                          {" "}The local sheet is deterministic — no model involved.
+                          {!isAuthenticated && " Sign in to let the model re-order this sheet."}
+                        </p>
+                        <pre className="mt-2 max-h-36 overflow-auto whitespace-pre-wrap break-all border border-journal-rule bg-journal-card p-2 font-mono text-[10px] leading-relaxed text-journal-ink-soft">
+                          {activeProgram}
+                        </pre>
+                      </details>
+                    </div>
                   </details>
-                </div>
+                )}
               </div>
             </section>
           </div>

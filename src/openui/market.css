@@ -24,7 +24,7 @@
 }
 
 .mk-panel-head > span {
-  font-family: var(--font-plexmono, "IBM Plex Mono", monospace);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
   font-size: 9px;
   text-transform: uppercase;
   letter-spacing: 0.16em;
@@ -32,7 +32,7 @@
 }
 
 .mk-panel-head h2 {
-  font-family: var(--font-serif-display, Fraunces, serif);
+  font-family: var(--font-display, "Fraunces", serif);
   font-size: 1.15rem;
   line-height: 1;
   color: var(--j-ink);
@@ -98,7 +98,7 @@
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
-  font-family: var(--font-plexmono, monospace);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
   font-size: 9px;
   font-style: normal;
   letter-spacing: 0.06em;
@@ -126,7 +126,7 @@
   white-space: nowrap;
   background: var(--j-stamp);
   color: var(--j-paper);
-  font-family: var(--font-plexmono, monospace);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
   font-size: 9px;
   font-style: normal;
   letter-spacing: 0.06em;
@@ -136,7 +136,7 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-family: var(--font-plexmono, monospace);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
   font-size: 10px;
   letter-spacing: 0.06em;
   color: var(--j-ink-soft);
@@ -153,7 +153,7 @@
 }
 
 .mk-verdict strong {
-  font-family: var(--font-serif-display, Fraunces, serif);
+  font-family: var(--font-display, "Fraunces", serif);
   font-size: 1.3rem;
   font-style: italic;
 }
@@ -172,7 +172,7 @@
   gap: 0.3rem;
   flex: 1;
   min-width: 0;
-  font-family: var(--font-plexmono, monospace);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -246,7 +246,7 @@
 }
 
 .mk-figures span {
-  font-family: var(--font-plexmono, monospace);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
   font-size: 9px;
   text-transform: uppercase;
   letter-spacing: 0.14em;
@@ -254,7 +254,7 @@
 }
 
 .mk-figures strong {
-  font-family: var(--font-serif-display, Fraunces, serif);
+  font-family: var(--font-display, "Fraunces", serif);
   font-size: 1.3rem;
   line-height: 1.1;
   color: var(--j-ink);
@@ -265,7 +265,7 @@
 
 .mk-reset {
   margin-top: 0.6rem;
-  font-family: var(--font-plexmono, monospace);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -303,7 +303,7 @@
 }
 
 .mk-basket-label span {
-  font-family: var(--font-plexmono, monospace);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
   font-size: 9px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -342,7 +342,7 @@
   border-radius: 2px;
   background: var(--j-ink);
   color: var(--j-paper);
-  font-family: var(--font-grotesk, "Space Grotesk", sans-serif);
+  font-family: var(--font-body, "Schibsted Grotesk", sans-serif);
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
@@ -381,16 +381,6 @@
 }
 
 /* true-cost receipt: one continuous torn slip, mono figures */
-.mk-cost-slip {
-  position: relative;
-  padding: 0.9rem 0.9rem 0.7rem;
-  background: #fdfaf3;
-  border: 1px solid var(--j-rule);
-  border-top-style: dashed;
-  border-bottom-style: dashed;
-  box-shadow: 0 3px 0 -1px rgba(30, 27, 22, 0.08);
-}
-
 .mk-cost-field {
   display: flex;
   align-items: baseline;
@@ -401,7 +391,7 @@
 
 .mk-cost-label {
   flex: 0 0 auto;
-  font-family: var(--font-plexmono, "IBM Plex Mono", monospace);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
   font-size: 0.62rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -415,7 +405,7 @@
   border: none;
   border-bottom: 1px solid transparent;
   background: transparent;
-  font-family: var(--font-plexmono, "IBM Plex Mono", monospace);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
   font-size: 0.85rem;
   text-align: right;
   color: var(--j-ink, #1e1b16);
@@ -426,7 +416,7 @@
 .mk-cost-error .mk-cost-input input { border-bottom-color: var(--j-stamp); }
 .mk-cost-hint {
   flex: 0 0 100%;
-  font-family: var(--font-plexmono, monospace);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
   font-size: 0.56rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -442,7 +432,7 @@
   padding: 0.2rem 0.5rem;
   border: 1px solid var(--j-ink);
   background: transparent;
-  font-family: var(--font-plexmono, monospace);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
   font-size: 0.58rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -452,50 +442,7 @@
 .mk-cost-free:hover { background: var(--j-ink); color: var(--j-paper, #f6f1e7); }
 .mk-cost-free:focus-visible { outline: 2px solid var(--j-stamp); outline-offset: 2px; }
 
-.mk-cost-sub {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 0.35rem 0;
-  border-bottom: 1px dashed var(--j-rule);
-}
-.mk-cost-sub span {
-  font-family: var(--font-plexmono, monospace);
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--j-ink-soft, #6b6357);
-}
-.mk-cost-sub strong {
-  font-family: var(--font-plexmono, monospace);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.mk-cost-slip .mk-field { padding: 0.3rem 0; border-bottom: 1px dashed var(--j-rule); }
-
-.mk-cost-total {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding-top: 0.45rem;
-}
-.mk-cost-total span {
-  font-family: var(--font-plexmono, monospace);
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.mk-cost-total strong {
-  font-family: var(--font-serif, "Fraunces", serif);
-  font-style: italic;
-  font-weight: 600;
-  font-size: 1.7rem;
-  line-height: 1;
-}
-
 /* offer pick list under the receipt */
-.mk-offers { margin-top: 0.8rem; }
 .mk-offer-list { list-style: none; margin: 0.4rem 0 0; padding: 0; }
 .mk-offer {
   display: flex;
@@ -510,7 +457,7 @@
   padding: 0.15rem 0.5rem;
   border: 1px solid var(--j-ink);
   background: transparent;
-  font-family: var(--font-plexmono, monospace);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
   font-size: 0.58rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -523,126 +470,23 @@
 .mk-offer-link { color: var(--j-stamp); text-decoration: underline; }
 .mk-offer-nums {
   flex: 0 0 auto;
-  font-family: var(--font-plexmono, monospace);
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
   font-size: 0.68rem;
   white-space: nowrap;
 }
 
 /* active receipt row marker */
-.mk-cost-slip > * { position: relative; }
-
 @media (prefers-reduced-motion: reduce) {
   .mk-cost-free:hover, .mk-offer-pick:hover { transform: none; }
 }
 
 /* active stage: fine vermilion tick on the receipt's left edge */
-.mk-cost-slip [data-active] { position: relative; padding-left: 0.55rem; }
-.mk-cost-slip [data-active]::before {
-  content: "";
-  position: absolute;
-  left: -0.1rem;
-  top: 0.3rem;
-  bottom: 0.3rem;
-  width: 2px;
-  border-radius: 1px;
-  background: var(--j-stamp);
-}
-
 /* offers wrap cleanly at narrow widths */
 .mk-offer { flex-wrap: wrap; }
 .mk-offer-pick { min-height: 32px; }
 
 /* break-even: editorial panel under the receipt, dashed rules not a card */
-.mk-break-even {
-  margin-top: 0.8rem;
-  border-top: 1px dashed var(--j-rule);
-  padding-top: 0.7rem;
-}
-
-.mk-break-even h3 {
-  margin: 0 0 0.2rem;
-  font-family: var(--font-serif-display, Fraunces, serif);
-  font-size: 1.05rem;
-  font-weight: 500;
-  color: var(--j-ink);
-}
-
-.mk-break-even .mk-cost-field { border-bottom: 1px dashed var(--j-rule); }
-.mk-break-even .mk-field { border-bottom: 1px dashed var(--j-rule); }
-
-.mk-break-result { margin-top: 0.55rem; }
-
-.mk-threshold {
-  margin: 0.35rem 0 0.15rem;
-  font-size: 0.85rem;
-  color: var(--j-ink);
-}
-.mk-threshold strong {
-  font-family: var(--font-serif-display, Fraunces, serif);
-  font-style: italic;
-  font-weight: 600;
-  font-size: 1.6rem;
-  line-height: 1;
-  color: var(--j-stamp);
-}
-
 /* wears scale: ink dot = your wears, stamp tick = break-even, on a 1–200 rule */
-.mk-wear-scale {
-  position: relative;
-  height: 1.3rem;
-  margin: 0.35rem 0.2rem 0;
-  border-bottom: 1px solid var(--j-ink);
-}
-.mk-wear-scale i {
-  position: absolute;
-  bottom: -4.5px;
-  width: 9px;
-  height: 9px;
-  margin-left: -4.5px;
-  border-radius: 50%;
-  background: var(--j-ink);
-}
-.mk-wear-scale b {
-  position: absolute;
-  bottom: -1px;
-  width: 2px;
-  height: 0.7rem;
-  margin-left: -1px;
-  background: var(--j-stamp);
-}
-
-.mk-wear-axis {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.4rem;
-  font-family: var(--font-plexmono, monospace);
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--j-ink-soft);
-}
-.mk-wear-key { display: inline-flex; align-items: center; gap: 4px; }
-.mk-wear-key i {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--j-ink);
-}
-.mk-wear-key b {
-  display: inline-block;
-  width: 2px;
-  height: 0.6rem;
-  background: var(--j-stamp);
-}
-
-.mk-break-result > p { margin: 0.4rem 0 0; font-size: 0.85rem; color: var(--j-ink); }
-
-.mk-break-even .mk-reset:focus-visible,
-.mk-break-even input:focus-visible { outline: 2px solid var(--j-stamp); outline-offset: 2px; }
-
 /* Keep the specimen beside the desk on tall desktop screens only; shorter
    windows get normal flow so the piece selector always reaches its bottom. */
 @media (min-width: 1024px) and (min-height: 740px) {
@@ -655,70 +499,14 @@
 
 /* ── Featured decision (featured Buy only) ─────────────────────────── */
 .fd-decision { margin-bottom: 16px; }
-.fd-sides {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  padding: 4px 2px 8px;
-}
 /* each figure is a paper ticket, echoing the specimen's price tag across the spread */
-.fd-side {
-  position: relative;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  padding: 14px 12px 8px;
-  display: flex;
-  flex-direction: column;
-  background: var(--j-paper);
-  border: 1px solid var(--j-rule);
-  box-shadow: 3px 4px 0 0 rgba(30, 27, 22, 0.12);
-  transform: rotate(-0.7deg);
-}
-.fd-side + .fd-side { transform: rotate(0.6deg); }
 /* the punched eyelet, same motif as the price tag's */
-.fd-side::before {
-  content: "";
-  position: absolute;
-  top: 4px;
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  margin-left: -3.5px;
-  border-radius: 50%;
-  border: 1.5px solid var(--j-ink);
-  background: var(--j-paper-deep);
-}
-.fd-winner {
-  border-color: var(--j-ink);
-  box-shadow: 4px 5px 0 0 rgba(30, 27, 22, 0.16);
-}
 .fd-ticket {
   font-family: var(--font-mono, "IBM Plex Mono", monospace);
   font-size: 9px;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--j-ink-soft);
-}
-.fd-figure {
-  font-family: "Fraunces", var(--font-serif, serif);
-  font-size: clamp(22px, 5vw, 28px);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.05;
-  margin-top: 6px;
-}
-.fd-figure-sub {
-  font-family: var(--font-mono, monospace);
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--j-ink-soft);
-}
-.fd-assumption {
-  margin-top: 4px;
-  font-size: 10px;
-  line-height: 1.45;
-  color: var(--j-ink-soft);
-  overflow-wrap: break-word;
 }
 .fd-stamp {
   align-self: flex-end;
@@ -736,7 +524,6 @@
   border-radius: 2px;
   animation: fd-stamp-in 320ms cubic-bezier(0.3, 1.4, 0.4, 1) both;
 }
-.fd-stamp-off { visibility: hidden; animation: none; }
 @keyframes fd-stamp-in {
   from { opacity: 0; transform: rotate(-8deg) scale(1.5); }
   to { opacity: 1; transform: rotate(-8deg) scale(1); }
@@ -748,9 +535,6 @@
   gap: 6px;
   margin-top: 10px;
 }
-.fd-returns { margin-top: 8px; font-size: 11px; color: var(--j-ink-soft); }
-.fd-returns summary { cursor: pointer; font-family: var(--font-mono, monospace); font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; }
-.fd-returns a { text-decoration: underline; text-underline-offset: 2px; }
 .fd-chip {
   min-height: 36px;
   border: 1px solid var(--j-rule);
@@ -777,20 +561,6 @@
   border-color: var(--j-ink);
 }
 .fd-chip.fd-link { display: inline-flex; align-items: center; text-decoration: none; }
-/* Sticky decision bar — verdict + watch + listing, pinned above the tab bar
-   on mobile, flush bottom on desktop (docs/consumer-feel.md §7). */
-.fd-decision { padding-bottom: 76px; }
-.fd-stickybar {
-  position: fixed; left: 0; right: 0; bottom: calc(4.35rem + env(safe-area-inset-bottom, 0px));
-  z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 9px 14px; background: var(--j-card); border-top: 1px solid var(--j-rule);
-  box-shadow: 0 -10px 24px -18px rgba(30, 27, 22, 0.45);
-}
-.fd-sticky-verdict { font-family: var(--font-mono, monospace); font-size: 11px; letter-spacing: 0.04em; color: var(--j-ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fd-sticky-actions { display: inline-flex; align-items: center; gap: 8px; flex: none; }
-.fd-sticky-actions .fd-chip { min-height: 40px; }
-@media (min-width: 1024px) { .fd-stickybar { bottom: 0; } }
-.fd-undo { border-color: var(--j-stamp); color: var(--j-stamp); }
 .fd-try { border-color: var(--j-stamp); color: var(--j-stamp); font-weight: 700; }
 .fd-chart { margin: 12px 0 4px; }
 .fd-grid { stroke: var(--j-rule); stroke-width: 0.6; }
@@ -815,162 +585,19 @@
 }
 .fd-key { display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--j-ink); margin-right: 5px; vertical-align: middle; }
 .fd-key-alt { border-top-color: var(--j-stamp); }
-.fd-key-th { border-top: 2px dashed var(--j-stamp); }
-.fd-verdict { margin-top: 6px; }
-.fd-threshold-line {
-  font-family: "Fraunces", var(--font-serif, serif);
-  font-size: clamp(22px, 5vw, 30px);
-  line-height: 1.1;
-  margin: 6px 0 2px;
-}
-.fd-threshold-line em { font-style: italic; color: var(--j-stamp); }
-.fd-verdict-text { font-size: 13px; line-height: 1.5; }
-.fd-controls { margin-top: 10px; }
-.fd-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.fd-mind {
-  margin-top: 12px;
-  border-left: 2px solid var(--j-stamp);
-  padding-left: 12px;
-}
-.fd-mind p.fd-mind-q {
-  font-family: "Fraunces", var(--font-serif, serif);
-  font-size: 20px;
-  margin: 0 0 4px;
-}
-.fd-mind p { font-size: 13px; line-height: 1.5; margin: 4px 0; }
-.fd-adjust { margin-top: 12px; }
-.fd-adjust-summary {
-  cursor: pointer;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 0;
-  border-top: 1px dashed var(--j-rule);
-  border-bottom: 1px dashed var(--j-rule);
-  font-family: var(--font-serif, serif);
-  font-size: 15px;
-  color: var(--j-ink);
-  list-style: none;
-}
-.fd-adjust-summary::-webkit-details-marker { display: none; }
-.fd-adjust-summary:hover { color: var(--j-stamp); }
-.fd-adjust-teaser {
-  font-family: var(--font-mono, monospace);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--j-ink-soft);
-}
-.fd-adjust-note {
-  margin: 8px 0 0;
-  font-size: 10.5px;
-  color: var(--j-ink-soft);
-  opacity: 0.85;
-}
-.fd-adjust[open] .fd-adjust-summary { border-bottom-color: transparent; }
-
-/* mobile: the teaser drops to its own line instead of orphaning mid-phrase,
-   and touch targets reach the 44px finger guideline */
+/* mobile: touch targets reach the 44px finger guideline */
 @media (max-width: 720px) {
-  .fd-adjust-summary { flex-wrap: wrap; row-gap: 2px; }
-  .fd-adjust-teaser { display: block; margin-top: 1px; }
   .fd-chip { min-height: 44px; padding-top: 6px; padding-bottom: 6px; }
-  .fd-slider-grid input[type="range"],
   .mk-range { height: 32px; }
 }
 
-.fd-brief {
-  margin-top: 14px;
-  border: 1px dashed var(--j-rule);
-  background: var(--j-paper-deep, rgba(30,27,22,0.04));
-  padding: 12px;
-  transform: rotate(-0.4deg);
-}
-.fd-brief-rows { margin: 8px 0; }
-.fd-brief-rows > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 4px 0;
-  border-bottom: 1px dotted var(--j-rule);
-  font-size: 11px;
-}
-.fd-brief-rows dt { font-family: var(--font-mono, monospace); font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--j-ink-soft); }
-.fd-brief-rows dd { margin: 0; text-align: right; }
-.fd-brief-selects {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  margin-top: 10px;
-}
-.fd-brief-selects label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; }
-.fd-brief-selects label > span {
-  font-family: var(--font-mono, monospace);
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--j-ink-soft);
-}
-.fd-brief-selects select {
-  min-height: 36px;
-  border: 1px solid var(--j-rule);
-  background: var(--j-card);
-  font-size: 12px;
-  padding: 2px 6px;
-}
-.fd-brief-check { flex-direction: row !important; align-items: center; gap: 6px !important; }
-.fd-brief-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.mk-receipt-details summary {
-  cursor: pointer;
-  font-family: var(--font-mono, monospace);
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--j-ink-soft);
-  margin: 8px 0;
-}
 @media (prefers-reduced-motion: reduce) {
   .fd-stamp { animation: none !important; }
-}
-.fd-controls .mk-cost-label { flex: 1 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
-
-.fd-slider-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
-@media (min-width: 720px) {
-  .fd-slider-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
 }
 .fd-flag-paper { fill: var(--j-paper, #f6efe0); stroke: var(--j-ink); stroke-width: 1; }
 .fd-flag-num { font-weight: 700; }
 .fd-dot { transition: cx 0.25s ease, cy 0.25s ease; }
 .fd-threshold { transition: x1 0.25s ease, x2 0.25s ease; }
-.fd-mind strong { color: var(--j-stamp); }
-.mk-tools { position: relative; min-width: 0; flex: 0 1 auto; }
-.mk-tools[open] { flex-basis: 100%; }
-.mk-tools summary {
-  cursor: pointer;
-  list-style: none;
-  font-family: var(--font-plexmono, monospace);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  text-decoration: underline;
-  text-decoration-color: var(--j-stamp);
-  text-underline-offset: 3px;
-  color: var(--j-ink-soft);
-}
-.mk-tools summary::-webkit-details-marker { display: none; }
-.mk-tools[open] > div { padding-top: 6px; }
-.mk-stages summary {
-  cursor: pointer;
-  font-family: var(--font-plexmono, monospace);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--j-ink-soft);
-  padding: 4px 0;
-}
-.mk-stages[open] { padding-bottom: 10px; }
 @media (prefers-reduced-motion: reduce) {
   .fd-dot, .fd-threshold { transition: none !important; }
 }
@@ -979,32 +606,170 @@
 .fd-chart svg { display: block; width: 100%; height: auto; max-height: 240px; }
 .fd-chart { margin: 8px 0 0; }
 .fd-chart .fd-legend { margin-top: 2px; }
-.fd-verdict { margin-top: 6px; }
-.fd-verdict p { margin: 0; }
-.fd-verdict-text { margin-top: 4px; }
-.fd-controls { margin-top: 5px; }
-.fd-shortcuts { margin-top: 6px; }
 .mk-panel:has(.fd-decision) { padding: 0.6rem 0.8rem; }
-.fd-controls .mk-field { padding: 0.15rem 0; }
-.mk-panel:has(.fd-decision) .mk-panel-head { margin-bottom: 0.3rem; padding-bottom: 0.3rem; }
-.fd-controls .mk-range { height: 16px; margin: 0; }
-
 /* brief collapsed: the summary line carries the state, the panel opens to adjust */
-summary.fd-brief-summary {
+/* ── Buy decision sheet: one answer, one slider, one act ─────────────── */
+.fd-decision { margin-bottom: 0; }
+.bd-answer { margin: 2px 0 10px; }
+.bd-headline {
+  margin: 0;
+  font-family: var(--font-display, "Fraunces", serif);
+  font-size: clamp(26px, 3vw, 34px);
+  line-height: 1.12;
+  color: var(--j-ink);
+}
+.bd-headline em { font-style: italic; color: var(--j-stamp); }
+.bd-support { margin: 3px 0 0; font-size: 13px; line-height: 1.5; color: var(--j-ink-soft); }
+.bd-delivery { display: flex; align-items: flex-end; gap: 0.5rem; margin-top: 8px; }
+.bd-delivery .mk-cost-field { flex: 1 1 auto; }
+.bd-delivery .mk-cost-free { margin-bottom: 0.35rem; }
+.bd-underbtn {
+  margin-top: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--font-body, "Schibsted Grotesk", sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--j-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--j-stamp);
+  text-underline-offset: 4px;
+  cursor: pointer;
+  min-height: 32px;
+}
+.bd-underbtn:hover { color: var(--j-stamp); }
+.bd-underbtn:focus-visible { outline: 2px solid var(--j-stamp); outline-offset: 2px; }
+
+.fd-legend-entry { display: inline-flex; align-items: center; flex-wrap: wrap; }
+.fd-legend .fd-stamp {
+  margin: 0 0 0 8px;
+  min-height: 0;
+  padding: 1px 5px;
+  font-size: 8px;
+  transform: rotate(-5deg);
+}
+.bd-alt-edit {
+  margin-left: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--j-stamp);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  min-height: 24px;
+}
+.bd-alt-edit:hover { color: var(--j-ink); }
+.bd-alt-edit:focus-visible { outline: 2px solid var(--j-stamp); outline-offset: 2px; }
+
+.bd-quiet {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+.bd-quiet .fd-chip { min-height: 40px; font-size: 11px; letter-spacing: 0.12em; }
+
+/* the one always-visible slider: grotesk ink label, number emphasised */
+.bd-wears { margin-top: 16px; }
+.bd-wears .mk-field {
+  margin: 0;
+  font-family: var(--font-body, "Schibsted Grotesk", sans-serif);
+  font-size: 15px;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--j-ink);
+}
+.bd-wears .mk-field strong { font-weight: 600; }
+
+/* three quiet ruled disclosures, equal style, 44px touch */
+.bd-disc {
+  margin-top: 10px;
+  border-top: 1px dashed var(--j-rule);
+}
+.bd-disc > summary {
   cursor: pointer;
   list-style: none;
   display: flex;
-  align-items: baseline;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-summary.fd-brief-summary::-webkit-details-marker { display: none; }
-summary.fd-brief-summary .fd-brief-adjust {
-  margin-left: auto;
-  font-size: 9px;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: var(--j-stamp);
-  border-bottom: 1px dashed var(--j-stamp);
+  color: var(--j-ink-soft);
 }
-details.fd-brief:not([open]) { padding-bottom: 6px; }
-details.fd-brief:not([open]) summary.fd-brief-summary { margin-bottom: 0; }
+.bd-disc > summary::-webkit-details-marker { display: none; }
+.bd-disc > summary::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--j-stamp);
+  font-size: 13px;
+}
+.bd-disc[open] > summary::after { content: "–"; }
+.bd-disc > summary:hover { color: var(--j-stamp); }
+.bd-disc-body { padding: 4px 0 10px; }
+.bd-disc-body .mk-cost-field { border-bottom: 1px dashed var(--j-rule); }
+.bd-disc-body .mk-field { border-bottom: 1px dashed var(--j-rule); }
+
+.bd-gapline {
+  margin: 6px 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--j-ink-soft);
+}
+.bd-gapline .bd-underbtn { margin: 0; font-size: 11px; min-height: 0; }
+
+.bd-terms {
+  margin: 10px 0 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--j-ink-soft);
+}
+.bd-terms a {
+  color: var(--j-stamp);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.bd-caveat {
+  margin: 8px 0 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  line-height: 1.6;
+  color: var(--j-ink-soft);
+}
+.bd-caveat-stamp { color: var(--j-stamp); }
+
+.bd-row-check { margin-top: 2px; height: 16px; width: 16px; flex: 0 0 auto; accent-color: var(--j-stamp); }
+.bd-row-meta {
+  display: block;
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--j-ink-soft);
+}
+.bd-row-filter {
+  width: 100%;
+  margin: 6px 0;
+  border: 1px solid var(--j-rule);
+  background: var(--j-paper);
+  padding: 6px 8px;
+  font-family: var(--font-body, "Schibsted Grotesk", sans-serif);
+  font-size: 13px;
+  color: var(--j-ink);
+}
+.bd-row-filter::placeholder { color: var(--j-ink-soft); }
+.bd-row-filter:focus-visible { outline: 2px solid var(--j-stamp); outline-offset: 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bd-underbtn:hover, .fd-chip:active:not(:disabled) { transform: none; }
+}
+.bd-fig { margin-left: 4px; }
