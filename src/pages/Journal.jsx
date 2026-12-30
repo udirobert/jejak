@@ -29,6 +29,7 @@ import { minor, receiptPieces } from "@/lib/priceDesk";
 import { delegationState } from "@/lib/delegation";
 import { listLocalDecisions } from "@/lib/decisionReceipt";
 import ShelfReceiptActions from "@/components/journal/ShelfReceiptActions";
+import PaymentsSection from "@/components/journal/PaymentsSection";
 import { toast } from "sonner";
 
 const displayFont = { fontVariationSettings: '"opsz" 144, "SOFT" 50, "WONK" 1' };
@@ -572,6 +573,7 @@ export default function Journal() {
         </div>
         <div className="px-5">
           <LocalDecisionsSection localDecisions={localDecisions} poolCalls={poolCalls} />
+          <PaymentsSection />
         </div>
         <EmptyJournal atlasScans={atlasScans} currency="GBP" market="GB" />
       </ScreenShell>
@@ -644,6 +646,7 @@ export default function Journal() {
         )}
 
         <LocalDecisionsSection localDecisions={localDecisions} poolCalls={poolCalls} />
+          <PaymentsSection />
 
         {observations.length > 0 && (
           <Observations observations={observations} onAction={onObservationAction} reduce={reduce} />

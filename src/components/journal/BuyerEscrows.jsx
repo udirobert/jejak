@@ -1,17 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import ScreenShell from "@/components/ScreenShell";
-import { EscrowCollections } from "@/components/journal/EscrowPanel";
 import { claimBalance, escrowRecordsForReceipt } from "@/lib/escrowPay";
 import { anchorKeypair } from "@/lib/stellarDirect";
 import { vibrate, HAPTIC, coinClink } from "@/lib/haptics";
 
-// /escrow — where payment state lives. The receipt-link architecture is
-// deliberately stateless, but money is not: a locked escrow spans days, and
-// both sides need one place that answers "where is my payment right now".
-// Buyer side reads this device's records and asks the ledger whether each
-// balance still exists; seller side asks the ledger who claims to this
-// browser's payout key. No jejak server anywhere in either answer.
+// The buyer side of payment state: escrows this device locked, enriched live
+// from the ledger. Lives in the journal next to the receipts themselves —
+// the settlement state of a receipt is part of its lifecycle, not a separate
+// page's business.
 
 const MONO = "font-plexmono text-[11px]";
 
@@ -36,7 +31,16 @@ async function balanceExists(balanceId) {
   }
 }
 
-function BuyerEscrows() {
+function useNow(tickMs = 1000) {
+  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
+  useEffect(() => {
+    const t = setInterval(() => setNow(Math.floor(Date.now() / 1000)), tickMs);
+    return () => clearInterval(t);
+  }, [tickMs]);
+  return now;
+}
+
+export default function BuyerEscrows() {
   const now = useNow();
   const [rows, setRows] = useState(null);
   const [working, setWorking] = useState(null);
@@ -58,23 +62,16 @@ function BuyerEscrows() {
     setWorking(row.balanceId || row.txHash);
     try {
       const kp = await anchorKeypair();
-      if (!row.balanceId) throw new Error("this browser never learned the balance id — reclaim from the explorer link instead");
+      if (!row.balanceId) throw new Error("no balance id");
       await claimBalance({ keypair: kp, balanceId: row.balanceId });
       vibrate(HAPTIC.stamp);
       coinClink();
       await load();
-    } catch { /* window closed or network — the row refreshes and tells the truth */ }
+    } catch { /* window closed or network — the refreshed row tells the truth */ }
     setWorking(null);
   };
 
-  if (!rows || rows.length === 0) {
-    return (
-      <p className={`mt-3 ${MONO} text-journal-ink-soft/60`}>
-        No payments locked from this browser yet. When you pay through a receipt, the escrow — and
-        its protection window — is tracked here.
-      </p>
-    );
-  }
+  if (!rows || rows.length === 0) return null;
 
   return (
     <ul className="mt-3 space-y-2">
@@ -114,53 +111,5 @@ function BuyerEscrows() {
         );
       })}
     </ul>
-  );
-}
-
-function useNow(tickMs = 1000) {
-  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
-  useEffect(() => {
-    const t = setInterval(() => setNow(Math.floor(Date.now() / 1000)), tickMs);
-    return () => clearInterval(t);
-  }, [tickMs]);
-  return now;
-}
-
-export default function Escrow() {
-  const reduce = useReducedMotion();
-  return (
-    <ScreenShell section="Payments" showCurrency={false} showHelp={false}>
-      <div className="mx-auto max-w-xl px-5 py-10">
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: "spring", stiffness: 200, damping: 24 }}
-        >
-          <h1 className="font-serif-display text-3xl text-journal-ink">Your payments</h1>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-journal-ink-soft">
-            Escrows locked through receipts, on Stellar testnet. The answers here come from the
-            ledger and this browser — not from jejak.
-          </p>
-
-          <section className="mt-8">
-            <p className={`${MONO} uppercase tracking-[0.14em] text-journal-ink-soft/70`}>
-              payments you locked
-            </p>
-            <BuyerEscrows />
-          </section>
-
-          <section className="mt-8">
-            <EscrowCollections />
-          </section>
-
-          <p className="mt-8 border-l-2 border-journal-ink/20 pl-4 text-[12px] leading-relaxed text-journal-ink-soft">
-            The protection window is the buyer&apos;s: pull back before it closes if the piece
-            never arrives or isn&apos;t as described. After it closes the seller collects. There is
-            no referee on-chain — disputes are still human, and jejak says so rather than promising
-            otherwise.
-          </p>
-        </motion.div>
-      </div>
-    </ScreenShell>
   );
 }

@@ -36,7 +36,7 @@ export default function AskFields({ currency = "GBP", amount, setAmount, windowH
       <p className="mt-2 font-plexmono text-[11px] leading-relaxed text-journal-ink-soft/80">
         The buyer pays through the receipt: escrowed on Stellar testnet at a live
         oracle rate, pullable-back by them until the window closes, yours to collect
-        after — straight into this browser&apos;s payout account. Their protection is
+        after — straight into this browser&apos;s payout account; watch for it in your journal. Their protection is
         real; yours is the honest gap — there is no referee on-chain yet.
       </p>
     </div>

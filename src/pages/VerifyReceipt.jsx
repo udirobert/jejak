@@ -15,7 +15,7 @@ import { formatMoney } from "@/lib/money";
 import { checkPasskeyOnchain } from "@/lib/stellarDirect";
 import { vibrate, HAPTIC, coinClink } from "@/lib/haptics";
 import ScreenShell from "@/components/ScreenShell";
-import EscrowPanel, { EscrowCollections } from "@/components/journal/EscrowPanel";
+import EscrowPanel from "@/components/journal/EscrowPanel";
 import { payTermsFromHash } from "@/lib/escrowPay";
 import sampleReceipt from "../../examples/sample-receipt.json";
 
@@ -429,7 +429,6 @@ export default function VerifyReceipt() {
           </div>
         </>
       )}
-      <EscrowCollections />
     </div>
     </ScreenShell>
   );
