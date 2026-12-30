@@ -202,3 +202,13 @@
 
 /* The Base44 editor badge is builder tooling, not product surface — hidden in production */
 #base44-edit-badge { display: none !important; }
+
+/* The Mindcase Break the Feed badge is fixed bottom-right by a third-party
+   script with inline styles. On mobile the tab bar owns that strip, so the
+   badge steps up above it — fully visible either way, and neither wayfinding
+   nor measurement is obscured. */
+@media (max-width: 1023px) {
+  iframe[src*="api.mindcase.co/badge"] {
+    bottom: calc(4.5rem + 12px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}

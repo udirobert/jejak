@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { useApp } from "@/lib/AppContext";
 import CurrencySwitch from "./CurrencySwitch";
 import PaperGrain from "./journal/PaperGrain";
@@ -8,12 +8,28 @@ import { HelpCircle } from "lucide-react";
 // Consumer jobs only (docs/consumer-feel.md §1): /demo and /field keep their
 // routes but leave primary nav — an event surface and a proof surface are not
 // tabs a shopper opens.
+// One order everywhere — the same as the mobile TabBar, always. Wayfinding
+// is a promise: the verbs never reshuffle depending on how you arrived.
 const NAV = [
-  { to: "/market", label: "Prices" },
   { to: "/trace", label: "Scan" },
+  { to: "/market", label: "Prices" },
   { to: "/atlas", label: "Atlas" },
   { to: "/journal", label: "Journal" },
 ];
+
+const desktopLinkClass = (isActive) =>
+  `pressable inline-flex items-center gap-1.5 font-plexmono text-[11px] uppercase tracking-[0.12em] underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp ${
+    isActive
+      ? "text-journal-ink underline decoration-journal-stamp"
+      : "text-journal-ink-soft hover:text-journal-ink hover:underline"
+  }`;
+
+const mapLinkClass = (isActive) =>
+  `pressable inline-flex items-center gap-1.5 font-plexmono text-[11px] uppercase tracking-[0.12em] underline-offset-4 drop-shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
+    isActive
+      ? "text-white underline decoration-journal-stamp"
+      : "text-white/70 hover:text-white hover:underline"
+  }`;
 
 // Journal shell — warm paper, grain, editorial header. `variant="map"` and
 // `variant="host-bank"` keep their legacy full-bleed behaviour for Phase 1b.
@@ -41,6 +57,13 @@ export default function ScreenShell({
             <Link to="/" className="pointer-events-auto font-serif-display text-lg italic text-white drop-shadow-sm">
               Jejak
             </Link>
+            <nav className="pointer-events-auto absolute left-1/2 hidden -translate-x-1/2 items-center gap-5 lg:flex" aria-label="Primary">
+              {NAV.map((n) => (
+                <NavLink key={n.to} to={n.to} className={({ isActive }) => mapLinkClass(isActive)}>
+                  {n.label}
+                </NavLink>
+              ))}
+            </nav>
             <div className="pointer-events-auto flex items-center gap-1.5">
               {showCurrency && <CurrencySwitch />}
               {showHelp && <button
@@ -82,19 +105,9 @@ export default function ScreenShell({
             <div className="flex items-center gap-4">
               <nav className="hidden items-center gap-5 lg:flex" aria-label="Primary">
                 {NAV.map((n) => (
-                  <Link
-                    key={n.to}
-                    to={n.to}
-                    className="pressable inline-flex items-center gap-1.5 font-plexmono text-[11px] uppercase tracking-[0.12em] text-journal-ink-soft underline-offset-4 hover:text-journal-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
-                  >
+                  <NavLink key={n.to} to={n.to} className={({ isActive }) => desktopLinkClass(isActive)}>
                     {n.label}
-                    {n.live && (
-                      <span className="flex h-1.5 w-1.5">
-                        <span className="absolute inline-flex h-1.5 w-1.5 animate-ping rounded-full bg-journal-stamp opacity-75" />
-                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-journal-stamp" />
-                      </span>
-                    )}
-                  </Link>
+                  </NavLink>
                 ))}
               </nav>
               {showCurrency && <CurrencySwitch />}

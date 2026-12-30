@@ -40,6 +40,7 @@
   text-underline-offset: 3px;
 }
 .sh-desk { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 10px 22px 40px; }
+@media (max-width: 1023px) { .sh-desk { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); } }
 
 /* ── intro ─────────────────────────────────────────────── */
 .sh-intro {

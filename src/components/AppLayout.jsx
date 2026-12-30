@@ -1,8 +1,6 @@
 import React, { useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useApp } from "@/lib/AppContext";
-import TabBar from "@/components/TabBar";
 
 // Persistent layout for the tabbed routes — keeps the TabBar mounted across
 // route changes. Transitions are directional (tab order decides forward/back)
@@ -19,7 +17,6 @@ const pageVariants = {
 };
 
 export default function AppLayout() {
-  const { immersive } = useApp();
   const location = useLocation();
   const reduce = useReducedMotion();
   const prevPath = useRef(location.pathname);
@@ -52,9 +49,6 @@ export default function AppLayout() {
         >
           <Outlet />
         </motion.div>
-      </AnimatePresence>
-      <AnimatePresence>
-        {!immersive && <TabBar key="tabbar" />}
       </AnimatePresence>
     </>
   );

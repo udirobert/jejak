@@ -14,6 +14,7 @@ import { payloadFromHash, decodeReceiptPayload } from "@/lib/receiptLink";
 import { formatMoney } from "@/lib/money";
 import { checkPasskeyOnchain } from "@/lib/stellarDirect";
 import { vibrate, HAPTIC, coinClink } from "@/lib/haptics";
+import ScreenShell from "@/components/ScreenShell";
 import sampleReceipt from "../../examples/sample-receipt.json";
 
 // /verify — the second-party ceremony. A friend, partner, parent or resale
@@ -193,12 +194,9 @@ export default function VerifyReceipt() {
   const rowsReady = result && result.status !== "bad-file" && result.status !== "bad-link";
 
   return (
-    <div className="min-h-screen bg-journal-paper">
+    <ScreenShell section="Receipt check" showCurrency={false} showHelp={false}>
     <div className="mx-auto max-w-xl px-5 py-10">
-      <p className="font-plexmono text-[10px] uppercase tracking-[0.2em] text-journal-ink-soft/70">
-        jejak · receipt check
-      </p>
-      <h1 className="mt-2 font-serif-display text-3xl text-journal-ink" style={displayFont}>
+      <h1 className="font-serif-display text-3xl text-journal-ink" style={displayFont}>
         Check a receipt
       </h1>
 
@@ -416,6 +414,6 @@ export default function VerifyReceipt() {
         </>
       )}
     </div>
-    </div>
+    </ScreenShell>
   );
 }

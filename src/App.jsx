@@ -2,15 +2,17 @@ import { Toaster } from "@/components/ui/toaster"
 import { Toaster as Sonner } from "sonner"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate, useLocation } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
 import { AppProvider } from '@/lib/AppContext';
 import React, { Suspense } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import AppLayout from '@/components/AppLayout';
+import TabBar from '@/components/TabBar';
+import { useApp } from '@/lib/AppContext';
 const Flow = React.lazy(() => import('@/pages/Flow'));
 const Embedded = React.lazy(() => import('@/pages/Embedded'));
 const FieldBrief = React.lazy(() => import('@/pages/FieldBrief'));
@@ -53,6 +55,18 @@ const PageFallback = () => (
   </div>
 );
 // Add page imports here
+
+
+// Routes where the tab bar does not belong: the landing front door has its
+// own entrance design, and the auth flows are a corridor, not a destination.
+const NO_CHROME_PATHS = ["/", "/login", "/register", "/forgot-password", "/reset-password", "/oauth-consent", "/landing"];
+
+function GlobalTabBar() {
+  const { immersive } = useApp();
+  const location = useLocation();
+  const hidden = immersive || NO_CHROME_PATHS.includes(location.pathname);
+  return <AnimatePresence>{!hidden && <TabBar key="tabbar" />}</AnimatePresence>;
+}
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -113,6 +127,7 @@ const AuthenticatedApp = () => {
         <Route path="*" element={<PageNotFound />} />
       </Routes>
       </Suspense>
+      <GlobalTabBar />
     </AppProvider>
   );
 };
