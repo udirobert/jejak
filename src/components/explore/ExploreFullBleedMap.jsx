@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useRef } from "react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { geoNaturalEarth1, geoPath, geoGraticule10 } from "d3-geo";
 import { feature } from "topojson-client";
@@ -83,12 +83,30 @@ export default function ExploreFullBleedMap({
     [viewTransform.scale]
   );
 
-  // Clamp pan within translateExtent so the map can pan freely even at 1x without exposing blank margins
+  // The honest pan clamp: exactly the hidden overflow, no more and no less.
+  // preserveAspectRatio="slice" scales the viewBox until the viewport is
+  // covered — on wide desktop windows that crops the map vertically by
+  // hundreds of units, all of it real world the user should be able to pan
+  // to. The old clamp used fixed slack (±85/±45 SVG units) that ignored the
+  // viewport entirely: on desktop it locked away most of the genuinely
+  // hidden map (dragging up hit an invisible wall almost immediately), and
+  // on portrait phones it was roughly right only by coincidence of aspect
+  // ratios. Pan room is (content size − visible window)/2 per axis, in
+  // viewBox units.
+  const visibleSvgSize = () => {
+    const el = svgRef.current;
+    if (!el) return { visW: W, visH: H };
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return { visW: W, visH: H };
+    const sliceScale = Math.max(rect.width / W, rect.height / H);
+    return { visW: rect.width / sliceScale, visH: rect.height / sliceScale };
+  };
+
   const clampTransform = (x, y, scale) => {
     const s = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, scale));
-    // Extra world pan slack at 1x (since projection extends beyond the 420px viewport) + full zoom extent up to 8x
-    const maxShiftX = 85 * s + ((s - 1) * W) / 2;
-    const maxShiftY = 45 * s + ((s - 1) * H) / 2;
+    const { visW, visH } = visibleSvgSize();
+    const maxShiftX = Math.max(0, (s * W - visW) / 2);
+    const maxShiftY = Math.max(0, (s * H - visH) / 2);
     return {
       scale: s,
       x: Math.max(-maxShiftX, Math.min(maxShiftX, x)),
@@ -128,6 +146,14 @@ export default function ExploreFullBleedMap({
       return clampTransform(nextX, nextY, nextScale);
     });
   };
+
+  // Rotate or resize the window and the honest clamp inputs change —
+  // re-clamp the current transform against the new viewport.
+  useEffect(() => {
+    const onResize = () => setViewTransform((p) => clampTransform(p.x, p.y, p.scale));
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   const tracedSet = useMemo(
     () => new Set(originChips.map((c) => c.origin)),
@@ -242,6 +268,25 @@ export default function ExploreFullBleedMap({
     return groups;
   }, [rawPins, viewTransform.scale]);
 
+  const sliceScaleNow = () => {
+    const el = svgRef.current;
+    if (!el) return 1;
+    const rect = el.getBoundingClientRect();
+    return Math.max(rect.width / W, rect.height / H) || 1;
+  };
+
+  // Rubber-band: past the honest clamp the world still follows the finger,
+  // at 35% — the edge of the map becomes tactile instead of a dead stop.
+  // Release springs back inside the bounds. Zooming never rubber-bands.
+  const rubberTransform = (x, y, scale) => {
+    const c = clampTransform(x, y, scale);
+    return {
+      scale: c.scale,
+      x: x === c.x ? c.x : c.x + (x - c.x) * 0.35,
+      y: y === c.y ? c.y : c.y + (y - c.y) * 0.35,
+    };
+  };
+
   // Pointer & touch gesture handlers (pan at all zoom levels + pinch zoom + double-tap zoom + wheel zoom)
   const handlePointerDown = (e) => {
     if (e.pointerType === "touch" && gestureRef.current.pinchDist) return;
@@ -255,13 +300,14 @@ export default function ExploreFullBleedMap({
 
   const handlePointerMove = (e) => {
     if (!gestureRef.current.dragging || gestureRef.current.pinchDist) return;
-    const dx = e.clientX - gestureRef.current.startX;
-    const dy = e.clientY - gestureRef.current.startY;
+    const slice = sliceScaleNow();
+    const dx = (e.clientX - gestureRef.current.startX) / slice;
+    const dy = (e.clientY - gestureRef.current.startY) / slice;
     if (Math.hypot(dx, dy) > 4) {
       gestureRef.current.moved = true;
     }
     setViewTransform((prev) =>
-      clampTransform(
+      rubberTransform(
         gestureRef.current.origX + dx,
         gestureRef.current.origY + dy,
         prev.scale
@@ -271,6 +317,23 @@ export default function ExploreFullBleedMap({
 
   const handlePointerUp = () => {
     gestureRef.current.dragging = false;
+    // Spring the rubber-band back inside the honest bounds.
+    const c = clampTransform(viewTransform.x, viewTransform.y, viewTransform.scale);
+    if (c.x === viewTransform.x && c.y === viewTransform.y) return;
+    const from = { x: viewTransform.x, y: viewTransform.y };
+    const scale = viewTransform.scale;
+    const startT = performance.now();
+    const tick = (t) => {
+      const k = Math.min(1, (t - startT) / 220);
+      const eased = 1 - Math.pow(1 - k, 3);
+      setViewTransform({
+        scale,
+        x: from.x + (c.x - from.x) * eased,
+        y: from.y + (c.y - from.y) * eased,
+      });
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   };
 
   const handleTouchStart = (e) => {
