@@ -44,9 +44,13 @@ The compounding story the judges asked for: every receipt is a permanent
 zero-cost acquisition loop (verification is deliberately account-free);
 resale is where the artefact appreciates rather than decaying; the corpus of
 assumed-vs-realised cost-per-wear records is a dataset nobody else has; the
-DPP mandate is the regulatory pull. Honest boundary stated everywhere: the
-receipt proves origin, not wear; the resale handoff is direction, not shipped
-feature. Product implications live in `docs/consumer-feel.md` §1a.
+DPP mandate is the regulatory pull. Honest boundary stated everywhere: neither
+the receipt nor the locked seller statement proves condition or wear — the
+statement is the seller's word, dated and undeniable, not verified. The resale
+handoff itself is shipped (30 Dec): the "Sell it" sheet, the locked
+`jejak.seller_statement.v1` description, and the buyer's page that keeps what
+was checked apart from what the seller says. Product implications live in
+`docs/consumer-feel.md` §1a and `docs/one-garment.md`.
 
 ---
 
@@ -103,18 +107,23 @@ the core is verified end-to-end.
   the browser. The remaining scope line is narrower: no smart-account
   `__check_auth` path where the account itself authorizes invocations — that
   is future work, disclosed.
-- No new markets, tokens or payments. The receipts are records, not financial
-  instruments.
+- Payments are testnet-only demonstrations, off by default and labelled "test
+  money": the CAP-23 escrowed payment through a receipt shipped in-window
+  (28–30 Dec). No mainnet value moves; the buyer-protection gap (no on-chain
+  referee) is stated in the product itself.
 
-## Demo beats
+## Demo beats (30 Dec — the one-garment story)
 
-1. The Price Desk verdict flips live as assumptions change — then **seal**:
-   the scenario freezes, the hash goes to the ledger.
-2. Open stellar.expert: the memo hash is there, timestamped inside the
-   hackathon window.
-3. Re-hash the receipt in the verify panel: match. Change one input by a penny:
-   mismatch. *That* is the whole point, visible in ten seconds.
-4. Passport signs the receipt — "now the decision is yours, not just ours."
+1. **Buy.** "Will you wear it?" — the desk answers in cost per wear against
+   the garment type's typical life; one slider redraws it.
+2. **Seal.** The record freezes; the hash lands on the ledger. Check the
+   fingerprint: match. Change one penny: mismatch — the whole point in ten
+   seconds.
+3. **Wear.** The journal tally: "Wore it today", the cost per wear falls.
+4. **Pass on.** "Sell it" locks the seller's words beside the record; the
+   buyer's page shows what was checked apart from what the seller says —
+   and refuses payment if the words were altered.
+5. The optional testnet payment: locked, mirrored timelocks, pulled back.
 
 ## Prior-work disclosure
 
