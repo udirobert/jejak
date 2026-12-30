@@ -31,6 +31,7 @@ Built with **Base44**. The frontend, data, auth, AI, automations and hosting all
 | Receipt protocol | Canonical `jejak.decision.v1` record → SHA-256 fingerprint, self-contained envelope, gzip+base64url share link (hash fragment, never touches a server) | `src/lib/decisionReceipt.js`, `src/lib/receiptLink.js` |
 | Anchoring | Browser-direct memo tx + registry-contract write, browser's own friendbot-funded keypair — no jejak backend | `src/lib/stellarDirect.js` |
 | Verification | Horizon memo read + registry `check()` + passkey ECDSA offline + on-chain simulation against OpenZeppelin's deployed verifier | `scripts/verify-receipt.mjs`, `src/lib/stellarDirect.js` |
+| Payment | Proof-conditional escrow: CAP-23 mirrored-timelock claimable balances, browser-direct creation/claim/reclaim, Reflector SEP-40 oracle conversion | `src/lib/escrowPay.js`, `src/components/journal/EscrowPanel.jsx` |
 | Contracts | **Ours:** receipt-registry `CAO4SIOF…RQY6M` · **Composed:** OpenZeppelin WebAuthn/secp256r1 verifier `CC7EKIHQ…OM3F`, Protocol 27 passkey smart accounts, CAP-23 claimable balances | `contract/`, `src/lib/` |
 
 
@@ -54,7 +55,9 @@ Under every seal the app offers a **passport co-sign**: your passkey signs the f
 
 **Who needs this:** someone buying with money that is not only theirs, such as stock bought with a partner's cash. The buyer seals what they assumed (price, fees, markdown, how many will sell) and sends the file. The partner opens [/verify](https://jejak.base44.app/verify), with no account, and sees what was assumed, when, and whether it has changed since. This is the use we designed for, not a claim of existing users.
 
-**Stellar pieces it uses:** our receipt-registry contract, OpenZeppelin's WebAuthn verifier, passkey smart accounts deployed from the OpenZeppelin Protocol 27 WASM with fee-sponsored deployment, sub-cent transactions that make per-record anchoring viable at consumer scale, and CAP-23 claimable balances (the wager's pots).
+**The receipt unlocks the payment.** A seller attaching an asking price to the share link turns verification into settlement: the buyer, having just watched the receipt check itself, can pay *through the receipt* — XLM locked in a CAP-23 claimable balance whose mirrored timelocks give the buyer a protection window (reclaim before the deadline if the goods never arrive or aren't as described) and the seller a guaranteed collection after it. No contract was needed: the two-claimant timelock is native CAP-23. The fiat ask converts at payment time from **Reflector's testnet SEP-40 feeds** — the FX feed for the currency, the CEX/DEX feed for XLM, their ratio cancelling the shared scale — and the UI shows the rate and its age rather than hiding them; a feed older than 15 minutes refuses the conversion outright. Everything browser-direct again: the buyer's keypair funds the escrow, the seller discovers it by asking the ledger who claims to them — no jejak server anywhere in the loop. The honest gap, stated in the UI too: this protects the buyer; it cannot protect the seller, because there is no referee on-chain — dispute resolution is future work, and we say so.
+
+**Stellar pieces it uses:** our receipt-registry contract, OpenZeppelin's WebAuthn verifier, passkey smart accounts deployed from the OpenZeppelin Protocol 27 WASM with fee-sponsored deployment, sub-cent transactions that make per-record anchoring viable at consumer scale, CAP-23 claimable balances (the wager's pots and the resale escrow's mirrored timelocks), and Reflector's SEP-40 oracle feeds for fiat→XLM conversion at payment time.
 
 #### Proof a judge can check (Stellar testnet, inside the hackathon window):
 
@@ -76,6 +79,9 @@ Open either transaction on the explorer: memo type `hash`, timestamped 21 Dec 20
 - **Keys.** Server signing keys are stored secrets, not strings in the repo. The browser's anchor key is a throwaway testnet key in local storage. The demo payment action is unauthenticated and can only pay the four demo wallets.
 - **Spending limit and recovery device are notes, not controls.** The relayer writes a `manageData` entry on its own account. No policy contract is called and nothing is enforced.
 - **The wager pot is custodial in practice.** It is a real CAP-23 claimable balance, but the server derives the winner's key and signs the claim.
+- **The resale escrow protects the buyer only.** Mirrored timelocks mean the buyer can reclaim even after receiving the goods — there is no arbitration on-chain. Seller protection requires dispute resolution, which is future work; both the panel copy and this README say so rather than implying escrow magic.
+- **The seller's payout key lives in their browser's local storage** (testnet play money). Losing the browser profile loses the key; collecting from another device means moving the key manually. Discovery is on-chain (claimant query) — the key custody is the weak link and we name it.
+- **Oracle conversion is testnet Reflector only.** The feeds are real SEP-40 contracts queried live at payment time, but they are testnet feeds; the app refuses conversion when a feed is stale rather than falling back to a guessed rate.
 - **Some older payment and provenance actions fall back to a cached testnet transaction** when testnet is unreachable, flagged `cachedFallback` in the response. Decision sealing never does: it fails and says nothing was anchored.
 
 ## Why

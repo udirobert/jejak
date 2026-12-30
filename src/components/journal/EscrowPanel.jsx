@@ -13,6 +13,7 @@ import {
 } from "@/lib/escrowPay";
 import { anchorKeypair } from "@/lib/stellarDirect";
 import { vibrate, HAPTIC, coinClink } from "@/lib/haptics";
+import { formatMoney } from "@/lib/money";
 
 // The proof-conditional payment. A buyer who just watched the receipt check
 // itself can pay the seller *through the receipt*: XLM locked in a CAP-23
@@ -139,7 +140,7 @@ export default function EscrowPanel({ terms, receiptHashHex }) {
         paying through the receipt
       </p>
       <p className="mt-2 font-serif-display text-xl text-journal-ink">
-        The seller is asking {terms.currency} {terms.amount.toFixed(2)}
+        The seller is asking {formatMoney(terms.amount, terms.currency)}
       </p>
 
       {phase === "reading" && (
