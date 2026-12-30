@@ -311,9 +311,26 @@ export default function DecisionSeal({
     URL.revokeObjectURL(url);
   };
 
+  const focusScrim = busy ? (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: reduce ? 0 : 0.4 }}
+      className="fixed inset-0 z-40 bg-journal-ink/40"
+      aria-hidden="true"
+    />
+  ) : null;
+
   if (!sealed) {
     return (
-      <div className="mt-3 border border-dashed border-journal-rule bg-journal-card/60 p-3">
+      <div
+        className={`mt-3 border border-dashed border-journal-rule p-3 transition-colors ${
+          busy
+            ? "relative z-50 border-journal-stamp/50 bg-journal-card shadow-[0_18px_50px_-18px_rgba(30,27,22,0.5)]"
+            : "bg-journal-card/60"
+        }`}
+      >
+        {focusScrim}
         <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft">
           Seal this decision
         </p>
