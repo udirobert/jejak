@@ -291,6 +291,6 @@ Design review caught the /escrow page as structural duplication: the receipt's s
 
 Repeated user feedback: the desk was too verbose. The buy view now leads with a single verdict line ("Worth it after 52 wears"), the curve, one wears slider and the seal button, all inside the first phone viewport. Price inputs, comparisons and tools fold into three disclosures: *Change the numbers*, *N comparisons*, *More*.
 
-- Visible words at 390px: featured dungarees 249 → 79, default desk 552 → 97.
+- Measured on production at 390px, same script before and after: featured dungarees sheet 249 → 102 words, 1396 → 683px, 16 → 8 controls; default `/market` page 552 → 135 words, 2864 → 1022px.
 - Removed: the sticky verdict bar, seal teaser banner, cost-stage slider, shopping-brief form, shortcut chips and undo. Resell and Stock moved into *More*.
 - The sealed record format is unchanged. The v8 film still shows the previous desk layout.
