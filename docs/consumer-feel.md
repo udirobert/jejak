@@ -14,6 +14,49 @@ Everything serves one job: **"Should I buy this, and at what price does it make 
 Capture → Verdict → Flip → (optional) Proof
 ```
 
+### 1a · The frame the loop lives in (30 Dec 2026)
+
+Judge feedback on the Stellar Hacks submission forced the positioning question
+the product had been circling: *what problem does the ledger integration
+actually solve, and for whom does it hurt?* The answer that survives honesty
+review is the **acute pain downstream of the decision**, not the decision
+itself:
+
+> **Secondhand is a market for lemons.** Every listing is an assertion nobody
+> can check — "worn twice, barely used" — so buyers rationally discount
+> *every* claim, and honest sellers eat the same price cut as liars. The pain
+> is proven by what people already pay to escape it: authentication services
+> exist purely to verify claims by hand, at double-digit commissions, for the
+> thin slice of the market that can afford them. A verifiable record checks
+> the same class of claim for sub-cent.
+
+This frame does not replace the loop — the desk still answers the buy/no-buy
+question — but it changes what the loop *produces*:
+
+- **The receipt is the product, not a byproduct.** The seal is not the end of
+  the journey; it is the birth of an artefact whose value is realised by
+  *other people* — resale buyers, partners, anyone who ever checks a claim.
+- **The receipt's lifecycle is part of the UX.** Created at the decision,
+  travelling with the garment, checked by strangers with no account — each
+  stage is a design surface, not an implementation detail.
+- **Verification is the front door for second parties.** `/verify` is where
+  the anti-lemons value is actually delivered, and where every recipient of a
+  receipt first meets jejak. It deserves first-class consumer design, not a
+  utility page.
+- **Honesty boundary, unchanged:** the receipt proves what was *paid, assumed
+  and when* — the garment's origin story — not its wear or condition. Wear
+  history is direction, not product, and no copy may imply otherwise.
+
+Open design questions this raises (undecided, 30 Dec — see the conversation
+record before implementing): how the seal moment communicates the artefact's
+future life; whether the receipt-in-progress should be visible on the desk as
+it assembles (the seal as signing, not exporting); how a receipt reaches a
+second party in practice (the JSON file is judge-grade but not consumer-grade
+— a self-contained share link needs no server and fits the architecture);
+what the verify ceremony feels like; how the desk's density consolidates when
+"everything either answers the question or builds the artefact" is the
+organizing rule.
+
 1. **Capture** — photo *or* paste a link. One primary action; the other a
    quiet alternative, never two equal buttons.
 2. **Verdict** — one headline figure pair and one plain sentence above the

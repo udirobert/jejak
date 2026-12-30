@@ -17,6 +17,35 @@
 
 > *"Jejak seals your purchase decisions on Stellar — what the evidence said, what you assumed, what the crowd guessed, and when — so the reasoning behind what you buy is verifiable forever, not just the product's journey."*
 
+## The positioning reframe (30 Dec, after judge feedback)
+
+Mid-programme judge feedback: the integration seems cool, but it was not clear
+what problem it solves, how big the opportunity is, or how it compounds. The
+honest answer — now live on the DoraHacks page — is the **acute pain
+downstream of the decision**, and it reorders the pitch:
+
+> **Secondhand is a market for lemons.** Every claim is unverifiable, so
+> everything sells at a discount — honest sellers eat the same price cut as
+> liars. The pain is acute enough that authentication businesses exist purely
+> to check claims by hand at double-digit commissions. jejak's sealed receipt
+> makes the claim checkable for sub-cent: what was paid, what was assumed,
+> when — anchored where neither jejak nor the seller can edit it.
+
+Substantiation cited on the submission (all linked sources): US retail returns
+**$890B in 2024, 16.9% of sales** (NRF/Happy Returns); secondhand apparel
+**$197B in 2023 growing 15× faster than retail → $350B by 2028**
+(ThredUp/GlobalData); **EU Digital Product Passport mandatory for textiles
+from 2027**, with mandated content explicitly covering resale-relevant
+information (European Commission, ESPR).
+
+The compounding story the judges asked for: every receipt is a permanent
+zero-cost acquisition loop (verification is deliberately account-free);
+resale is where the artefact appreciates rather than decaying; the corpus of
+assumed-vs-realised cost-per-wear records is a dataset nobody else has; the
+DPP mandate is the regulatory pull. Honest boundary stated everywhere: the
+receipt proves origin, not wear; the resale handoff is direction, not shipped
+feature. Product implications live in `docs/consumer-feel.md` §1a.
+
 ---
 
 ## Why Stellar, and why this is not a bolt-on
