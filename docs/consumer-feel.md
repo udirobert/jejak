@@ -55,7 +55,8 @@ second party in practice (the JSON file is judge-grade but not consumer-grade
 — a self-contained share link needs no server and fits the architecture);
 what the verify ceremony feels like; how the desk's density consolidates when
 "everything either answers the question or builds the artefact" is the
-organizing rule.
+organizing rule. The decided version of these questions is specced in
+[`docs/receipt-artifact.md`](./receipt-artifact.md) (30 Dec).
 
 1. **Capture** — photo *or* paste a link. One primary action; the other a
    quiet alternative, never two equal buttons.
