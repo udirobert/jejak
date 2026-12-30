@@ -28,6 +28,7 @@ import { deriveObservations, openThreadSummary } from "@/lib/observations";
 import { minor, receiptPieces } from "@/lib/priceDesk";
 import { delegationState } from "@/lib/delegation";
 import { listLocalDecisions } from "@/lib/decisionReceipt";
+import ShelfReceiptActions from "@/components/journal/ShelfReceiptActions";
 import { toast } from "sonner";
 
 const displayFont = { fontVariationSettings: '"opsz" 144, "SOFT" 50, "WONK" 1' };
@@ -86,6 +87,7 @@ function LocalDecisionsSection({ localDecisions, poolCalls }) {
                   </>
                 )}
               </span>
+              <ShelfReceiptActions decision={d} />
             </li>
           ))}
         </ul>

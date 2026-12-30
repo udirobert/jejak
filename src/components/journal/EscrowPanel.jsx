@@ -179,6 +179,11 @@ export default function EscrowPanel({ terms, receiptHashHex }) {
             This protects you; it can&apos;t protect them — there is no referee on-chain. That
             takes dispute resolution, which jejak doesn&apos;t do yet.
           </p>
+          <p className="mt-2 border-l-2 border-journal-stamp/40 pl-3 text-[12px] leading-relaxed text-journal-ink-soft/90">
+            Before you lock: the receipt proves the purchase story — price, date, assumptions. It
+            does not prove this garment&apos;s condition, or that it is the same garment. That is
+            still your judgement to make.
+          </p>
           <button
             type="button"
             onClick={lock}
@@ -202,6 +207,9 @@ export default function EscrowPanel({ terms, receiptHashHex }) {
           <div className={`mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 ${MONO}`}>
             <a href={record.explorerUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2 text-journal-ink-soft hover:text-journal-ink">
               escrow transaction
+            </a>
+            <a href="/escrow" className="underline underline-offset-2 text-journal-ink-soft hover:text-journal-ink">
+              your payments
             </a>
             {countdown && (
               <button
@@ -280,7 +288,8 @@ export function EscrowCollections() {
   return (
     <div className="mt-8 border-t border-journal-ink/15 pt-6">
       <p className={`${MONO} uppercase tracking-[0.14em] text-journal-ink-soft/70`}>
-        collecting as the seller
+        collecting as the seller{" · "}
+        <a href="/escrow" className="underline underline-offset-2 normal-case tracking-normal text-journal-ink-soft hover:text-journal-ink">your payments</a>
       </p>
       {items === null && <p className={`mt-2 ${MONO} text-journal-ink-soft/60`}>asking the ledger…</p>}
       <ul className="mt-3 space-y-2">
@@ -308,12 +317,25 @@ export function EscrowCollections() {
         })}
       </ul>
       {collected.map((c) => (
-        <p key={c.id} className={`mt-2 ${MONO} text-journal-materials`}>
-          collected ·{" "}
-          <a href={c.explorerUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">
-            transaction
+        <motion.div
+          key={c.id}
+          initial={{ opacity: 0, scale: 1.3, rotate: -4 }}
+          animate={{ opacity: 1, scale: 1, rotate: -1.5 }}
+          transition={{ type: "spring", stiffness: 320, damping: 17 }}
+          className="mt-3 inline-block border-2 border-journal-materials/60 bg-journal-materials/10 px-4 py-2.5"
+        >
+          <p className="font-serif-display text-lg text-journal-materials">
+            Paid — because the receipt checked out
+          </p>
+          <a
+            href={c.explorerUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={`${MONO} underline underline-offset-2 text-journal-materials/80 hover:text-journal-materials`}
+          >
+            collection transaction
           </a>
-        </p>
+        </motion.div>
       ))}
     </div>
   );

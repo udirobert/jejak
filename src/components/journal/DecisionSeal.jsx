@@ -6,6 +6,7 @@ import { anchorDecision, checkAnchor, checkPasskeyOnchain, prewarmAnchor } from 
 import {
   buildDecisionRecord,
   buildEnvelope,
+  listLocalDecisions,
   saveLocalDecision,
   sha256Hex,
   stableStringify,
@@ -15,6 +16,7 @@ import {
 import { buildReceiptUrl } from "@/lib/receiptLink";
 import { encodePayTerms, payoutKeypair } from "@/lib/escrowPay";
 import { vibrate } from "@/lib/haptics";
+import AskFields from "./AskFields";
 import Stamp from "./Stamp";
 import MarginNote from "./MarginNote";
 import PassportSign from "./PassportSign";
@@ -367,6 +369,24 @@ export default function DecisionSeal({
     }
   };
 
+  // The shelf entry carries the envelope itself, not just proof metadata —
+  // small (a few KB), local-only, and exactly what the share link would carry.
+  // Without it a receipt sealed in December could never become a listing in June.
+  useEffect(() => {
+    if (!sealed?.canonicalJson) return;
+    try {
+      const env = buildReceiptEnvelope();
+      if (!env) return;
+      const key = sealed.recordHashHex || sealed.hashHex;
+      const existing = listLocalDecisions().find((d) => d.hashHex === key);
+      if (!existing) return;
+      if (JSON.stringify(existing.envelope) === JSON.stringify(env)) return;
+      saveLocalDecision({ ...existing, envelope: env });
+    } catch {
+      // shelf persistence is a convenience; the receipt file is the record
+    }
+  }, [sealed, passkeySig, onchain]);
+
   const focusScrim = busy ? (
     <motion.div
       initial={{ opacity: 0 }}
@@ -572,40 +592,13 @@ export default function DecisionSeal({
                 {askEnabled ? "remove the asking price" : "selling it on? attach an asking price"}
               </button>
               {askEnabled && (
-                <div className="mt-2 border border-journal-ink/15 bg-journal-card/50 px-3 py-3">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <label className="flex items-center gap-1.5 font-plexmono text-[11px] text-journal-ink-soft">
-                      {piece?.currency || "GBP"}
-                      <input
-                        type="number"
-                        min="1"
-                        step="0.5"
-                        value={askAmount}
-                        onChange={(e) => setAskAmount(e.target.value)}
-                        placeholder="14"
-                        className="w-20 border border-journal-ink/30 bg-journal-paper px-2 py-1 font-plexmono text-[11px] text-journal-ink"
-                      />
-                    </label>
-                    <label className="flex items-center gap-1.5 font-plexmono text-[11px] text-journal-ink-soft">
-                      buyer protection
-                      <select
-                        value={askWindow}
-                        onChange={(e) => setAskWindow(e.target.value)}
-                        className="border border-journal-ink/30 bg-journal-paper px-1.5 py-1 font-plexmono text-[11px] text-journal-ink"
-                      >
-                        <option value="0.25">15 min — demo</option>
-                        <option value="24">24 hours</option>
-                        <option value="168">7 days</option>
-                      </select>
-                    </label>
-                  </div>
-                  <p className="mt-2 font-plexmono text-[11px] leading-relaxed text-journal-ink-soft/80">
-                    The buyer pays through the receipt: escrowed on Stellar testnet at a live
-                    oracle rate, pullable-back by them until the window closes, yours to collect
-                    after — straight into this browser&apos;s payout account. Their protection is
-                    real; yours is the honest gap — there is no referee on-chain yet.
-                  </p>
-                </div>
+                <AskFields
+                  currency={piece?.currency || "GBP"}
+                  amount={askAmount}
+                  setAmount={setAskAmount}
+                  windowHours={askWindow}
+                  setWindowHours={setAskWindow}
+                />
               )}
             </div>
             <p className="mt-1 font-plexmono text-[11px] leading-relaxed text-journal-ink-soft/80">
