@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { CheckCircle2, Download, ExternalLink, Fingerprint, Loader2, XCircle } from "lucide-react";
+import { CheckCircle2, Download, ExternalLink, Fingerprint, Link2, Loader2, XCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { anchorDecision, checkAnchor, checkPasskeyOnchain, prewarmAnchor } from "@/lib/stellarDirect";
 import {
@@ -12,6 +12,7 @@ import {
   tamperedCopy,
   verifyPasskeySignature,
 } from "@/lib/decisionReceipt";
+import { buildReceiptUrl } from "@/lib/receiptLink";
 import { vibrate } from "@/lib/haptics";
 import Stamp from "./Stamp";
 import MarginNote from "./MarginNote";
@@ -43,6 +44,7 @@ export default function DecisionSeal({
   const reduce = useReducedMotion();
   const [busy, setBusy] = useState(false);
   const [sealed, setSealed] = useState(null);
+  const [linkState, setLinkState] = useState("idle");
   const [error, setError] = useState(null);
   const [verifying, setVerifying] = useState(false);
   const [verifyResult, setVerifyResult] = useState(null);
@@ -276,10 +278,12 @@ export default function DecisionSeal({
     }
   };
 
-  const download = () => {
-    if (!sealed) return;
-    vibrate(6);
-    const payload = buildEnvelope({
+  // One envelope, two ways out: the file for the archivist, the link for
+  // everyone else. The link is the consumer path — the receipt travels inside
+  // it, so a stranger can check it with nothing but a browser.
+  const buildReceiptEnvelope = () => {
+    if (!sealed) return null;
+    return buildEnvelope({
       canonicalJson: sealed.canonicalJson,
       hashHex: sealed.hashHex,
       txHash: sealed.txHash,
@@ -302,6 +306,12 @@ export default function DecisionSeal({
           ]
         : [],
     });
+  };
+
+  const download = () => {
+    const payload = buildReceiptEnvelope();
+    if (!payload) return;
+    vibrate(6);
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -309,6 +319,35 @@ export default function DecisionSeal({
     a.download = `jejak-decision-${piece.id ?? "piece"}-${mode}.json`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const copyLink = async () => {
+    const payload = buildReceiptEnvelope();
+    if (!payload || linkState === "working") return;
+    vibrate(6);
+    setLinkState("working");
+    try {
+      const url = await buildReceiptUrl(payload);
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        // Clipboard API can refuse outside a direct gesture chain — fall back
+        // to the hidden-textarea copy path before giving up.
+        const ta = document.createElement("textarea");
+        ta.value = url;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      setLinkState("copied");
+      setTimeout(() => setLinkState("idle"), 4000);
+    } catch {
+      setLinkState("failed");
+      setTimeout(() => setLinkState("idle"), 4000);
+    }
   };
 
   const focusScrim = busy ? (
@@ -488,16 +527,33 @@ export default function DecisionSeal({
             </span>
           )}
           <div className="min-w-0">
-            <button
-              type="button"
-              onClick={download}
-              className="inline-flex min-h-[40px] items-center gap-1 font-grotesk text-sm font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp"
-            >
-              <Download size={13} />
-              {passkeySig ? "Receipt JSON — signed by your passport" : "Receipt JSON — unsigned yet"}
-            </button>
-            <p className="font-plexmono text-[11px] leading-relaxed text-journal-ink-soft/80">
-              The download checks itself:{" "}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <button
+                type="button"
+                onClick={copyLink}
+                disabled={linkState === "working"}
+                className="inline-flex min-h-[40px] items-center gap-1 font-grotesk text-sm font-medium text-journal-ink underline decoration-journal-stamp underline-offset-4 hover:text-journal-stamp disabled:opacity-50"
+              >
+                {linkState === "copied" ? <CheckCircle2 size={13} /> : linkState === "working" ? <Loader2 size={13} className="animate-spin" /> : <Link2 size={13} />}
+                {linkState === "copied" ? "Link copied" : linkState === "failed" ? "Copy failed — try the file" : "Copy the checkable link"}
+              </button>
+              <button
+                type="button"
+                onClick={download}
+                className="inline-flex min-h-[40px] items-center gap-1 font-grotesk text-sm text-journal-ink-soft underline decoration-journal-ink/30 underline-offset-4 hover:text-journal-ink"
+              >
+                <Download size={13} />
+                {passkeySig ? "or keep the file — signed by your passport" : "or keep the file — unsigned yet"}
+              </button>
+            </div>
+            <p className="mt-1 font-plexmono text-[11px] leading-relaxed text-journal-ink-soft/80">
+              Buying with someone else&apos;s money — or ever planning to resell? Send them the
+              link. It opens straight into the check — no account, no upload; the receipt travels
+              inside the link itself, and the check asks the public ledger, not jejak. It still
+              passes if jejak is gone.
+            </p>
+            <p className="mt-1 font-plexmono text-[11px] leading-relaxed text-journal-ink-soft/80">
+              The file checks itself too:{" "}
               <a
                 href="https://github.com/udirobert/jejak"
                 target="_blank"
@@ -511,17 +567,7 @@ export default function DecisionSeal({
                 node scripts/verify-receipt.mjs path/to/receipt.json
               </span>{' '}
               — or <span className="text-journal-ink">examples/sample-receipt.json</span> for the
-              signed example — no jejak server involved.
-            </p>
-            <p className="mt-1 font-plexmono text-[11px] leading-relaxed text-journal-ink-soft/80">
-              Buying with someone else&apos;s money? Send them this file — they can check it at{" "}
-              <a
-                href="/verify"
-                className="underline underline-offset-2 hover:text-journal-ink"
-              >
-                jejak.base44.app/verify
-              </a>
-              , no account needed.
+              signed example.
             </p>
           </div>
         </div>
