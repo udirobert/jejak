@@ -1,0 +1,540 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#presenter-wrap\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#presenter-wrap",
+        "dataAttributes": {},
+        "sourceFile": "/Users/udingethe/Dev/products/jejak/video/jbl-ugc/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 6.8s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 470 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/udingethe/Dev/products/jejak/video/jbl-ugc/compositions/captions.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      }
+    ],
+    "filesScanned": 3
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"pop-1\" is 0.58s but its slot (data-duration) is 0.80s — the slot is shortened to the media length when rendered. Set data-duration to ~0.58s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "38.65",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"pop-2\" is 0.58s but its slot (data-duration) is 0.80s — the slot is shortened to the media length when rendered. Set data-duration to ~0.58s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "38.65",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0
+      }
+    ]
+  },
+  "layout": {
+    "ok": false,
+    "errorCount": 2,
+    "warningCount": 4,
+    "infoCount": 1,
+    "findings": [
+      {
+        "code": "content_overlap",
+        "severity": "error",
+        "time": 15.031,
+        "selector": "#ov-rev-l3",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 144,
+          "top": 1075.39,
+          "right": 731.5,
+          "bottom": 1209.19,
+          "width": 587.5,
+          "height": 133.8
+        },
+        "containerSelector": "#cap-g12-w0",
+        "text": "medium sized male fingers.”",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/overlays.html",
+        "bbox": {
+          "x": 144,
+          "y": 1075.39,
+          "width": 587.5,
+          "height": 133.8
+        },
+        "firstSeen": 14.035,
+        "lastSeen": 16.194,
+        "occurrences": 12,
+        "heldMs": 2158.999999999999,
+        "times": [
+          14.035,
+          14.251,
+          14.467,
+          14.683,
+          14.899,
+          15.031,
+          15.115,
+          15.33,
+          15.546,
+          15.762,
+          15.978,
+          16.194
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "error",
+        "time": 33.252,
+        "selector": "#ov-stamp-inner",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 246.57,
+          "top": 766.24,
+          "right": 806.85,
+          "bottom": 1200.24,
+          "width": 560.28,
+          "height": 434
+        },
+        "containerSelector": "#cap-g26-w1",
+        "text": "HARD PASS",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/overlays.html",
+        "bbox": {
+          "x": 246.57,
+          "y": 766.24,
+          "width": 560.28,
+          "height": 434
+        },
+        "firstSeen": 32.604,
+        "lastSeen": 34.332,
+        "occurrences": 9,
+        "heldMs": 1728.0000000000016,
+        "times": [
+          32.604,
+          32.82,
+          33.036,
+          33.252,
+          33.468,
+          33.684,
+          33.9,
+          34.116,
+          34.332
+        ]
+      },
+      {
+        "selector": "#captions",
+        "dataAttributes": {
+          "data-composition-file": "compositions/captions.html",
+          "data-composition-id": "captions",
+          "data-start": "0",
+          "data-track-index": "3",
+          "data-track-kind": "captions",
+          "data-width": "1080",
+          "data-height": "1920",
+          "data-hf-authored-duration": "38.65"
+        },
+        "sourceFile": "compositions/captions.html",
+        "bbox": {
+          "x": 282.38,
+          "y": 1055.15,
+          "width": 509.6,
+          "height": 78.79
+        },
+        "time": 2.147,
+        "rect": {
+          "left": 282.38,
+          "top": 1055.15,
+          "right": 791.98,
+          "bottom": 1133.94,
+          "width": 509.6,
+          "height": 78.79
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "48 bucks, 4.2",
+        "message": "<div> \"48 bucks, 4.2\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 2.147,
+        "lastSeen": 27.914,
+        "occurrences": 7,
+        "heldMs": 0,
+        "times": [
+          2.147,
+          6.442,
+          10.736,
+          15.031,
+          19.325,
+          23.619,
+          27.914
+        ]
+      },
+      {
+        "selector": "#ov-prod-meta",
+        "dataAttributes": {},
+        "sourceFile": "compositions/overlays.html",
+        "bbox": {
+          "x": 244.91,
+          "y": 972.48,
+          "width": 573.68,
+          "height": 60.98
+        },
+        "time": 6.442,
+        "rect": {
+          "left": 244.91,
+          "top": 972.48,
+          "right": 818.59,
+          "bottom": 1033.46,
+          "width": 573.68,
+          "height": 60.98
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "4.2 stars · 42,952 ratings",
+        "message": "<div> \"4.2 stars · 42,952 ratings\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 6.442,
+        "lastSeen": 6.442,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.442
+        ]
+      },
+      {
+        "selector": "#ov-rev-l2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/overlays.html",
+        "bbox": {
+          "x": 144,
+          "y": 980.59,
+          "width": 724.7,
+          "height": 61
+        },
+        "time": 15.031,
+        "rect": {
+          "left": 144,
+          "top": 980.59,
+          "right": 868.7,
+          "bottom": 1041.59,
+          "width": 724.7,
+          "height": 61
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "out of the case. Normal",
+        "message": "<div> \"out of the case. Normal\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 15.031,
+        "lastSeen": 15.031,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          15.031
+        ]
+      },
+      {
+        "selector": "#ov-big-12",
+        "dataAttributes": {},
+        "sourceFile": "compositions/overlays.html",
+        "bbox": {
+          "x": 109.22,
+          "y": 2,
+          "width": 861.56,
+          "height": 289
+        },
+        "time": 32.208,
+        "rect": {
+          "left": 109.22,
+          "top": 2,
+          "right": 970.78,
+          "bottom": 291,
+          "width": 861.56,
+          "height": 289
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "$12 EVERY SINGLE WEAR",
+        "message": "<div> \"$12 EVERY SINGLE WEAR\" is outside the safe area: TikTok (left and top and right edges), Instagram Reels (top edge), YouTube Shorts (top and right edges).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 32.208,
+        "lastSeen": 32.208,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          32.208
+        ]
+      },
+      {
+        "code": "graphic_over_face",
+        "severity": "info",
+        "time": 6.442,
+        "selector": "#ov-product",
+        "containerSelector": "#presenter",
+        "text": "",
+        "message": "A graphic (#ov-product) covers 100% of a face in the video beneath it.",
+        "rect": {
+          "left": 180.49,
+          "top": 310.96,
+          "right": 899.51,
+          "bottom": 1065.11,
+          "width": 719.03,
+          "height": 754.15
+        },
+        "coveredFraction": 1,
+        "faceRect": {
+          "x": 347.63,
+          "y": 424.29,
+          "width": 491.63,
+          "height": 491.82
+        },
+        "fixHint": "Move the graphic off the face, or mark an intended overlap with data-layout-allow-on-face.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/overlays.html",
+        "bbox": {
+          "x": 180.49,
+          "y": 310.96,
+          "width": 719.03,
+          "height": 754.15
+        },
+        "firstSeen": 6.442,
+        "lastSeen": 6.442,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.442
+        ]
+      }
+    ],
+    "duration": 38.65,
+    "samples": [
+      2.147,
+      6.442,
+      10.736,
+      15.031,
+      19.325,
+      23.619,
+      27.914,
+      32.208,
+      36.503,
+      38.617
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 7,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 36,
+      "faces": 8
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      2.147,
+      10.736,
+      19.325,
+      27.914,
+      36.503
+    ],
+    "checked": 16,
+    "passed": 16
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"HARD PASS\" (2 words) is on screen 1.96 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends, or, if it is a caption timed to speech, put data-track-kind=\"captions\" on its clip or host so this check skips it; see references/motion.md.",
+        "text": "HARD PASS",
+        "selector": "#ov-stamp-inner",
+        "dataAttributes": {},
+        "sourceFile": "compositions/overlays.html",
+        "bbox": {
+          "x": 157.46,
+          "y": 701.13,
+          "width": 733.87,
+          "height": 561.09
+        },
+        "time": 32.541,
+        "words": 2,
+        "seconds": 1.964,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 32.167,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 32.291,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 32.416,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 32.541,
+            "opacity": 0.86,
+            "heightPx": 561
+          },
+          {
+            "time": 32.665,
+            "opacity": 1,
+            "heightPx": 437
+          },
+          {
+            "time": 32.79,
+            "opacity": 1,
+            "heightPx": 434
+          },
+          {
+            "time": 32.915,
+            "opacity": 1,
+            "heightPx": 434
+          },
+          {
+            "time": 34.037,
+            "opacity": 1,
+            "heightPx": 434
+          },
+          {
+            "time": 34.162,
+            "opacity": 1,
+            "heightPx": 434
+          },
+          {
+            "time": 34.286,
+            "opacity": 1,
+            "heightPx": 434
+          },
+          {
+            "time": 34.411,
+            "opacity": 0.94,
+            "heightPx": 434
+          },
+          {
+            "time": 34.536,
+            "opacity": 0.19,
+            "heightPx": 434
+          },
+          {
+            "time": 34.66,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 34.785,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 310
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

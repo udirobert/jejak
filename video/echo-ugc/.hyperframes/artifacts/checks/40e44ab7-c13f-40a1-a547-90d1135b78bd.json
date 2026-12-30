@@ -1,0 +1,471 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 584 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/udingethe/Dev/products/jejak/video/echo-ugc/compositions/captions.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "overlapping_gsap_tweens",
+        "severity": "warning",
+        "message": "GSAP tweens overlap on \"#ov-stamp\" for scale between 36.40s and 36.55s.",
+        "selector": "#ov-stamp",
+        "dataAttributes": {},
+        "sourceFile": "/Users/udingethe/Dev/products/jejak/video/echo-ugc/compositions/overlays.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Shorten the earlier tween, move the later tween, or add `overwrite: \"auto\"`."
+      }
+    ],
+    "filesScanned": 3
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"music\" is 38.00s but its slot (data-duration) is 48.20s — the slot is shortened to the media length when rendered. Set data-duration to ~38.00s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "48.34",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0
+      }
+    ]
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 3,
+    "infoCount": 5,
+    "findings": [
+      {
+        "selector": "#captions",
+        "dataAttributes": {
+          "data-composition-file": "compositions/captions.html",
+          "data-composition-id": "captions",
+          "data-start": "0",
+          "data-track-index": "3",
+          "data-track-kind": "captions",
+          "data-width": "1080",
+          "data-height": "1920",
+          "data-hf-authored-duration": "48.34"
+        },
+        "sourceFile": "compositions/captions.html",
+        "bbox": {
+          "x": 250.63,
+          "y": 1064,
+          "width": 578.73,
+          "height": 63
+        },
+        "time": 8.057,
+        "rect": {
+          "left": 250.63,
+          "top": 1064,
+          "right": 829.36,
+          "bottom": 1127,
+          "width": 578.73,
+          "height": 63
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Fails. Repeatedly.",
+        "message": "<div> \"Fails. Repeatedly.\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 8.057,
+        "lastSeen": 48.307,
+        "occurrences": 8,
+        "heldMs": 0,
+        "times": [
+          8.057,
+          13.428,
+          18.799,
+          24.17,
+          29.541,
+          40.283,
+          45.654,
+          48.307
+        ]
+      },
+      {
+        "selector": "#ov-prod-price",
+        "dataAttributes": {},
+        "sourceFile": "compositions/overlays.html",
+        "bbox": {
+          "x": 106.51,
+          "y": 906.36,
+          "width": 266.07,
+          "height": 84.89
+        },
+        "time": 13.428,
+        "rect": {
+          "left": 106.51,
+          "top": 906.36,
+          "right": 372.58,
+          "bottom": 991.25,
+          "width": 266.07,
+          "height": 84.89
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "$39.99",
+        "message": "<div> \"$39.99\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 13.428,
+        "lastSeen": 13.428,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.428
+        ]
+      },
+      {
+        "selector": "#ov-prod-meta",
+        "dataAttributes": {},
+        "sourceFile": "compositions/overlays.html",
+        "bbox": {
+          "x": 90.5,
+          "y": 994.94,
+          "width": 294.66,
+          "height": 75.42
+        },
+        "time": 13.428,
+        "rect": {
+          "left": 90.5,
+          "top": 994.94,
+          "right": 385.16,
+          "bottom": 1070.36,
+          "width": 294.66,
+          "height": 75.42
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "4.7 stars · 203,984 ratings",
+        "message": "<div> \"4.7 stars · 203,984 ratings\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 13.428,
+        "lastSeen": 13.428,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.428
+        ]
+      },
+      {
+        "code": "text_over_face",
+        "severity": "info",
+        "time": 18.799,
+        "selector": "#ov-stat > div:nth-of-type(1)",
+        "containerSelector": "#presenter",
+        "text": "1 IN 4",
+        "message": "\"1 IN 4\" covers 21% of a face in the video beneath it.",
+        "rect": {
+          "left": 266.13,
+          "top": 322,
+          "right": 813.88,
+          "bottom": 507,
+          "width": 547.75,
+          "height": 185
+        },
+        "coveredFraction": 0.21,
+        "faceRect": {
+          "x": 404.29,
+          "y": 424.29,
+          "width": 288.57,
+          "height": 288.57
+        },
+        "fixHint": "Move the text off the face, or mark an intended overlap with data-layout-allow-on-face.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/overlays.html",
+        "bbox": {
+          "x": 266.13,
+          "y": 322,
+          "width": 547.75,
+          "height": 185
+        },
+        "firstSeen": 18.799,
+        "lastSeen": 18.799,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          18.799
+        ]
+      },
+      {
+        "code": "text_over_face",
+        "severity": "info",
+        "time": 18.799,
+        "selector": "#ov-stat > div:nth-of-type(2)",
+        "containerSelector": "#presenter",
+        "text": "owners · 2★ or worse",
+        "message": "\"owners · 2★ or worse\" covers 14% of a face in the video beneath it.",
+        "rect": {
+          "left": 280.59,
+          "top": 529,
+          "right": 799.41,
+          "bottom": 577,
+          "width": 518.81,
+          "height": 48
+        },
+        "coveredFraction": 0.14,
+        "faceRect": {
+          "x": 344.29,
+          "y": 432.86,
+          "width": 294.28,
+          "height": 294.29
+        },
+        "fixHint": "Move the text off the face, or mark an intended overlap with data-layout-allow-on-face.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/overlays.html",
+        "bbox": {
+          "x": 280.59,
+          "y": 529,
+          "width": 518.81,
+          "height": 48
+        },
+        "firstSeen": 18.799,
+        "lastSeen": 18.799,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          18.799
+        ]
+      },
+      {
+        "code": "text_over_face",
+        "severity": "info",
+        "time": 34.912,
+        "selector": "#ov-stat2 > div:nth-of-type(1)",
+        "containerSelector": "#presenter",
+        "text": "1 IN 4",
+        "message": "\"1 IN 4\" covers 72% of a face in the video beneath it.",
+        "rect": {
+          "left": 266.13,
+          "top": 422,
+          "right": 813.88,
+          "bottom": 607,
+          "width": 547.75,
+          "height": 185
+        },
+        "coveredFraction": 0.72,
+        "faceRect": {
+          "x": 460,
+          "y": 518.57,
+          "width": 122.86,
+          "height": 122.86
+        },
+        "fixHint": "Move the text off the face, or mark an intended overlap with data-layout-allow-on-face.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/overlays.html",
+        "bbox": {
+          "x": 266.13,
+          "y": 422,
+          "width": 547.75,
+          "height": 185
+        },
+        "firstSeen": 34.912,
+        "lastSeen": 34.912,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          34.912
+        ]
+      },
+      {
+        "code": "text_over_face",
+        "severity": "info",
+        "time": 34.912,
+        "selector": "#ov-stat2 > div:nth-of-type(2)",
+        "containerSelector": "#presenter",
+        "text": "chance it drives you insane",
+        "message": "\"chance it drives you insane\" covers 19% of a face in the video beneath it.",
+        "rect": {
+          "left": 211.3,
+          "top": 618,
+          "right": 868.7,
+          "bottom": 666,
+          "width": 657.41,
+          "height": 48
+        },
+        "coveredFraction": 0.19,
+        "faceRect": {
+          "x": 460,
+          "y": 518.57,
+          "width": 122.86,
+          "height": 122.86
+        },
+        "fixHint": "Move the text off the face, or mark an intended overlap with data-layout-allow-on-face.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/overlays.html",
+        "bbox": {
+          "x": 211.3,
+          "y": 618,
+          "width": 657.41,
+          "height": 48
+        },
+        "firstSeen": 34.912,
+        "lastSeen": 34.912,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          34.912
+        ]
+      },
+      {
+        "code": "text_over_face",
+        "severity": "info",
+        "time": 48.307,
+        "selector": "#cap-g44-w0",
+        "containerSelector": "#presenter",
+        "text": "jejak.base44.app",
+        "message": "\"jejak.base44.app\" covers 13% of a face in the video beneath it.",
+        "rect": {
+          "left": 130,
+          "top": 787,
+          "right": 984.69,
+          "bottom": 887,
+          "width": 854.69,
+          "height": 100
+        },
+        "coveredFraction": 0.13,
+        "faceRect": {
+          "x": 151.43,
+          "y": 394.29,
+          "width": 767.14,
+          "height": 767.14
+        },
+        "fixHint": "Move the text off the face, or mark an intended overlap with data-layout-allow-on-face.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/captions.html",
+        "bbox": {
+          "x": 130,
+          "y": 787,
+          "width": 854.69,
+          "height": 100
+        },
+        "firstSeen": 48.307,
+        "lastSeen": 48.307,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          48.307
+        ]
+      }
+    ],
+    "duration": 48.34,
+    "samples": [
+      2.686,
+      8.057,
+      13.428,
+      18.799,
+      24.17,
+      29.541,
+      34.912,
+      40.283,
+      45.654,
+      48.307
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 8,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 36,
+      "faces": 7
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      2.686,
+      13.428,
+      24.17,
+      34.912,
+      45.654
+    ],
+    "checked": 17,
+    "passed": 17
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 387
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

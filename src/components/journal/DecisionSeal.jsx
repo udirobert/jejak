@@ -13,6 +13,7 @@ import {
   verifyPasskeySignature,
 } from "@/lib/decisionReceipt";
 import { buildReceiptUrl } from "@/lib/receiptLink";
+import { encodePayTerms, payoutKeypair } from "@/lib/escrowPay";
 import { vibrate } from "@/lib/haptics";
 import Stamp from "./Stamp";
 import MarginNote from "./MarginNote";
@@ -53,6 +54,9 @@ export default function DecisionSeal({
   const [passkeySig, setPasskeySig] = useState(null);
   const [sigVerdict, setSigVerdict] = useState(null);
   const [onchain, setOnchain] = useState(null);
+  const [askEnabled, setAskEnabled] = useState(false);
+  const [askAmount, setAskAmount] = useState("");
+  const [askWindow, setAskWindow] = useState("24");
 
   useEffect(() => {
     prewarmAnchor();
@@ -327,7 +331,20 @@ export default function DecisionSeal({
     vibrate(6);
     setLinkState("working");
     try {
-      const url = await buildReceiptUrl(payload);
+      let url = await buildReceiptUrl(payload);
+      if (askEnabled && Number(askAmount) > 0) {
+        // The ask rides outside the sealed receipt — it is this listing's
+        // terms, not part of the decision record. The payout key is this
+        // browser's own testnet account; the seller collects from here.
+        const kp = await payoutKeypair();
+        const terms = encodePayTerms({
+          currency: piece?.currency || "GBP",
+          amount: Number(askAmount),
+          address: kp.publicKey(),
+          windowHours: Number(askWindow),
+        });
+        url = `${url}&pay=${terms}`;
+      }
       try {
         await navigator.clipboard.writeText(url);
       } catch {
@@ -545,6 +562,51 @@ export default function DecisionSeal({
                 <Download size={13} />
                 {passkeySig ? "or keep the file — signed by your passport" : "or keep the file — unsigned yet"}
               </button>
+            </div>
+            <div className="mt-2">
+              <button
+                type="button"
+                onClick={() => setAskEnabled((v) => !v)}
+                className="font-plexmono text-[11px] text-journal-ink-soft underline decoration-journal-ink/30 underline-offset-4 hover:text-journal-ink"
+              >
+                {askEnabled ? "remove the asking price" : "selling it on? attach an asking price"}
+              </button>
+              {askEnabled && (
+                <div className="mt-2 border border-journal-ink/15 bg-journal-card/50 px-3 py-3">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <label className="flex items-center gap-1.5 font-plexmono text-[11px] text-journal-ink-soft">
+                      {piece?.currency || "GBP"}
+                      <input
+                        type="number"
+                        min="1"
+                        step="0.5"
+                        value={askAmount}
+                        onChange={(e) => setAskAmount(e.target.value)}
+                        placeholder="14"
+                        className="w-20 border border-journal-ink/30 bg-journal-paper px-2 py-1 font-plexmono text-[11px] text-journal-ink"
+                      />
+                    </label>
+                    <label className="flex items-center gap-1.5 font-plexmono text-[11px] text-journal-ink-soft">
+                      buyer protection
+                      <select
+                        value={askWindow}
+                        onChange={(e) => setAskWindow(e.target.value)}
+                        className="border border-journal-ink/30 bg-journal-paper px-1.5 py-1 font-plexmono text-[11px] text-journal-ink"
+                      >
+                        <option value="0.25">15 min — demo</option>
+                        <option value="24">24 hours</option>
+                        <option value="168">7 days</option>
+                      </select>
+                    </label>
+                  </div>
+                  <p className="mt-2 font-plexmono text-[11px] leading-relaxed text-journal-ink-soft/80">
+                    The buyer pays through the receipt: escrowed on Stellar testnet at a live
+                    oracle rate, pullable-back by them until the window closes, yours to collect
+                    after — straight into this browser&apos;s payout account. Their protection is
+                    real; yours is the honest gap — there is no referee on-chain yet.
+                  </p>
+                </div>
+              )}
             </div>
             <p className="mt-1 font-plexmono text-[11px] leading-relaxed text-journal-ink-soft/80">
               Buying with someone else&apos;s money — or ever planning to resell? Send them the

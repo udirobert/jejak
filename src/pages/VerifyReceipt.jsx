@@ -15,6 +15,8 @@ import { formatMoney } from "@/lib/money";
 import { checkPasskeyOnchain } from "@/lib/stellarDirect";
 import { vibrate, HAPTIC, coinClink } from "@/lib/haptics";
 import ScreenShell from "@/components/ScreenShell";
+import EscrowPanel, { EscrowCollections } from "@/components/journal/EscrowPanel";
+import { payTermsFromHash } from "@/lib/escrowPay";
 import sampleReceipt from "../../examples/sample-receipt.json";
 
 // /verify — the second-party ceremony. A friend, partner, parent or resale
@@ -100,6 +102,9 @@ export default function VerifyReceipt() {
   const reduce = useReducedMotion();
   const [result, setResult] = useState(null); // {status:"bad-file"|"bad-link"|"checking"|"checked", ...}
   const [fromLink, setFromLink] = useState(false);
+  // Payment terms ride the same hash as the receipt (`&pay=`) — per-listing,
+  // deliberately outside the sealed record.
+  const payTerms = useMemo(() => payTermsFromHash(window.location.hash), []);
 
   const analyse = async (parsed, opts = {}) => {
     let canonicalJson;
@@ -402,6 +407,17 @@ export default function VerifyReceipt() {
             </p>
           )}
 
+          {payTerms && result.banner === "checks-out" && (
+            <EscrowPanel terms={payTerms} receiptHashHex={result.fingerprint || null} />
+          )}
+          {payTerms && result.banner !== "checks-out" && (
+            <p className="mt-6 border border-journal-ink/15 px-4 py-3 text-[12px] leading-relaxed text-journal-ink-soft">
+              The seller attached an asking price to this link — but payment is only offered when
+              the receipt checks out, and this one doesn&apos;t. That is the point of paying
+              through the receipt.
+            </p>
+          )}
+
           <div className="mt-10 border-t border-journal-ink/15 pt-6">
             <p className="text-sm text-journal-ink-soft">
               Decision receipts are what jejak makes.{" "}
@@ -413,6 +429,7 @@ export default function VerifyReceipt() {
           </div>
         </>
       )}
+      <EscrowCollections />
     </div>
     </ScreenShell>
   );

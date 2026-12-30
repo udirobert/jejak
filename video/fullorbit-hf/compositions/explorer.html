@@ -1,0 +1,20 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #0d1826; }
+    #cam { position: absolute; inset: 0; will-change: transform; }
+    video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+  </style>
+  <div id="root" data-composition-id="explorer">
+    <div id="cam">
+      <video id="explorer-footage" class="clip" src="assets/seg-explorer.webm" data-start="0" data-duration="7.5" data-media-start="1.0" muted playsinline></video>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#cam", { scale: 1.08 }, { scale: 1.05, duration: 0.45, ease: "power2.out" }, 0);
+    // steady push toward the memo row — the fingerprint, in public
+    tl.to("#cam", { scale: 1.2, duration: 6.8, ease: "none", transformOrigin: "50% 42%" }, 0.6);
+    window.__timelines["explorer"] = tl;
+    tl.seek(0);
+  </script>
+</template>

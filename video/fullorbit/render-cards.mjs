@@ -7,7 +7,7 @@ const OUT = new URL("./out/", import.meta.url).pathname;
 await fs.mkdir(OUT, { recursive: true });
 
 const browser = await chromium.launch();
-for (const name of ["card-title", "card-end"]) {
+for (const name of ["card-title", "card-end", "card-open"]) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   await page.goto("file://" + new URL(`./${name}.html`, import.meta.url).pathname);
   await page.waitForTimeout(2500); // webfonts settle

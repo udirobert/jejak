@@ -10,7 +10,7 @@ import * as fs from "node:fs/promises";
 
 const OUT = new URL("./out/", import.meta.url).pathname;
 const APP = "https://jejak.base44.app/market?piece=lucy-yak-original";
-const W = 1280, H = 720;
+const W = 1600, H = 900;
 
 async function injectCursor(page) {
   await page.evaluate(() => {
@@ -212,7 +212,7 @@ async function segRitual(browser) {
       const y = a.getBoundingClientRect().top + window.scrollY - 330;
       window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
     }
-    window.__cursor?.move(1130, 640); // park the cursor off the content
+    window.__cursor?.move(1480, 820); // park the cursor off the content
   });
   // the rail is up: step 1 stamped, ledger number, step 2 pulsing — hold it
   await wait(page, 7000);
@@ -264,7 +264,7 @@ async function segVerify(browser) {
     () => /checks out|does not check out|not verified/i.test(document.body.innerText),
     { timeout: 60000 }
   );
-  await page.evaluate(() => window.__cursor?.move(1130, 640)); // park off the content
+  await page.evaluate(() => window.__cursor?.move(1480, 820)); // park off the content
   await wait(page, 3600); // hold the banner + the green rows as they land
 
   // drift down through the rows into the receipt detail — what was assumed

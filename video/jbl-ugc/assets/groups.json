@@ -1,0 +1,740 @@
+[
+ {
+  "words": [
+   {
+    "sentence": 0,
+    "word": "I",
+    "start": 0.07,
+    "end": 0.202
+   },
+   {
+    "sentence": 0,
+    "word": "almost",
+    "start": 0.202,
+    "end": 0.662
+   },
+   {
+    "sentence": 0,
+    "word": "bought",
+    "start": 0.662,
+    "end": 1.123
+   }
+  ],
+  "start": 0.07,
+  "end": 1.123
+ },
+ {
+  "words": [
+   {
+    "sentence": 0,
+    "word": "these",
+    "start": 1.123,
+    "end": 1.518
+   },
+   {
+    "sentence": 0,
+    "word": "earbuds.",
+    "start": 1.518,
+    "end": 2.11
+   }
+  ],
+  "start": 1.123,
+  "end": 2.11
+ },
+ {
+  "words": [
+   {
+    "sentence": 1,
+    "word": "48",
+    "start": 2.11,
+    "end": 2.461
+   },
+   {
+    "sentence": 1,
+    "word": "bucks,",
+    "start": 2.461,
+    "end": 3.28
+   },
+   {
+    "sentence": 1,
+    "word": "4.2",
+    "start": 3.28,
+    "end": 3.748
+   }
+  ],
+  "start": 2.11,
+  "end": 3.748
+ },
+ {
+  "words": [
+   {
+    "sentence": 1,
+    "word": "stars,",
+    "start": 3.748,
+    "end": 4.568
+   },
+   {
+    "sentence": 1,
+    "word": "42,000",
+    "start": 4.568,
+    "end": 5.387
+   },
+   {
+    "sentence": 1,
+    "word": "ratings.",
+    "start": 5.387,
+    "end": 6.44
+   }
+  ],
+  "start": 3.748,
+  "end": 6.44
+ },
+ {
+  "words": [
+   {
+    "sentence": 2,
+    "word": "Easy",
+    "start": 6.81,
+    "end": 7.058
+   },
+   {
+    "sentence": 2,
+    "word": "decision,",
+    "start": 7.058,
+    "end": 7.553
+   },
+   {
+    "sentence": 2,
+    "word": "right?",
+    "start": 7.553,
+    "end": 7.9
+   }
+  ],
+  "start": 6.81,
+  "end": 7.9
+ },
+ {
+  "words": [
+   {
+    "sentence": 3,
+    "word": "Then",
+    "start": 8.56,
+    "end": 8.814
+   },
+   {
+    "sentence": 3,
+    "word": "I",
+    "start": 8.814,
+    "end": 8.915
+   },
+   {
+    "sentence": 3,
+    "word": "read",
+    "start": 8.915,
+    "end": 9.169
+   }
+  ],
+  "start": 8.56,
+  "end": 9.169
+ },
+ {
+  "words": [
+   {
+    "sentence": 3,
+    "word": "what",
+    "start": 9.169,
+    "end": 9.422
+   },
+   {
+    "sentence": 3,
+    "word": "the",
+    "start": 9.422,
+    "end": 9.625
+   },
+   {
+    "sentence": 3,
+    "word": "owners",
+    "start": 9.625,
+    "end": 9.98
+   }
+  ],
+  "start": 9.169,
+  "end": 9.98
+ },
+ {
+  "words": [
+   {
+    "sentence": 3,
+    "word": "actually",
+    "start": 9.98,
+    "end": 10.436
+   },
+   {
+    "sentence": 3,
+    "word": "say.",
+    "start": 10.436,
+    "end": 10.69
+   }
+  ],
+  "start": 9.98,
+  "end": 10.69
+ },
+ {
+  "words": [
+   {
+    "sentence": 4,
+    "word": "One",
+    "start": 10.69,
+    "end": 10.929
+   },
+   {
+    "sentence": 4,
+    "word": "guy",
+    "start": 10.929,
+    "end": 11.168
+   },
+   {
+    "sentence": 4,
+    "word": "says",
+    "start": 11.168,
+    "end": 11.466
+   },
+   {
+    "sentence": 4,
+    "word": "he",
+    "start": 11.466,
+    "end": 11.645
+   }
+  ],
+  "start": 10.69,
+  "end": 11.645
+ },
+ {
+  "words": [
+   {
+    "sentence": 4,
+    "word": "literally",
+    "start": 11.645,
+    "end": 12.242
+   },
+   {
+    "sentence": 4,
+    "word": "cannot",
+    "start": 12.242,
+    "end": 12.66
+   },
+   {
+    "sentence": 4,
+    "word": "get",
+    "start": 12.66,
+    "end": 12.899
+   }
+  ],
+  "start": 11.645,
+  "end": 12.899
+ },
+ {
+  "words": [
+   {
+    "sentence": 4,
+    "word": "them",
+    "start": 12.899,
+    "end": 13.198
+   },
+   {
+    "sentence": 4,
+    "word": "out",
+    "start": 13.198,
+    "end": 13.436
+   },
+   {
+    "sentence": 4,
+    "word": "of",
+    "start": 13.436,
+    "end": 13.616
+   }
+  ],
+  "start": 12.899,
+  "end": 13.616
+ },
+ {
+  "words": [
+   {
+    "sentence": 4,
+    "word": "the",
+    "start": 13.616,
+    "end": 13.854
+   },
+   {
+    "sentence": 4,
+    "word": "charging",
+    "start": 13.854,
+    "end": 14.392
+   },
+   {
+    "sentence": 4,
+    "word": "case.",
+    "start": 14.392,
+    "end": 14.75
+   }
+  ],
+  "start": 13.616,
+  "end": 14.75
+ },
+ {
+  "words": [
+   {
+    "sentence": 5,
+    "word": "Normal",
+    "start": 14.75,
+    "end": 15.224
+   },
+   {
+    "sentence": 5,
+    "word": "sized",
+    "start": 15.224,
+    "end": 15.631
+   },
+   {
+    "sentence": 5,
+    "word": "fingers,",
+    "start": 15.631,
+    "end": 16.241
+   },
+   {
+    "sentence": 5,
+    "word": "just",
+    "start": 16.241,
+    "end": 16.58
+   }
+  ],
+  "start": 14.75,
+  "end": 16.58
+ },
+ {
+  "words": [
+   {
+    "sentence": 5,
+    "word": "cannot",
+    "start": 16.58,
+    "end": 17.054
+   },
+   {
+    "sentence": 5,
+    "word": "grip",
+    "start": 17.054,
+    "end": 17.393
+   },
+   {
+    "sentence": 5,
+    "word": "them.",
+    "start": 17.393,
+    "end": 17.8
+   }
+  ],
+  "start": 16.58,
+  "end": 17.8
+ },
+ {
+  "words": [
+   {
+    "sentence": 6,
+    "word": "And",
+    "start": 17.8,
+    "end": 18.09
+   },
+   {
+    "sentence": 6,
+    "word": "1",
+    "start": 18.09,
+    "end": 18.235
+   },
+   {
+    "sentence": 6,
+    "word": "in",
+    "start": 18.235,
+    "end": 18.452
+   }
+  ],
+  "start": 17.8,
+  "end": 18.452
+ },
+ {
+  "words": [
+   {
+    "sentence": 6,
+    "word": "5",
+    "start": 18.452,
+    "end": 18.597
+   },
+   {
+    "sentence": 6,
+    "word": "owners",
+    "start": 18.597,
+    "end": 19.104
+   },
+   {
+    "sentence": 6,
+    "word": "rate",
+    "start": 19.104,
+    "end": 19.466
+   }
+  ],
+  "start": 18.452,
+  "end": 19.466
+ },
+ {
+  "words": [
+   {
+    "sentence": 6,
+    "word": "them",
+    "start": 19.466,
+    "end": 19.828
+   },
+   {
+    "sentence": 6,
+    "word": "2",
+    "start": 19.828,
+    "end": 19.973
+   },
+   {
+    "sentence": 6,
+    "word": "stars",
+    "start": 19.973,
+    "end": 20.408
+   }
+  ],
+  "start": 19.466,
+  "end": 20.408
+ },
+ {
+  "words": [
+   {
+    "sentence": 6,
+    "word": "or",
+    "start": 20.408,
+    "end": 20.625
+   },
+   {
+    "sentence": 6,
+    "word": "less.",
+    "start": 20.625,
+    "end": 21.06
+   }
+  ],
+  "start": 20.408,
+  "end": 21.06
+ },
+ {
+  "words": [
+   {
+    "sentence": 7,
+    "word": "Now",
+    "start": 21.06,
+    "end": 21.354
+   },
+   {
+    "sentence": 7,
+    "word": "the",
+    "start": 21.354,
+    "end": 21.649
+   },
+   {
+    "sentence": 7,
+    "word": "math.",
+    "start": 21.649,
+    "end": 22.09
+   }
+  ],
+  "start": 21.06,
+  "end": 22.09
+ },
+ {
+  "words": [
+   {
+    "sentence": 8,
+    "word": "Wear",
+    "start": 22.09,
+    "end": 22.524
+   },
+   {
+    "sentence": 8,
+    "word": "them",
+    "start": 22.524,
+    "end": 22.958
+   },
+   {
+    "sentence": 8,
+    "word": "20",
+    "start": 22.958,
+    "end": 23.219
+   }
+  ],
+  "start": 22.09,
+  "end": 23.219
+ },
+ {
+  "words": [
+   {
+    "sentence": 8,
+    "word": "times,",
+    "start": 23.219,
+    "end": 23.826
+   },
+   {
+    "sentence": 8,
+    "word": "that's",
+    "start": 23.826,
+    "end": 24.434
+   },
+   {
+    "sentence": 8,
+    "word": "$2.40",
+    "start": 24.434,
+    "end": 24.955
+   }
+  ],
+  "start": 23.219,
+  "end": 24.955
+ },
+ {
+  "words": [
+   {
+    "sentence": 8,
+    "word": "a",
+    "start": 24.955,
+    "end": 25.128
+   },
+   {
+    "sentence": 8,
+    "word": "wear.",
+    "start": 25.128,
+    "end": 25.649
+   },
+   {
+    "sentence": 8,
+    "word": "Fine.",
+    "start": 25.649,
+    "end": 26.17
+   }
+  ],
+  "start": 24.955,
+  "end": 26.17
+ },
+ {
+  "words": [
+   {
+    "sentence": 9,
+    "word": "But",
+    "start": 27.52,
+    "end": 27.846
+   },
+   {
+    "sentence": 9,
+    "word": "trip",
+    "start": 27.846,
+    "end": 28.253
+   },
+   {
+    "sentence": 9,
+    "word": "earbuds",
+    "start": 28.253,
+    "end": 28.904
+   }
+  ],
+  "start": 27.52,
+  "end": 28.904
+ },
+ {
+  "words": [
+   {
+    "sentence": 9,
+    "word": "\u2014",
+    "start": 28.904,
+    "end": 29.067
+   },
+   {
+    "sentence": 9,
+    "word": "4",
+    "start": 29.067,
+    "end": 29.23
+   },
+   {
+    "sentence": 9,
+    "word": "wears?",
+    "start": 29.23,
+    "end": 29.8
+   }
+  ],
+  "start": 28.904,
+  "end": 29.8
+ },
+ {
+  "words": [
+   {
+    "sentence": 10,
+    "word": "$12",
+    "start": 29.8,
+    "end": 30.228
+   },
+   {
+    "sentence": 10,
+    "word": "every",
+    "start": 30.228,
+    "end": 30.87
+   },
+   {
+    "sentence": 10,
+    "word": "single",
+    "start": 30.87,
+    "end": 31.618
+   },
+   {
+    "sentence": 10,
+    "word": "time.",
+    "start": 31.618,
+    "end": 32.26
+   }
+  ],
+  "start": 29.8,
+  "end": 32.26
+ },
+ {
+  "words": [
+   {
+    "sentence": 11,
+    "word": "Hard",
+    "start": 32.26,
+    "end": 32.678
+   },
+   {
+    "sentence": 11,
+    "word": "pass.",
+    "start": 32.678,
+    "end": 33.18
+   }
+  ],
+  "start": 32.26,
+  "end": 33.18
+ },
+ {
+  "words": [
+   {
+    "sentence": 12,
+    "word": "I",
+    "start": 33.18,
+    "end": 33.341
+   },
+   {
+    "sentence": 12,
+    "word": "checked",
+    "start": 33.341,
+    "end": 33.985
+   },
+   {
+    "sentence": 12,
+    "word": "this",
+    "start": 33.985,
+    "end": 34.387
+   },
+   {
+    "sentence": 12,
+    "word": "in",
+    "start": 34.387,
+    "end": 34.628
+   }
+  ],
+  "start": 33.18,
+  "end": 34.628
+ },
+ {
+  "words": [
+   {
+    "sentence": 12,
+    "word": "5",
+    "start": 34.628,
+    "end": 34.789
+   },
+   {
+    "sentence": 12,
+    "word": "seconds",
+    "start": 34.789,
+    "end": 35.433
+   },
+   {
+    "sentence": 12,
+    "word": "\u2014",
+    "start": 35.433,
+    "end": 35.594
+   }
+  ],
+  "start": 34.628,
+  "end": 35.594
+ },
+ {
+  "words": [
+   {
+    "sentence": 12,
+    "word": "link",
+    "start": 35.594,
+    "end": 35.996
+   },
+   {
+    "sentence": 12,
+    "word": "in",
+    "start": 35.996,
+    "end": 36.238
+   },
+   {
+    "sentence": 12,
+    "word": "bio.",
+    "start": 36.238,
+    "end": 36.64
+   }
+  ],
+  "start": 35.594,
+  "end": 36.64
+ },
+ {
+  "words": [
+   {
+    "sentence": 13,
+    "word": "What",
+    "start": 36.64,
+    "end": 36.994
+   },
+   {
+    "sentence": 13,
+    "word": "should",
+    "start": 36.994,
+    "end": 37.489
+   },
+   {
+    "sentence": 13,
+    "word": "I",
+    "start": 37.489,
+    "end": 37.631
+   }
+  ],
+  "start": 36.64,
+  "end": 37.631
+ },
+ {
+  "words": [
+   {
+    "sentence": 13,
+    "word": "check",
+    "start": 37.631,
+    "end": 38.055
+   },
+   {
+    "sentence": 13,
+    "word": "next?",
+    "start": 38.055,
+    "end": 38.48
+   }
+  ],
+  "start": 37.631,
+  "end": 38.48
+ }
+]

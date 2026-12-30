@@ -1,0 +1,44 @@
+<template>
+  <style>
+    @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces.ttf"); }
+    #root { position: absolute; inset: 0; background: #f3ede2; overflow: hidden; }
+    #root::before {
+      content: ""; position: absolute; inset: 0;
+      background-image: repeating-linear-gradient(0deg, transparent, transparent 47px, rgba(30,27,22,0.045) 48px);
+    }
+    #head {
+      position: absolute; left: 0; right: 0; top: 300px; text-align: center;
+      font-family: "Fraunces", serif; font-weight: 400; font-size: 120px; color: #1e1b16; letter-spacing: -0.02em;
+    }
+    #head em { font-style: italic; font-weight: 340; }
+    #cmd {
+      position: absolute; left: 0; right: 0; top: 500px; text-align: center;
+      font-family: "IBM Plex Mono", monospace; font-size: 30px; color: rgba(30,27,22,0.8);
+    }
+    #cmd span { border: 1.5px solid rgba(30,27,22,0.35); padding: 14px 26px; background: rgba(255,255,255,0.5); }
+    #urls {
+      position: absolute; left: 0; right: 0; top: 620px; text-align: center;
+      font-family: "IBM Plex Mono", monospace; font-size: 24px; letter-spacing: 0.12em;
+      color: rgba(30,27,22,0.55);
+    }
+    #brand {
+      position: absolute; left: 0; right: 0; bottom: 110px; text-align: center;
+      font-family: "Fraunces", serif; font-style: italic; font-weight: 340; font-size: 40px; color: rgba(30,27,22,0.7);
+    }
+  </style>
+  <div id="root" data-composition-id="end">
+    <div id="head" class="clip" data-start="0" data-duration="5.9"><em>Check every hash yourself.</em></div>
+    <div id="cmd" class="clip" data-start="0" data-duration="5.9"><span>node scripts/verify-receipt.mjs examples/sample-receipt.json</span></div>
+    <div id="urls" class="clip" data-start="0" data-duration="5.9">JEJAK.BASE44.APP/VERIFY &nbsp;·&nbsp; GITHUB.COM/UDIROBERT/JEJAK</div>
+    <div id="brand" class="clip" data-start="0" data-duration="5.9">a second opinion before you buy — with the receipt to prove it</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#head", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.45, ease: "power2.out" }, 0.15);
+    tl.fromTo("#cmd", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 1.4);
+    tl.fromTo("#urls", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" }, 2.2);
+    tl.fromTo("#brand", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 2.8);
+    window.__timelines["end"] = tl;
+    tl.seek(0);
+  </script>
+</template>

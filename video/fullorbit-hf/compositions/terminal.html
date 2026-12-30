@@ -1,0 +1,231 @@
+<template>
+  <style>
+    @font-face { font-family: "Caveat"; src: url("assets/fonts/Caveat.ttf"); }
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #f3ede2;
+      overflow: hidden;
+    }
+    #root::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(0deg, transparent, transparent 47px, rgba(30,27,22,0.045) 48px);
+    }
+    #cam {
+      position: absolute;
+      inset: 0;
+      will-change: transform;
+    }
+    /* the terminal window as an object on the journal stage */
+    #term {
+      position: absolute;
+      left: 240px;
+      top: 158px;
+      width: 1440px;
+      height: 654px;
+      background: #191510;
+      border-radius: 12px;
+      box-shadow: 0 30px 80px rgba(30, 27, 22, 0.35), 0 4px 16px rgba(30, 27, 22, 0.25);
+      overflow: hidden;
+    }
+    #term .chrome {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 18px;
+      background: #221d14;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 19px;
+      color: #8a8070;
+      letter-spacing: 0.04em;
+    }
+    #term .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: #ef4444;
+      box-shadow: 18px 0 #f59e0b, 36px 0 #22c55e;
+      margin-right: 44px;
+    }
+    #viewport {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 44px;
+      bottom: 0;
+      overflow: hidden;
+      padding: 20px 28px;
+    }
+    #scrollcol {
+      will-change: transform;
+    }
+    .ln {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 24px;
+      line-height: 1.55;
+      white-space: pre;
+      color: #e8e0d0;
+      visibility: hidden;
+    }
+    .ln .g { color: #86c98a; }
+    .ln .r { color: #e05252; }
+    .ln.dim { color: #8a8070; font-size: 20px; line-height: 1.86; }
+    .ln.cmd { color: #f0e9d8; font-weight: 500; }
+    .ln.redact .r { color: #e05252; }
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      height: 1.05em;
+      background: rgba(243, 237, 226, 0.85);
+      vertical-align: text-bottom;
+    }
+    /* tape strips — the specimen treatment */
+    .tape {
+      position: absolute;
+      width: 150px;
+      height: 40px;
+      background: rgba(228, 216, 188, 0.85);
+      box-shadow: 0 2px 6px rgba(30, 27, 22, 0.15);
+      z-index: 5;
+    }
+    #tape-l { left: 300px; top: 140px; transform: rotate(-4deg); }
+    #tape-r { left: 1470px; top: 140px; transform: rotate(3deg); }
+    /* margin notes in the journal hand */
+    .mnote {
+      position: absolute;
+      font-family: "Caveat", cursive;
+      font-weight: 500;
+      font-size: 37px;
+      color: #c8442b;
+      transform: rotate(-2deg);
+      visibility: hidden;
+      max-width: 280px;
+      line-height: 1.15;
+    }
+    #mn3 { left: 300px; top: 862px; transform: rotate(-1deg); max-width: 420px; font-size: 38px; }
+  </style>
+  <div id="root" data-composition-id="terminal">
+    <div id="cam">
+      <div class="tape clip" id="tape-l" data-start="0" data-duration="19.8"></div>
+      <div class="tape clip" id="tape-r" data-start="0" data-duration="19.8"></div>
+      <div id="term" class="clip" data-start="0" data-duration="19.8">
+        <div class="chrome"><span class="dot"></span>terminal — checking a jejak receipt, no jejak server involved</div>
+        <div id="viewport">
+          <div id="scrollcol">
+            <div class="ln cmd" id="l-clone">$ git clone https://github.com/udirobert/jejak &amp;&amp; cd jejak</div>
+            <div class="ln dim" id="l-cloneout">Cloning into 'jejak'... done.</div>
+            <div class="ln cmd" id="l-verify">$ node scripts/verify-receipt.mjs examples/sample-receipt.json</div>
+            <div class="ln" id="l-c1"><span class="g">✓</span> receipt re-hashes to the claimed fingerprint</div>
+            <div class="ln dim" id="l-c1s">  fingerprint: c777461440b019d297c2491527c16d2aefd88d1a56bfdf935e3d04f1913c812c</div>
+            <div class="ln" id="l-c2"><span class="g">✓</span> ledger memo matches the receipt fingerprint</div>
+            <div class="ln dim" id="l-c2s">  tx 4a641304b84845ab… · ledger 6390845 · 2026-12-22T22:18:02Z</div>
+            <div class="ln" id="l-c3"><span class="g">✓</span> on-chain registry confirms this fingerprint — first anchored at ledger 6507326</div>
+            <div class="ln dim" id="l-c3s">  contract CAO4SIOFRRSDATFUP63IUVKKK7ECNYHQYFCFIGAQHTPXEL7R7FXRQY6M</div>
+            <div class="ln" id="l-c4"><span class="g">✓</span> passport signature verifies — the holder of the embedded key signed exactly this receipt</div>
+            <div class="ln" id="l-c5"><span class="g">✓</span> Stellar verifier contract accepts the signature (CC7EKIHQ…, simulated on testnet)</div>
+            <div class="ln" id="l-call"><span class="g">✓</span> <b>everything that can be checked, checks.</b></div>
+            <div class="ln cmd" id="l-sed">$ sed 's/6395/6396/' examples/sample-receipt.json &gt; /tmp/t.json</div>
+            <div class="ln cmd" id="l-verify2">$ node scripts/verify-receipt.mjs /tmp/t.json</div>
+            <div class="ln" id="l-f1"><span class="r">✗</span> receipt re-hashes to the claimed fingerprint</div>
+            <div class="ln dim" id="l-f1s">  fingerprint: 77f1618985237ac7956d9017126d5e1121066f02c19852b6f9c92b7d13d721fb</div>
+            <div class="ln" id="l-f2"><span class="r">✗</span> ledger memo does NOT match the receipt fingerprint</div>
+            <div class="ln dim" id="l-f2s">  tx 4a641304b84845ab… · ledger 6390845 · 2026-12-22T22:18:02Z</div>
+            <div class="ln dim" id="l-f3">! not in the contract registry — either sealed before the registry existed or never contract-anchored</div>
+            <div class="ln" id="l-f4"><span class="r">✗</span> passport signature fails — challenge mismatch — the passkey signed something else</div>
+            <div class="ln" id="l-fall"><span class="r">✗</span> <b>3 checks failed.</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="mnote" id="mn3">one penny different —<br />and nothing verifies</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // ---- helpers --------------------------------------------------------
+    // type a command line character by character, deterministically
+    function typeCmd(id, text, start, cps) {
+      const el = document.getElementById(id);
+      const proxy = { n: 0 };
+      tl.set(el, { visibility: "visible" }, start);
+      tl.to(proxy, {
+        n: text.length,
+        duration: text.length / cps,
+        ease: "none",
+        onUpdate: () => {
+          el.innerHTML = "$ " + text.slice(0, Math.round(proxy.n)) + '<span class="cursor"></span>';
+        },
+      }, start);
+      // settle the full line, cursor gone
+      tl.set(el, { innerHTML: "$ " + text }, start + text.length / cps + 0.05);
+    }
+    function show(id, t, pop) {
+      const el = document.getElementById(id);
+      tl.set(el, { visibility: "visible" }, t);
+      if (pop) {
+        tl.fromTo(el, { opacity: 0, x: -8 }, { opacity: 1, x: 0, duration: 0.22, ease: "power2.out" }, t);
+      } else {
+        tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.18, ease: "power1.out" }, t);
+      }
+    }
+    // scroll the transcript up by n lines (37.2px per line)
+    function scrollBy(lines, t, dur) {
+      const y = -lines * 37.2;
+      tl.to("#scrollcol", { y: y, duration: dur || 0.5, ease: "power2.inOut" }, t);
+    }
+
+    // ---- the arc --------------------------------------------------------
+    // the window settles onto the stage
+    tl.fromTo("#term", { opacity: 0, y: 34, scale: 1.04 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 0.1);
+    tl.fromTo(".tape", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.out", stagger: 0.1 }, 0.5);
+
+    // clone + first verify command  (L6a VO "or check everything yourself" overhead, film 56.3)
+    typeCmd("l-clone", "git clone https://github.com/udirobert/jejak && cd jejak", 0.8, 34);
+    show("l-cloneout", 2.6);
+    typeCmd("l-verify", "node scripts/verify-receipt.mjs examples/sample-receipt.json", 3.1, 34);
+
+    // the five checks stream in — each lands and the transcript starts to scroll
+    show("l-c1", 4.7, true);
+    show("l-c1s", 4.9);
+    show("l-c2", 5.5, true);
+    show("l-c2s", 5.7);
+    show("l-c3", 6.3, true);
+    show("l-c3s", 6.5);
+    show("l-c4", 7.3, true);
+    show("l-c5", 8.1, true);
+
+    // the summary line — the green peak (L6b VO "five checks pass" lands here, film 62.2)
+    show("l-call", 8.4, true);
+    tl.fromTo("#l-call", { scale: 1 }, { scale: 1.03, duration: 0.18, ease: "power2.out", transformOrigin: "left center" }, 8.42);
+    tl.to("#l-call", { scale: 1, duration: 0.3, ease: "power2.inOut" }, 8.62);
+
+    // stillness — then the penny (L6c VO "then change one penny" overhead, film 64.2)
+    typeCmd("l-sed", "sed 's/6395/6396/' examples/sample-receipt.json > /tmp/t.json", 10.5, 38);
+    typeCmd("l-verify2", "node scripts/verify-receipt.mjs /tmp/t.json", 12.3, 44);
+
+    // the red cascade — failures stream fast, the floor gives way
+    tl.to("#scrollcol", { y: -6 * 37.2, duration: 2.1, ease: "power1.inOut" }, 13.5);
+    show("l-f1", 13.5, true);
+    show("l-f1s", 13.65);
+    show("l-f2", 13.9, true);
+    show("l-f2s", 14.05);
+    show("l-f3", 14.3, true);
+    show("l-f4", 14.65, true);
+    show("l-fall", 15.1, true);
+    tl.fromTo("#l-fall", { scale: 1 }, { scale: 1.04, duration: 0.16, ease: "power2.out", transformOrigin: "left center" }, 15.12);
+    tl.to("#l-fall", { scale: 1, duration: 0.28, ease: "power2.inOut" }, 15.3);
+
+    // the third margin note — the lesson, in the hand
+    tl.set("#mn3", { visibility: "visible" }, 15.6);
+    tl.fromTo("#mn3", { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.55, ease: "power2.out" }, 15.6);
+
+    // the hold: slow push into the red wall — the green scrolls out of mind
+    tl.to("#cam", { scale: 1.15, duration: 3.9, ease: "power1.inOut", transformOrigin: "50% 46%" }, 15.6);
+
+    window.__timelines["terminal"] = tl;
+    tl.seek(0);
+  </script>
+</template>

@@ -19,8 +19,8 @@
   "workspace": {
     "packageJson": {
       "dependencies": [
-        "npm:@base44/sdk@~0.8.71",
-        "npm:@base44/vite-plugin@^1.0.56",
+        "npm:@base44/sdk@~0.8.74",
+        "npm:@base44/vite-plugin@^1.0.57",
         "npm:@eslint/js@^9.19.0",
         "npm:@hello-pangea/dnd@17",
         "npm:@hookform/resolvers@^4.1.2",
@@ -54,6 +54,7 @@
         "npm:@radix-ui/react-toggle@^1.1.2",
         "npm:@radix-ui/react-tooltip@^1.1.8",
         "npm:@secretlint/secretlint-rule-preset-recommend@^13.0.7",
+        "npm:@stellar/stellar-sdk@^16.0.1",
         "npm:@stripe/react-stripe-js@3",
         "npm:@stripe/stripe-js@^5.2.0",
         "npm:@tanstack/react-query@^5.84.1",

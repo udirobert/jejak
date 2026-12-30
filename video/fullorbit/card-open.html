@@ -1,0 +1,72 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,560;1,400;1,560&family=IBM+Plex+Mono:wght@400;500&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; }
+  body {
+    background: #F3EDE2;
+    color: #1E1B16;
+    font-family: "Schibsted Grotesk", sans-serif;
+    position: relative;
+  }
+  body::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(255,255,255,.5), transparent 55%),
+      radial-gradient(ellipse at 85% 90%, rgba(30,27,22,.06), transparent 60%);
+  }
+  .specimen {
+    position: absolute;
+    right: 64px; top: 56px;
+    width: 560px;
+    transform: rotate(1.6deg);
+    box-shadow: 0 18px 50px rgba(30,27,22,.18);
+    border: 1px solid rgba(30,27,22,.08);
+  }
+  .specimen img { width: 100%; display: block; }
+  .tape {
+    position: absolute; width: 110px; height: 30px;
+    background: rgba(232,222,196,.75);
+    box-shadow: 0 1px 3px rgba(30,27,22,.12);
+  }
+  .tape.t1 { right: 320px; top: 48px; transform: rotate(-4deg); }
+  .question {
+    position: absolute;
+    left: 84px; top: 200px;
+    font-family: Fraunces, serif;
+    font-style: italic;
+    font-weight: 560;
+    font-size: 118px;
+    letter-spacing: -0.02em;
+    color: #1E1B16;
+    transform: rotate(-1.2deg);
+  }
+  .hand {
+    position: absolute;
+    left: 92px; top: 352px;
+    font-family: Caveat, cursive;
+    font-weight: 600;
+    font-size: 40px;
+    color: #C8442B;
+    transform: rotate(-2.4deg);
+  }
+  .mono {
+    position: absolute;
+    left: 88px; bottom: 64px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 14px; letter-spacing: .16em; text-transform: uppercase;
+    opacity: .58;
+  }
+</style>
+</head>
+<body>
+  <div class="specimen"><img src="specimen-crop.png"></div>
+  <div class="tape t1"></div>
+  <div class="question">Worth it?</div>
+  <div class="hand">gut says yes — but the gut doesn&rsquo;t do maths</div>
+  <div class="mono">lucy &amp; yak original dungarees &middot; black cotton &middot; &pound;59 + &pound;4.95 delivery</div>
+</body>
+</html>

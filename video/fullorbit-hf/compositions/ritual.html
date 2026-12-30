@@ -1,0 +1,51 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f3ede2;
+    }
+    #cam {
+      position: absolute;
+      inset: 0;
+      will-change: transform;
+    }
+    video {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+    }
+  </style>
+  <div id="root" data-composition-id="ritual">
+    <div id="cam">
+      <video
+        id="ritual-footage"
+        class="clip"
+        src="assets/seg-ritual.webm"
+        data-start="0"
+        data-duration="16"
+        data-media-start="6.0"
+        data-playback-rate="1.25"
+        muted
+        playsinline
+      ></video>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // enter settling onto the seal button region
+    tl.fromTo("#cam", { scale: 1.08 }, { scale: 1.05, duration: 0.5, ease: "power2.out" }, 0);
+    // drift toward the rail column while the desk dims and the spinner works
+    tl.to("#cam", { scale: 1.2, duration: 9.0, ease: "none", transformOrigin: "60% 44%" }, 0.5);
+    // the rail lands scene-local 10.4 — punch onto it as the scrim lifts
+    tl.to("#cam", { scale: 1.52, duration: 1.4, ease: "power2.inOut", transformOrigin: "63% 45%" }, 9.4);
+    // hold on the rail — ledger number, open-transaction, server-not-needed
+    tl.to("#cam", { scale: 1.55, duration: 5.0, ease: "none", transformOrigin: "63% 45%" }, 10.8);
+    window.__timelines["ritual"] = tl;
+    tl.seek(0);
+  </script>
+</template>

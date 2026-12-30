@@ -1,0 +1,933 @@
+[
+ {
+  "words": [
+   {
+    "sentence": 0,
+    "word": "This",
+    "start": 0.09,
+    "end": 0.394
+   },
+   {
+    "sentence": 0,
+    "word": "man",
+    "start": 0.394,
+    "end": 0.637
+   },
+   {
+    "sentence": 0,
+    "word": "owns",
+    "start": 0.637,
+    "end": 0.941
+   }
+  ],
+  "start": 0.09,
+  "end": 0.941
+ },
+ {
+  "words": [
+   {
+    "sentence": 0,
+    "word": "several",
+    "start": 0.941,
+    "end": 1.427
+   },
+   {
+    "sentence": 0,
+    "word": "of",
+    "start": 1.427,
+    "end": 1.609
+   },
+   {
+    "sentence": 0,
+    "word": "these",
+    "start": 1.609,
+    "end": 1.974
+   }
+  ],
+  "start": 0.941,
+  "end": 1.974
+ },
+ {
+  "words": [
+   {
+    "sentence": 0,
+    "word": "things.",
+    "start": 1.974,
+    "end": 2.46
+   }
+  ],
+  "start": 1.974,
+  "end": 2.46
+ },
+ {
+  "words": [
+   {
+    "sentence": 1,
+    "word": "And",
+    "start": 2.56,
+    "end": 2.779
+   },
+   {
+    "sentence": 1,
+    "word": "I",
+    "start": 2.779,
+    "end": 2.888
+   },
+   {
+    "sentence": 1,
+    "word": "am",
+    "start": 2.888,
+    "end": 3.053
+   }
+  ],
+  "start": 2.56,
+  "end": 3.053
+ },
+ {
+  "words": [
+   {
+    "sentence": 1,
+    "word": "quoting",
+    "start": 3.053,
+    "end": 3.491
+   },
+   {
+    "sentence": 1,
+    "word": "\u2014",
+    "start": 3.491,
+    "end": 3.6
+   }
+  ],
+  "start": 3.053,
+  "end": 3.6
+ },
+ {
+  "words": [
+   {
+    "sentence": 2,
+    "word": "Alexa",
+    "start": 3.7,
+    "end": 4.198
+   },
+   {
+    "sentence": 2,
+    "word": "ignores",
+    "start": 4.198,
+    "end": 4.861
+   },
+   {
+    "sentence": 2,
+    "word": "his",
+    "start": 4.861,
+    "end": 5.193
+   }
+  ],
+  "start": 3.7,
+  "end": 5.193
+ },
+ {
+  "words": [
+   {
+    "sentence": 2,
+    "word": "basic",
+    "start": 5.193,
+    "end": 5.691
+   },
+   {
+    "sentence": 2,
+    "word": "commands.",
+    "start": 5.691,
+    "end": 6.52
+   }
+  ],
+  "start": 5.193,
+  "end": 6.52
+ },
+ {
+  "words": [
+   {
+    "sentence": 3,
+    "word": "Fails.",
+    "start": 6.72,
+    "end": 7.501
+   },
+   {
+    "sentence": 3,
+    "word": "Repeatedly.",
+    "start": 7.501,
+    "end": 8.84
+   }
+  ],
+  "start": 6.72,
+  "end": 8.84
+ },
+ {
+  "words": [
+   {
+    "sentence": 4,
+    "word": "And",
+    "start": 9.04,
+    "end": 9.346
+   },
+   {
+    "sentence": 4,
+    "word": "the",
+    "start": 9.346,
+    "end": 9.652
+   },
+   {
+    "sentence": 4,
+    "word": "Echo",
+    "start": 9.652,
+    "end": 10.035
+   }
+  ],
+  "start": 9.04,
+  "end": 10.035
+ },
+ {
+  "words": [
+   {
+    "sentence": 4,
+    "word": "Dot",
+    "start": 10.035,
+    "end": 10.341
+   },
+   {
+    "sentence": 4,
+    "word": "has",
+    "start": 10.341,
+    "end": 10.647
+   },
+   {
+    "sentence": 4,
+    "word": "a",
+    "start": 10.647,
+    "end": 10.8
+   }
+  ],
+  "start": 10.035,
+  "end": 10.8
+ },
+ {
+  "words": [
+   {
+    "sentence": 4,
+    "word": "4.7",
+    "start": 10.8,
+    "end": 11.106
+   },
+   {
+    "sentence": 4,
+    "word": "star",
+    "start": 11.106,
+    "end": 11.488
+   },
+   {
+    "sentence": 4,
+    "word": "rating.",
+    "start": 11.488,
+    "end": 12.1
+   }
+  ],
+  "start": 10.8,
+  "end": 12.1
+ },
+ {
+  "words": [
+   {
+    "sentence": 5,
+    "word": "204,000",
+    "start": 12.3,
+    "end": 13.307
+   },
+   {
+    "sentence": 5,
+    "word": "reviews.",
+    "start": 13.307,
+    "end": 14.44
+   }
+  ],
+  "start": 12.3,
+  "end": 14.44
+ },
+ {
+  "words": [
+   {
+    "sentence": 6,
+    "word": "So",
+    "start": 14.64,
+    "end": 14.891
+   },
+   {
+    "sentence": 6,
+    "word": "I",
+    "start": 14.891,
+    "end": 15.059
+   },
+   {
+    "sentence": 6,
+    "word": "read",
+    "start": 15.059,
+    "end": 15.478
+   }
+  ],
+  "start": 14.64,
+  "end": 15.478
+ },
+ {
+  "words": [
+   {
+    "sentence": 6,
+    "word": "the",
+    "start": 15.478,
+    "end": 15.812
+   },
+   {
+    "sentence": 6,
+    "word": "one-star",
+    "start": 15.812,
+    "end": 16.566
+   },
+   {
+    "sentence": 6,
+    "word": "reviews.",
+    "start": 16.566,
+    "end": 17.32
+   }
+  ],
+  "start": 15.478,
+  "end": 17.32
+ },
+ {
+  "words": [
+   {
+    "sentence": 7,
+    "word": "One",
+    "start": 17.52,
+    "end": 17.75
+   },
+   {
+    "sentence": 7,
+    "word": "in",
+    "start": 17.75,
+    "end": 17.922
+   },
+   {
+    "sentence": 7,
+    "word": "four",
+    "start": 17.922,
+    "end": 18.209
+   }
+  ],
+  "start": 17.52,
+  "end": 18.209
+ },
+ {
+  "words": [
+   {
+    "sentence": 7,
+    "word": "owners",
+    "start": 18.209,
+    "end": 18.612
+   },
+   {
+    "sentence": 7,
+    "word": "rate",
+    "start": 18.612,
+    "end": 18.899
+   },
+   {
+    "sentence": 7,
+    "word": "this",
+    "start": 18.899,
+    "end": 19.186
+   }
+  ],
+  "start": 18.209,
+  "end": 19.186
+ },
+ {
+  "words": [
+   {
+    "sentence": 7,
+    "word": "thing",
+    "start": 19.186,
+    "end": 19.531
+   },
+   {
+    "sentence": 7,
+    "word": "two",
+    "start": 19.531,
+    "end": 19.761
+   },
+   {
+    "sentence": 7,
+    "word": "stars",
+    "start": 19.761,
+    "end": 20.105
+   }
+  ],
+  "start": 19.186,
+  "end": 20.105
+ },
+ {
+  "words": [
+   {
+    "sentence": 7,
+    "word": "or",
+    "start": 20.105,
+    "end": 20.278
+   },
+   {
+    "sentence": 7,
+    "word": "worse.",
+    "start": 20.278,
+    "end": 20.68
+   }
+  ],
+  "start": 20.105,
+  "end": 20.68
+ },
+ {
+  "words": [
+   {
+    "sentence": 8,
+    "word": "Won't",
+    "start": 20.88,
+    "end": 21.329
+   },
+   {
+    "sentence": 8,
+    "word": "connect",
+    "start": 21.329,
+    "end": 21.927
+   },
+   {
+    "sentence": 8,
+    "word": "to",
+    "start": 21.927,
+    "end": 22.151
+   }
+  ],
+  "start": 20.88,
+  "end": 22.151
+ },
+ {
+  "words": [
+   {
+    "sentence": 8,
+    "word": "wifi.",
+    "start": 22.151,
+    "end": 22.6
+   }
+  ],
+  "start": 22.151,
+  "end": 22.6
+ },
+ {
+  "words": [
+   {
+    "sentence": 9,
+    "word": "Constantly",
+    "start": 22.75,
+    "end": 23.488
+   },
+   {
+    "sentence": 9,
+    "word": "disconnects.",
+    "start": 23.488,
+    "end": 24.36
+   }
+  ],
+  "start": 22.75,
+  "end": 24.36
+ },
+ {
+  "words": [
+   {
+    "sentence": 10,
+    "word": "Just",
+    "start": 24.56,
+    "end": 25.0
+   },
+   {
+    "sentence": 10,
+    "word": "stops",
+    "start": 25.0,
+    "end": 25.528
+   },
+   {
+    "sentence": 10,
+    "word": "working.",
+    "start": 25.528,
+    "end": 26.32
+   }
+  ],
+  "start": 24.56,
+  "end": 26.32
+ },
+ {
+  "words": [
+   {
+    "sentence": 11,
+    "word": "Forty",
+    "start": 26.52,
+    "end": 27.018
+   },
+   {
+    "sentence": 11,
+    "word": "bucks.",
+    "start": 27.018,
+    "end": 27.6
+   }
+  ],
+  "start": 26.52,
+  "end": 27.6
+ },
+ {
+  "words": [
+   {
+    "sentence": 12,
+    "word": "Half",
+    "start": 27.7,
+    "end": 27.938
+   },
+   {
+    "sentence": 12,
+    "word": "of",
+    "start": 27.938,
+    "end": 28.08
+   },
+   {
+    "sentence": 12,
+    "word": "the",
+    "start": 28.08,
+    "end": 28.27
+   }
+  ],
+  "start": 27.7,
+  "end": 28.27
+ },
+ {
+  "words": [
+   {
+    "sentence": 12,
+    "word": "list",
+    "start": 28.27,
+    "end": 28.508
+   },
+   {
+    "sentence": 12,
+    "word": "price.",
+    "start": 28.508,
+    "end": 28.84
+   }
+  ],
+  "start": 28.27,
+  "end": 28.84
+ },
+ {
+  "words": [
+   {
+    "sentence": 13,
+    "word": "Ask",
+    "start": 29.04,
+    "end": 29.333
+   },
+   {
+    "sentence": 13,
+    "word": "yourself",
+    "start": 29.333,
+    "end": 29.993
+   },
+   {
+    "sentence": 13,
+    "word": "why.",
+    "start": 29.993,
+    "end": 30.36
+   }
+  ],
+  "start": 29.04,
+  "end": 30.36
+ },
+ {
+  "words": [
+   {
+    "sentence": 14,
+    "word": "You",
+    "start": 30.56,
+    "end": 30.782
+   },
+   {
+    "sentence": 14,
+    "word": "are",
+    "start": 30.782,
+    "end": 31.004
+   },
+   {
+    "sentence": 14,
+    "word": "not",
+    "start": 31.004,
+    "end": 31.227
+   }
+  ],
+  "start": 30.56,
+  "end": 31.227
+ },
+ {
+  "words": [
+   {
+    "sentence": 14,
+    "word": "buying",
+    "start": 31.227,
+    "end": 31.616
+   },
+   {
+    "sentence": 14,
+    "word": "a",
+    "start": 31.616,
+    "end": 31.727
+   },
+   {
+    "sentence": 14,
+    "word": "smart",
+    "start": 31.727,
+    "end": 32.06
+   }
+  ],
+  "start": 31.227,
+  "end": 32.06
+ },
+ {
+  "words": [
+   {
+    "sentence": 14,
+    "word": "speaker.",
+    "start": 32.06,
+    "end": 32.56
+   }
+  ],
+  "start": 32.06,
+  "end": 32.56
+ },
+ {
+  "words": [
+   {
+    "sentence": 15,
+    "word": "You",
+    "start": 32.76,
+    "end": 32.992
+   },
+   {
+    "sentence": 15,
+    "word": "are",
+    "start": 32.992,
+    "end": 33.223
+   },
+   {
+    "sentence": 15,
+    "word": "buying",
+    "start": 33.223,
+    "end": 33.629
+   }
+  ],
+  "start": 32.76,
+  "end": 33.629
+ },
+ {
+  "words": [
+   {
+    "sentence": 15,
+    "word": "a",
+    "start": 33.629,
+    "end": 33.745
+   },
+   {
+    "sentence": 15,
+    "word": "one-in-four",
+    "start": 33.745,
+    "end": 34.44
+   },
+   {
+    "sentence": 15,
+    "word": "chance",
+    "start": 34.44,
+    "end": 34.846
+   }
+  ],
+  "start": 33.629,
+  "end": 34.846
+ },
+ {
+  "words": [
+   {
+    "sentence": 15,
+    "word": "it",
+    "start": 34.846,
+    "end": 35.019
+   },
+   {
+    "sentence": 15,
+    "word": "drives",
+    "start": 35.019,
+    "end": 35.425
+   },
+   {
+    "sentence": 15,
+    "word": "you",
+    "start": 35.425,
+    "end": 35.657
+   }
+  ],
+  "start": 34.846,
+  "end": 35.657
+ },
+ {
+  "words": [
+   {
+    "sentence": 15,
+    "word": "insane.",
+    "start": 35.657,
+    "end": 36.12
+   }
+  ],
+  "start": 35.657,
+  "end": 36.12
+ },
+ {
+  "words": [
+   {
+    "sentence": 16,
+    "word": "Jejak",
+    "start": 36.1,
+    "end": 36.467
+   },
+   {
+    "sentence": 16,
+    "word": "says",
+    "start": 36.467,
+    "end": 36.773
+   },
+   {
+    "sentence": 16,
+    "word": "wait.",
+    "start": 36.773,
+    "end": 37.14
+   }
+  ],
+  "start": 36.1,
+  "end": 37.14
+ },
+ {
+  "words": [
+   {
+    "sentence": 17,
+    "word": "Not",
+    "start": 37.36,
+    "end": 37.666
+   },
+   {
+    "sentence": 17,
+    "word": "pass",
+    "start": 37.666,
+    "end": 38.048
+   },
+   {
+    "sentence": 17,
+    "word": "\u2014",
+    "start": 38.048,
+    "end": 38.201
+   }
+  ],
+  "start": 37.36,
+  "end": 38.201
+ },
+ {
+  "words": [
+   {
+    "sentence": 17,
+    "word": "wait.",
+    "start": 38.201,
+    "end": 38.66
+   }
+  ],
+  "start": 38.201,
+  "end": 38.66
+ },
+ {
+  "words": [
+   {
+    "sentence": 18,
+    "word": "It",
+    "start": 38.97,
+    "end": 39.137
+   },
+   {
+    "sentence": 18,
+    "word": "reads",
+    "start": 39.137,
+    "end": 39.471
+   },
+   {
+    "sentence": 18,
+    "word": "the",
+    "start": 39.471,
+    "end": 39.694
+   }
+  ],
+  "start": 38.97,
+  "end": 39.694
+ },
+ {
+  "words": [
+   {
+    "sentence": 18,
+    "word": "one-star",
+    "start": 39.694,
+    "end": 40.195
+   },
+   {
+    "sentence": 18,
+    "word": "reviews",
+    "start": 40.195,
+    "end": 40.64
+   },
+   {
+    "sentence": 18,
+    "word": "so",
+    "start": 40.64,
+    "end": 40.807
+   }
+  ],
+  "start": 39.694,
+  "end": 40.807
+ },
+ {
+  "words": [
+   {
+    "sentence": 18,
+    "word": "you",
+    "start": 40.807,
+    "end": 41.029
+   },
+   {
+    "sentence": 18,
+    "word": "do",
+    "start": 41.029,
+    "end": 41.196
+   },
+   {
+    "sentence": 18,
+    "word": "not",
+    "start": 41.196,
+    "end": 41.419
+   }
+  ],
+  "start": 40.807,
+  "end": 41.419
+ },
+ {
+  "words": [
+   {
+    "sentence": 18,
+    "word": "have",
+    "start": 41.419,
+    "end": 41.697
+   },
+   {
+    "sentence": 18,
+    "word": "to.",
+    "start": 41.697,
+    "end": 41.92
+   }
+  ],
+  "start": 41.419,
+  "end": 41.92
+ },
+ {
+  "words": [
+   {
+    "sentence": 19,
+    "word": "Five",
+    "start": 42.31,
+    "end": 42.603
+   },
+   {
+    "sentence": 19,
+    "word": "seconds.",
+    "start": 42.603,
+    "end": 43.13
+   }
+  ],
+  "start": 42.31,
+  "end": 43.13
+ },
+ {
+  "words": [
+   {
+    "sentence": 20,
+    "word": "Free.",
+    "start": 43.51,
+    "end": 43.8
+   }
+  ],
+  "start": 43.51,
+  "end": 43.8
+ },
+ {
+  "words": [
+   {
+    "sentence": 21,
+    "word": "No",
+    "start": 44.16,
+    "end": 44.33
+   },
+   {
+    "sentence": 21,
+    "word": "account.",
+    "start": 44.33,
+    "end": 44.84
+   }
+  ],
+  "start": 44.16,
+  "end": 44.84
+ },
+ {
+  "words": [
+   {
+    "sentence": 22,
+    "word": "Check",
+    "start": 45.15,
+    "end": 45.536
+   },
+   {
+    "sentence": 22,
+    "word": "yours",
+    "start": 45.536,
+    "end": 45.921
+   },
+   {
+    "sentence": 22,
+    "word": "at",
+    "start": 45.921,
+    "end": 46.114
+   }
+  ],
+  "start": 45.15,
+  "end": 46.114
+ },
+ {
+  "words": [
+   {
+    "sentence": 22,
+    "word": "jejak.base44.app",
+    "start": 46.114,
+    "end": 48.3
+   }
+  ],
+  "start": 46.114,
+  "end": 48.3,
+  "big": true
+ }
+]
