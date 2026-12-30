@@ -528,3 +528,17 @@
   .sh-primary, .sh-mini, .sh-ticket { transition: none; }
   .sh-primary:active, .sh-mini:active, .sh-ticket:active { transform: none; }
 }
+
+/* The four consumer verbs, in the folio header — desktop only; mobile has
+   the tab bar. Same order as everywhere: Scan, Prices, Atlas, Journal. */
+.sh-verbs { display: none; }
+@media (min-width: 1024px) {
+  .sh-verbs { display: flex; align-items: center; gap: 20px; margin-left: auto; }
+  .sh-verb {
+    font-family: "IBM Plex Mono", monospace; font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.12em; color: rgba(30,27,22,0.62); text-decoration: none;
+    text-underline-offset: 4px;
+  }
+  .sh-verb:hover { color: #1e1b16; text-decoration: underline; }
+  .sh-verb-on { color: #1e1b16; text-decoration: underline; text-decoration-color: #c8442b; }
+}

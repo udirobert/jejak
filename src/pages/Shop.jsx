@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { createPortal } from "react-dom";
 import Jaya from "@/components/journal/Jaya";
 import ProductGallery, { productSlides } from "@/components/journal/ProductGallery";
@@ -269,6 +269,14 @@ export default function Shop() {
       <header className="sh-head">
         <Link to="/" className="sh-logo" style={displayFont}>jejak</Link>
         <p className="sh-folio">SHOPPING JOURNAL / 01</p>
+        {/* The same four verbs as everywhere else — the shopping journal is
+            its own designed surface, but wayfinding never changes shape. */}
+        <nav className="sh-verbs" aria-label="Primary">
+          <NavLink to="/trace" className={({ isActive }) => `sh-verb${isActive ? " sh-verb-on" : ""}`}>Scan</NavLink>
+          <NavLink to="/market" className={({ isActive }) => `sh-verb${isActive ? " sh-verb-on" : ""}`}>Prices</NavLink>
+          <NavLink to="/atlas" className={({ isActive }) => `sh-verb${isActive ? " sh-verb-on" : ""}`}>Atlas</NavLink>
+          <NavLink to="/journal" className={({ isActive }) => `sh-verb${isActive ? " sh-verb-on" : ""}`}>Journal</NavLink>
+        </nav>
         <Link to={featuredPaths.trace} className="sh-link">Trace →</Link>
       </header>
 
