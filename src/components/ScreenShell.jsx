@@ -49,7 +49,7 @@ export default function ScreenShell({
     return (
       <div
         className={`relative w-full ${
-          isMap ? "h-[100dvh] overflow-hidden bg-[#153963]" : "safe-bottom min-h-screen bg-[#F5F7FA] text-slate-900"
+          isMap ? "h-[100dvh] overflow-hidden bg-journal-paper" : "safe-bottom min-h-screen bg-[#F5F7FA] text-slate-900"
         }`}
       >
         {header && !isHostBank && (
