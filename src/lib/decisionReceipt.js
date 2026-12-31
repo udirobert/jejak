@@ -171,6 +171,7 @@ export function buildDecisionRecord({
   cited = null,
   observed = false,
   evidenceKind = "none",
+  photos = null,
   timestampISO,
 }) {
   if (!piece || !mode || !scenario || !timestampISO) {
@@ -208,6 +209,23 @@ export function buildDecisionRecord({
         : null,
     },
     verdict: sealedVerdict(mode, { cost, wear, resell, stock }),
+    // Evidence photos — the registration moment. Present only when at least
+    // one photo was committed, so photoless receipts keep their exact shape.
+    // Each entry is a content hash plus a convenience pointer to a copy;
+    // verification is by hash, never by trusting the URL. See
+    // src/lib/evidencePhotos.js and docs/life-records.md.
+    ...(Array.isArray(photos) && photos.length > 0
+      ? {
+          photos: photos.map((p) => ({
+            kind: String(p.kind),
+            sha256: String(p.sha256),
+            url: String(p.url),
+            width: Number.isSafeInteger(p.width) ? p.width : null,
+            height: Number.isSafeInteger(p.height) ? p.height : null,
+            mime: "image/jpeg",
+          })),
+        }
+      : {}),
     methods: {
       true_cost: "sticker + delivery − assumed net resale, divided by assumed wears — never a quality or durability score",
       comparison: "fractions compared before rounding; the alternative is an editable generic foil, not market data",

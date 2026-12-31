@@ -385,10 +385,11 @@ const WARN = "\x1b[33m!\x1b[0m";
 async function main() {
   const [file, ...rest] = process.argv.slice(2);
   if (!file) {
-    console.error("usage: node scripts/verify-receipt.mjs <receipt.json> [--tx <txHash>]");
+    console.error("usage: node scripts/verify-receipt.mjs <receipt.json> [evidence-photo.jpg ...] [--tx <txHash>]");
     process.exit(2);
   }
   const txFlag = rest.includes("--tx") ? rest[rest.indexOf("--tx") + 1] : null;
+  const photoFiles = rest.filter((a, i) => a !== "--tx" && (i === 0 || rest[i - 1] !== "--tx"));
   const parsed = JSON.parse(readFileSync(file, "utf8"));
 
   let failures = 0;
@@ -495,6 +496,56 @@ async function main() {
         checkSkipped = true;
       }
     }
+  }
+
+  // 5 — evidence photos. The entries are content hashes committed inside the
+  // canonical record, so the anchor above already covers them: what gets
+  // checked here is whether the FILES IN FRONT OF YOU are those exact bytes.
+  // The URL in an entry is a convenience pointer, never evidence — pass the
+  // downloaded files as positional arguments and they are hashed locally.
+  const record = parsed.receipt || parsed;
+  const entries = Array.isArray(record.photos) ? record.photos : [];
+  const validEntries = entries.filter(
+    (e) => e && typeof e === "object" && /^[0-9a-f]{64}$/.test(String(e.sha256 || "")),
+  );
+  if (validEntries.length) {
+    console.log(`\n  evidence photos committed in the record:`);
+    for (const e of validEntries) {
+      const dims = Number.isSafeInteger(e.width) && Number.isSafeInteger(e.height)
+        ? ` · ${e.width}×${e.height}`
+        : "";
+      console.log(`    ${e.kind || "photo"}${dims} · sha256 ${String(e.sha256).slice(0, 16)}…`);
+    }
+  }
+  if (photoFiles.length) {
+    if (!validEntries.length) {
+      console.log(`${WARN} evidence files given, but the record commits to no photos`);
+    }
+    const unmatched = new Set(validEntries.map((e) => String(e.sha256)));
+    for (const photoPath of photoFiles) {
+      let hash;
+      try {
+        hash = hex(await subtle.digest("SHA-256", readFileSync(photoPath)));
+      } catch (e) {
+        console.log(`${FAIL} ${photoPath} — could not read: ${e?.message || e}`);
+        failures++;
+        continue;
+      }
+      const entry = validEntries.find((e) => String(e.sha256) === hash);
+      if (entry) {
+        unmatched.delete(hash);
+        console.log(`${PASS} ${photoPath} is pixel-for-pixel the committed "${entry.kind}" photo`);
+      } else {
+        console.log(`${FAIL} ${photoPath} does NOT match any committed photo — these are not the pixels that were sealed`);
+        failures++;
+      }
+    }
+    for (const missing of unmatched) {
+      const entry = validEntries.find((e) => String(e.sha256) === missing);
+      console.log(`${WARN} no file supplied for the committed "${entry?.kind || "photo"}" photo (${missing.slice(0, 16)}…) — unchecked, not failed`);
+    }
+  } else if (validEntries.length) {
+    console.log(`  pass the photo files as arguments to check them: node scripts/verify-receipt.mjs receipt.json photo1.jpg photo2.jpg`);
   }
 
   if (failures > 0) {

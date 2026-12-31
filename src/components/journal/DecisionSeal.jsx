@@ -16,6 +16,7 @@ import {
 import { buildReceiptUrl } from "@/lib/receiptLink";
 import { copyTextToClipboard } from "@/lib/share";
 import { vibrate } from "@/lib/haptics";
+import EvidenceCapture from "./EvidenceCapture";
 import JournalButton from "./JournalButton";
 import Stamp from "./Stamp";
 import PassportSign from "./PassportSign";
@@ -55,6 +56,7 @@ export default function DecisionSeal({
   const [passkeySig, setPasskeySig] = useState(null);
   const [sigVerdict, setSigVerdict] = useState(null);
   const [onchain, setOnchain] = useState(null);
+  const [capturing, setCapturing] = useState(false);
 
   useEffect(() => {
     prewarmAnchor();
@@ -79,7 +81,7 @@ export default function DecisionSeal({
     [piece, mode, scenario, cost, wear, resell, stock, bench, cited, observed, evidenceKind]
   );
 
-  const seal = async () => {
+  const seal = async (photos = []) => {
     vibrate([0, 10, 20, 10]);
     setBusy(true);
     setError(null);
@@ -102,6 +104,7 @@ export default function DecisionSeal({
       cited,
       observed,
       evidenceKind,
+      photos,
       timestampISO: new Date().toISOString(),
     });
     const canonicalJson = stableStringify(record);
@@ -375,10 +378,17 @@ export default function DecisionSeal({
         }`}
       >
         {focusScrim}
+        {capturing && mode === "buy" ? (
+          <EvidenceCapture
+            busy={busy}
+            onSeal={(photos) => { setCapturing(false); seal(photos); }}
+            onCancel={() => setCapturing(false)}
+          />
+        ) : (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <button
             type="button"
-            onClick={seal}
+            onClick={() => (mode === "buy" ? setCapturing(true) : seal())}
             disabled={busy}
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[2px] bg-journal-ink px-4 py-2 font-grotesk text-sm font-medium text-journal-paper shadow-[3px_3px_0_0_var(--j-stamp)] transition hover:-translate-y-px disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-journal-stamp"
           >
@@ -386,6 +396,7 @@ export default function DecisionSeal({
             {busy ? "Sealing…" : "Seal this decision"}
           </button>
         </div>
+        )}
         <p className="mt-1 font-grotesk text-[12px] leading-relaxed text-journal-ink-soft">
           Keeps a dated record of{" "}
           <button

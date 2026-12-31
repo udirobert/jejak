@@ -1,0 +1,82 @@
+{
+  "jejak_receipt_format": "jejak.decision.envelope.v1",
+  "receipt": {
+    "desk_mode": "buy",
+    "disclaimer": "Sealed record of a purchase-decision scenario: the inputs, their evidence basis and the computed verdict at seal time. Assumptions are the sealer's own — this is not advice, a prediction, or market data.",
+    "evidence": {
+      "benchmarks": null,
+      "cited_offer": null,
+      "kind": "retail",
+      "price_is_observed": false
+    },
+    "inputs": {
+      "alternative_total_minor": 3500,
+      "alternative_wears": 12,
+      "assumed_net_resale_minor": 0,
+      "assumed_wears": 70,
+      "cost_stage": 2,
+      "delivery_minor": 495,
+      "item_price_minor": 5900,
+      "offer_id": null
+    },
+    "methods": {
+      "comparison": "fractions compared before rounding; the alternative is an editable generic foil, not market data",
+      "evidence": "brand-published price and delivery on the recorded checked date — an independent example, not a live quote",
+      "true_cost": "sticker + delivery − assumed net resale, divided by assumed wears — never a quality or durability score"
+    },
+    "photos": [
+      {
+        "height": 1400,
+        "kind": "receipt",
+        "mime": "image/jpeg",
+        "sha256": "b337a899403a2da7c5ec6bfaa3a855ba986d1c30db81a296d879aa0e3b0bb4ea",
+        "url": "https://raw.githubusercontent.com/udirobert/jejak/main/examples/evidence-photos/receipt.jpg",
+        "width": 900
+      },
+      {
+        "height": 1000,
+        "kind": "firstday",
+        "mime": "image/jpeg",
+        "sha256": "9874f2b799fe82b004a51e3e9a98a56848db8f93b23e99f2587ab453c5bbf9c5",
+        "url": "https://raw.githubusercontent.com/udirobert/jejak/main/examples/evidence-photos/firstday.jpg",
+        "width": 1200
+      }
+    ],
+    "piece": {
+      "brand": "Lucy & Yak",
+      "currency": "GBP",
+      "id": "lucy-yak-original",
+      "name": "Original Dungarees",
+      "retail_checked": "31 Dec 2026",
+      "retail_url": "https://lucyandyak.com/products/original-organic-dungarees-black",
+      "source": "retail",
+      "ticket_price_minor": 5900
+    },
+    "record_type": "sealed_decision_scenario",
+    "schema_version": "jejak.decision.v1",
+    "sealed_at": "2026-12-31T03:59:27.935Z",
+    "verdict": {
+      "adjusted_minor": 6395,
+      "comparison": {
+        "alternative_per_wear_minor": 292,
+        "break_even_wears": 45,
+        "cheaper": false,
+        "delivered_ceiling_minor": 10000
+      },
+      "delivered_minor": 6395,
+      "per_wear_minor": 91
+    }
+  },
+  "chain_of_custody": {
+    "sha256_hex": "7381c21d6feef08917fb86a09db9d1c1c45132927245f91c9686adc35ab5a333",
+    "hash_input": "canonical key-sorted JSON of the receipt member — recompute with any stable-stringify implementation",
+    "stellar_testnet": {
+      "network": "Stellar Testnet",
+      "memo_type": "MEMO_HASH (SHA-256)",
+      "tx_hash": "938bb00def2ed70fa8c38722cfa77c60a64735f4b72fb299ec08a4f8a8c34dfe",
+      "ledger": 6533184,
+      "explorer_url": "https://stellar.expert/explorer/testnet/tx/938bb00def2ed70fa8c38722cfa77c60a64735f4b72fb299ec08a4f8a8c34dfe"
+    }
+  },
+  "signatures": []
+}

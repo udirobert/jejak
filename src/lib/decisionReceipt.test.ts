@@ -248,3 +248,53 @@ Deno.test("a genuine signature checked against the tampered receipt hash fails �
   const verdict = await verifyPasskeySignature({ receiptHashHex: tamperedHash, companion });
   assertEquals(verdict.ok, false);
 });
+
+Deno.test("evidence photos seal inside the canonical record — and absent when empty", async () => {
+  const { scenario, cost, wear } = buyFixture();
+  const photos = [
+    {
+      kind: "receipt",
+      sha256: "a".repeat(64),
+      url: "https://files.example/copy-one.jpg",
+      width: 1200,
+      height: 1600,
+      mime: "image/jpeg",
+    },
+    {
+      kind: "firstday",
+      sha256: "b".repeat(64),
+      url: "https://files.example/copy-two.jpg",
+      width: 1600,
+      height: 1200,
+      mime: "image/jpeg",
+    },
+  ];
+  const withPhotos = buildDecisionRecord({
+    piece, mode: "buy", scenario, cost, wear, photos,
+    timestampISO: "2026-12-31T10:00:00Z",
+  });
+  assertEquals(withPhotos.photos?.length, 2);
+  assertEquals(withPhotos.photos?.[0]?.kind, "receipt");
+
+  // Photoless receipts keep their exact v1 shape — no empty array, no key.
+  const without = buildDecisionRecord({
+    piece, mode: "buy", scenario, cost, wear, photos: [],
+    timestampISO: "2026-12-31T10:00:00Z",
+  });
+  assertEquals("photos" in without, false);
+  const legacy = buildDecisionRecord({
+    piece, mode: "buy", scenario, cost, wear,
+    timestampISO: "2026-12-31T10:00:00Z",
+  });
+  assertEquals(stableStringify(without), stableStringify(legacy));
+
+  // Canonicalization is deterministic with photos inside…
+  const json = stableStringify(withPhotos);
+  assertEquals(await sha256Hex(json), await sha256Hex(stableStringify(JSON.parse(json))));
+
+  // …and one pixel's worth of difference — a different content hash — is a
+  // different fingerprint. This is the anti-swap property in miniature.
+  const swapped = JSON.parse(json);
+  swapped.photos[0].sha256 = "c".repeat(64);
+  assertNotEquals(await sha256Hex(stableStringify(swapped)), await sha256Hex(json));
+});

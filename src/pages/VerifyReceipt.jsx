@@ -12,6 +12,7 @@ import {
   receiptStory,
 } from "@/lib/verifyReceiptPage";
 import { payloadFromHash, decodeReceiptPayload } from "@/lib/receiptLink";
+import { photosFromRecord, pixelCheckPhoto } from "@/lib/evidencePhotos";
 import { formatMoney } from "@/lib/money";
 import { checkPasskeyOnchain } from "@/lib/stellarDirect";
 import { vibrate, HAPTIC, coinClink } from "@/lib/haptics";
@@ -145,8 +146,9 @@ export default function VerifyReceipt() {
       return;
     }
     const record = parsed.receipt || parsed;
+    const photos = photosFromRecord(record);
     // The artefact renders first — evidence follows in trust order.
-    setResult({ status: "checking", record, fingerprintState: null, ledger: null, sigResults: null, banner: null });
+    setResult({ status: "checking", record, photos, fingerprintState: null, ledger: null, sigResults: null, banner: null, photoCheck: null });
 
     const fingerprint = await sha256Hex(canonicalJson);
     const custody = parsed.chain_of_custody || {};
@@ -155,9 +157,24 @@ export default function VerifyReceipt() {
     const fingerprintState = claimedOk ? "pass" : "fail";
     setResult((r) => (r ? { ...r, fingerprint, fingerprintState } : r));
 
+    // Pixel checks run alongside the ledger lookup: each photo copy is
+    // fetched, hashed, and compared with the content hash committed inside
+    // the record itself. The copy's URL is never trusted — only the bytes.
+    const pixelChecks = photos.length
+      ? Promise.all(photos.map((photo) => pixelCheckPhoto(photo))).then((checks) => {
+          const agg = checks.some((c) => c.state === "fail")
+            ? "fail"
+            : checks.every((c) => c.state === "pass")
+              ? "pass"
+              : "unverifiable";
+          setResult((r) => (r ? { ...r, photoCheck: { state: agg, count: photos.length } } : r));
+        })
+      : null;
+
     const txHash = custody.stellar_testnet?.tx_hash;
     const ledger = await checkLedger(txHash, fingerprint);
     setResult((r) => (r ? { ...r, ledger } : r));
+    if (pixelChecks) await pixelChecks;
 
     const sigs = Array.isArray(parsed.signatures) ? parsed.signatures : [];
     const sigResults = [];
@@ -368,6 +385,31 @@ export default function VerifyReceipt() {
             <p className="mt-2 max-w-md text-sm leading-relaxed text-journal-ink-soft">{story}</p>
           )}
 
+          {result.photos?.length > 0 && (
+            <div className="mt-5">
+              <div className="grid grid-cols-2 gap-2.5">
+                {result.photos.map((photo) => (
+                  <figure key={photo.sha256} className="min-w-0">
+                    <img
+                      src={photo.url}
+                      alt={photo.kind === "receipt" ? "The receipt, as committed" : "The item on day one, as committed"}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="max-h-[220px] w-full rounded-[2px] border border-journal-rule object-cover"
+                    />
+                    <figcaption className="mt-1 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-ink-soft/80">
+                      {photo.kind === "receipt" ? "the receipt" : "day one"}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+              <p className="mt-1.5 text-[12px] leading-relaxed text-journal-ink-soft">
+                These exact pixels were sealed into the record — they can&apos;t have been swapped
+                since. What they show is the sealer&apos;s word, not proof.
+              </p>
+            </div>
+          )}
+
           {/* The verdict's place is above the checks; its moment is last.
              Reserved height means nothing under it ever moves. */}
           <div className="mt-6 flex min-h-[72px] items-center" aria-live="polite">
@@ -423,17 +465,27 @@ export default function VerifyReceipt() {
                 {result.ledger.state === "unavailable" && "Couldn't check the ledger"}
               </Row>
             )}
+            {result.photoCheck && (
+              <Row index={2} ok={result.photoCheck.state === "pass" ? true : result.photoCheck.state === "fail" ? false : null}>
+                {result.photoCheck.state === "pass" &&
+                  "The photos are pixel-for-pixel what was committed"}
+                {result.photoCheck.state === "fail" &&
+                  "A photo copy doesn't match the committed pixels"}
+                {result.photoCheck.state === "unverifiable" &&
+                  "The photo copies couldn't be fetched — unchecked, not failed"}
+              </Row>
+            )}
             {result.sigResults && result.sigResults.length === 0 && result.ledger && (
-              <Row index={2} ok={null} mark="–">Not signed with a passkey (optional)</Row>
+              <Row index={3} ok={null} mark="–">Not signed with a passkey (optional)</Row>
             )}
             {result.sigResults?.map((sig, i) => (
               <React.Fragment key={i}>
-                <Row index={2 + i * 2} ok={sig.local === "pass" ? true : false}>
+                <Row index={4 + i * 2} ok={sig.local === "pass" ? true : false}>
                   {sig.local === "pass"
                     ? "Signed with a passkey"
                     : "The signature does not match"}
                 </Row>
-                <Row index={3 + i * 2} ok={sig.onchain.state === "accept" ? true : sig.onchain.state === "reject" ? false : null}>
+                <Row index={5 + i * 2} ok={sig.onchain.state === "accept" ? true : sig.onchain.state === "reject" ? false : null}>
                   {sig.onchain.state === "accept" && (
                     <>
                       Stellar&apos;s verifier contract accepts the signature
