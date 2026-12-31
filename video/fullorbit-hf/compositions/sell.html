@@ -1,0 +1,26 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f3ede2; }
+    #cam { position: absolute; inset: 0; will-change: transform; }
+    video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+  </style>
+  <div id="root" data-composition-id="sell">
+    <div id="cam">
+      <video id="sell-words" class="clip" src="assets/seg-sell-v9.webm" data-start="0" data-duration="5.5" data-media-start="3.5" data-playback-rate="1.6" muted playsinline></video>
+      <video id="sell-locked" data-hf-media-start-basis="local" class="clip" src="assets/seg-sell-v9.webm" data-start="5.5" data-duration="4.5" data-media-start="23.8" data-playback-rate="1.0" muted playsinline></video>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // the seller's words get typed while the voice explains — drift in on the sheet, gently
+    tl.fromTo("#cam", { scale: 1.05 }, { scale: 1.04, duration: 0.45, ease: "power2.out" }, 0);
+    tl.to("#cam", { scale: 1.1, duration: 4.6, ease: "none", transformOrigin: "18% 48%" }, 0.5);
+    // the cut jumps the testnet wait — keep the framing continuous so the cut reads as time passing
+    tl.to("#cam", { scale: 1.13, duration: 0.9, ease: "power1.inOut", transformOrigin: "14% 50%" }, 5.5);
+    // the locked rows and the copied button are the money shot — settle onto them and hold
+    tl.to("#cam", { scale: 1.15, duration: 1.6, ease: "power2.inOut", transformOrigin: "12% 52%" }, 6.4);
+    tl.to("#cam", { scale: 1.16, duration: 1.9, ease: "none", transformOrigin: "12% 52%" }, 8.0);
+    window.__timelines["sell"] = tl;
+    tl.seek(0);
+</script>
+</template>

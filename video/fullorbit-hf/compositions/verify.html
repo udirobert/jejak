@@ -6,19 +6,19 @@
   </style>
   <div id="root" data-composition-id="verify">
     <div id="cam">
-      <video id="verify-footage" class="clip" src="assets/seg-verify-v2.webm" data-start="0" data-duration="11" data-media-start="0.8" data-playback-rate="1.25" muted playsinline></video>
+      <video id="verify-footage" class="clip" src="assets/seg-verify-v9.webm" data-start="0" data-duration="11" data-media-start="0.5" data-playback-rate="1.25" muted playsinline></video>
     </div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
     // enter settling slightly large — same grammar as the other capture beats
     tl.fromTo("#cam", { scale: 1.08 }, { scale: 1.05, duration: 0.45, ease: "power2.out" }, 0);
-    // the ceremony column is narrow — push in as the rows land (footage ~1.5-5s -> scene ~0.4-3.2 at 1.25x)
-    tl.to("#cam", { scale: 1.34, duration: 4.6, ease: "none", transformOrigin: "50% 40%" }, 0.5);
-    // the verdict stamp is the beat — punch harder onto it as it lands (footage ~5.5s -> scene ~3.6)
-    tl.to("#cam", { scale: 1.56, duration: 2.6, ease: "power1.inOut", transformOrigin: "50% 46%" }, 5.1);
-    // hold on "Checks out" and the what-it-proves block, nothing else in frame
-    tl.to("#cam", { scale: 1.58, duration: 3.2, ease: "none", transformOrigin: "50% 46%" }, 7.7);
+    // the rows land one at a time (scene ~0.5-6) — push in as they land
+    tl.to("#cam", { scale: 1.3, duration: 4.8, ease: "none", transformOrigin: "50% 38%" }, 0.5);
+    // Checks out plus the seller-says block is the whole story — punch onto the column middle
+    tl.to("#cam", { scale: 1.5, duration: 2.4, ease: "power1.inOut", transformOrigin: "50% 44%" }, 5.3);
+    // hold — checked facts above, the seller's own locked words below
+    tl.to("#cam", { scale: 1.53, duration: 3.2, ease: "none", transformOrigin: "50% 44%" }, 7.7);
     window.__timelines["verify"] = tl;
     tl.seek(0);
   </script>

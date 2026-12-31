@@ -1,0 +1,53 @@
+{
+  "segments": {
+    "seg-desk-v9": {
+      "file": "seg-desk-v9.webm",
+      "note": "Opening answer holds at 91p a wear over the typical 70-wear life; Monthly jumps to about \u00a35.33, Weekly falls toward about \u00a31.23, then the exact-wears slider is dragged slowly back to 70 and settles at 91p. The final frame also shows the product's small Worn well stamp because the user-controlled scenario has reached typical life.",
+      "durationSeconds": 26.52
+    },
+    "seg-seal-v9": {
+      "file": "seg-seal-v9.webm",
+      "txHash": "6480d8674c98bc4bbd5529ab4c61fc3d68df4a9b2a5600b5b624bda637e06ced",
+      "note": "Clicks Seal this decision and waits through a real Stellar testnet anchor. Holds the Kept/Dated state, open-transaction link and ledger stamp, then opens Proof and signing so the fingerprint and transaction hash are visible.",
+      "durationSeconds": 23.56
+    },
+    "seg-wear-v9": {
+      "file": "seg-wear-v9.webm",
+      "finalWears": 2,
+      "note": "The just-sealed garment appears under Your things. Clicks I bought it, then Wore it today; one tally lands. Because the product deliberately allows only one wear tap per local day, the visible Worn-it-before/Set-the-number control is then used to set the count to 2, letting the cost-per-wear fall clearly to \u00a331.98.",
+      "durationSeconds": 20.68
+    },
+    "seg-sell-v9": {
+      "file": "seg-sell-v9.webm",
+      "buyerUrl": "https://jejak.base44.app/verify#r=H4sIAAAAAAAAA6VVTY_bNhD9K4M59AOVbFm25LWKokjaommRdItsLm1RCCNyZDGWSIWkvGsEC_TYc9FfmF9SkJY3m-TYm8iZ4Xy8N09v8TW_pkNtWbAafd0aO5DH6ny9kCyUU0YvWB-5NyMvjitMcPbG6i1Kdod6MJKxwmY6YYJSOdGTGthihTdMPUuwLIyVYFogGCcrOnKcXh4HJ1iTVaYC3zEoPU7eJeFbWeCjkqwFQ0NOOSAto5Mwwzh5lnBkK5XwQB4cUw9eDbyAJ85Nw-iV0Q7IcgwJZrafOzC3Gt799S_4TjlQDrTxQPKoBCehPMvhQWV0AsbCQPbAHiR5WmCCl3JC6w1r0QW7Cydyh1qYSXussiSeBpaKdD0obSxWeur7BJ3p5SO3ePzU7z5BoTzL2rQtP8QelJZYoWVPqscER6sE18rVpnFsjyyx8nbi-wTPI4xV9Z6tJq-OXHvjqf-wnMfmWybrHgxhgCxrzb627KjnS2D23jhHbLMEhXG-dp72jNUqQcm9OrI9XYI2uyJB5Xmoz0XP18UuyxKMTdZKPvQ-sO-MjPUHnMkqZzRW2FoSZ0zP1yyh4dZYBmsmLZXefx2RftQVRM4AS-Wp6Rn2rNkqAa1RfRKRfwTwB_hiY0nLdJyaXrmOJcTKIwEv3YHRMd-Z3SxBdCwOLMNjHClGGpSWPLKWrD3wHQ1jz-fEBOEVeDMZz5hggK4OY8QKnVfiwBa-ep_q3d__wDx30OzhDEoCUoWKJTSnB3OEJabXfGQLBG8m6pU_BT7LyVKj4skJYxnvExwVz4wOLWOFzydxgs_gNzpggmKylrU4YYU_Pv0VEwxI4fXLn9Knz5-k312_SrMsS1f5S0xQ08AfxMO1VXulqYfvJ70ny-yifgQK1_O4sMLVFr5nAXmWl-_Nk-2xws770VXLZT-JE2l5osNCmGE5WiMn4d3SzAlSY_eklUiF8d7oVF7ypU1P4vDtkawi7b9Z7_JyWxSrbbbN1zsMOzjZCPjDYsXp-0-peh-Vz1hZ-9MYIqKkyPoiZPVFyMKrouOB6iPbYPlUUKOOzvFRcEPv6SpP16tXWVZl6yorF2Wx-h0TnDUu7rN8PbmgDHNZ5Tps1uMtOe_vzJuPHUe2cWsvt7vVfdCajpSuTVuLyXkjTyGR6ygvyrrjuwjP1U6KLFtTk7eiXW0263WxkvnVttyxaES53uyuNoWgYrPNcyHadldmJJhb2rS5DIvVkevqqEtYoSBttBLUw4FPqTM2KPnPN9e_hD_EvFHhBwMDDw3byOUw-aj5cKt8B6RP4OJOp85bpfeqPYEK2zWw9hRkIgzYc9-TrT07rzlOULO_NfYQ_k1nI7yajUF4BnPB9sUPL67rZ09unsEXN8-epHlRfhmocVeHTrDCcnOVyatyuxG7q0ZsmkYWRb6jZiPKVSvWsryS7YZ2TU5FmWVN0ZT5ppFUrreclYIlJtiz3Ad5L4t1tt4UCfLd2BvL9iPqz10s-G5k65cXr-Xc1dLfLf93NYEHTu01-cmyw-qPP-__A2-zrNwcCAAA&say=eyJzIjp7InNjaGVtYV92ZXJzaW9uIjoiamVqYWsuc2VsbGVyX3N0YXRlbWVudC52MSIsInJlY29yZF90eXBlIjoic2VsbGVyX3N0YXRlbWVudCIsInJlY2VpcHRfc2hhMjU2IjoiMTc4OWRjMDAzYWIyZmNmMTQ0MzM1MWQyODc2OWVjYmM2MzQ5ODQ1Y2E1NDcyMmNjZmY5NjBhY2VlZmE0ZjJkYSIsInN0YXRlZF93ZWFycyI6Miwibm90ZSI6InNtYWxsIHNjdWZmIG9uIGxlZnQga25lZSIsInN0YXRlZF9hdCI6IjIwMjYtMTItMzFUMDA6MDQ6NDUuMzM0WiIsImRpc2NsYWltZXIiOiJUaGUgc2VsbGVyJ3Mgb3duIHdvcmRzIGFib3V0IHRoZSBpdGVtIG9uIHRoaXMgZGF0ZS4gTm90IGNoZWNrZWQgYnkgYW55b25lLiJ9LCJ0IjoiZWIzY2JjNTQ2ZWIwMGU2NDc4MmYwY2U5ZTRlOTBmODEwZTgxZjAwZDY4ZDM5YzQ5YTBhMWUxNWQ3N2U4YjQ5ZCJ9",
+      "sayTxHash": "eb3cbc546eb00e64782f0ce9e4e90f810e81f00d68d39c49a0a1e15d77e8b49d",
+      "note": "Opens Sell it on the same local journal state, types the honest condition note \"small scuff on left knee\", enters \u00a330, locks the seller statement with a second real testnet transaction, and holds the copied/buyer-link state. The wear count in the locked statement is 2.",
+      "durationSeconds": 27.44
+    },
+    "seg-verify-v9": {
+      "file": "seg-verify-v9.webm",
+      "note": "The buyer URL is opened in a completely fresh browser context with no shared localStorage. Horizon ledger reads were delayed (not altered) by about 1.6s each so the rows visibly land one at a time; Checks out appears first, then Seller says with the locked words separately from checked facts. At 1600x900 the Seller says block already fits in the viewport, so the attempted scroll produces little or no visible movement.",
+      "durationSeconds": 19.44
+    }
+  },
+  "updatedAt": "2026-12-31T00:05:22.267Z",
+  "receiptUrl": "https://jejak.base44.app/verify#r=H4sIAAAAAAAAA6VVTY_bNhD9K4M59AOVbFm25LWKokjaommRdItsLm1RCCNyZDGWSIWkvGsEC_TYc9FfmF9SkJY3m-TYm8iZ4Xy8N09v8TW_pkNtWbAafd0aO5DH6ny9kCyUU0YvWB-5NyMvjitMcPbG6i1Kdod6MJKxwmY6YYJSOdGTGthihTdMPUuwLIyVYFogGCcrOnKcXh4HJ1iTVaYC3zEoPU7eJeFbWeCjkqwFQ0NOOSAto5Mwwzh5lnBkK5XwQB4cUw9eDbyAJ85Nw-iV0Q7IcgwJZrafOzC3Gt799S_4TjlQDrTxQPKoBCehPMvhQWV0AsbCQPbAHiR5WmCCl3JC6w1r0QW7Cydyh1qYSXussiSeBpaKdD0obSxWeur7BJ3p5SO3ePzU7z5BoTzL2rQtP8QelJZYoWVPqscER6sE18rVpnFsjyyx8nbi-wTPI4xV9Z6tJq-OXHvjqf-wnMfmWybrHgxhgCxrzb627KjnS2D23jhHbLMEhXG-dp72jNUqQcm9OrI9XYI2uyJB5Xmoz0XP18UuyxKMTdZKPvQ-sO-MjPUHnMkqZzRW2FoSZ0zP1yyh4dZYBmsmLZXefx2RftQVRM4AS-Wp6Rn2rNkqAa1RfRKRfwTwB_hiY0nLdJyaXrmOJcTKIwEv3YHRMd-Z3SxBdCwOLMNjHClGGpSWPLKWrD3wHQ1jz-fEBOEVeDMZz5hggK4OY8QKnVfiwBa-ep_q3d__wDx30OzhDEoCUoWKJTSnB3OEJabXfGQLBG8m6pU_BT7LyVKj4skJYxnvExwVz4wOLWOFzydxgs_gNzpggmKylrU4YYU_Pv0VEwxI4fXLn9Knz5-k312_SrMsS1f5S0xQ08AfxMO1VXulqYfvJ70ny-yifgQK1_O4sMLVFr5nAXmWl-_Nk-2xws770VXLZT-JE2l5osNCmGE5WiMn4d3SzAlSY_eklUiF8d7oVF7ypU1P4vDtkawi7b9Z7_JyWxSrbbbN1zsMOzjZCPjDYsXp-0-peh-Vz1hZ-9MYIqKkyPoiZPVFyMKrouOB6iPbYPlUUKOOzvFRcEPv6SpP16tXWVZl6yorF2Wx-h0TnDUu7rN8PbmgDHNZ5Tps1uMtOe_vzJuPHUe2cWsvt7vVfdCajpSuTVuLyXkjTyGR6ygvyrrjuwjP1U6KLFtTk7eiXW0263WxkvnVttyxaES53uyuNoWgYrPNcyHadldmJJhb2rS5DIvVkevqqEtYoSBttBLUw4FPqTM2KPnPN9e_hD_EvFHhBwMDDw3byOUw-aj5cKt8B6RP4OJOp85bpfeqPYEK2zWw9hRkIgzYc9-TrT07rzlOULO_NfYQ_k1nI7yajUF4BnPB9sUPL67rZ09unsEXN8-epHlRfhmocVeHTrDCcnOVyatyuxG7q0ZsmkYWRb6jZiPKVSvWsryS7YZ2TU5FmWVN0ZT5ppFUrreclYIlJtiz3Ad5L4t1tt4UCfLd2BvL9iPqz10s-G5k65cXr-Xc1dLfLf93NYEHTu01-cmyw-qPP-__A2-zrNwcCAAA",
+  "sealTxHash": "6480d8674c98bc4bbd5529ab4c61fc3d68df4a9b2a5600b5b624bda637e06ced",
+  "sealExplorerUrl": "https://stellar.expert/explorer/testnet/tx/6480d8674c98bc4bbd5529ab4c61fc3d68df4a9b2a5600b5b624bda637e06ced",
+  "receiptFingerprint": "1789dc003ab2fcf1443351d28769ecbc6349845ca54722ccff960aceefa4f2da",
+  "buyerUrl": "https://jejak.base44.app/verify#r=H4sIAAAAAAAAA6VVTY_bNhD9K4M59AOVbFm25LWKokjaommRdItsLm1RCCNyZDGWSIWkvGsEC_TYc9FfmF9SkJY3m-TYm8iZ4Xy8N09v8TW_pkNtWbAafd0aO5DH6ny9kCyUU0YvWB-5NyMvjitMcPbG6i1Kdod6MJKxwmY6YYJSOdGTGthihTdMPUuwLIyVYFogGCcrOnKcXh4HJ1iTVaYC3zEoPU7eJeFbWeCjkqwFQ0NOOSAto5Mwwzh5lnBkK5XwQB4cUw9eDbyAJ85Nw-iV0Q7IcgwJZrafOzC3Gt799S_4TjlQDrTxQPKoBCehPMvhQWV0AsbCQPbAHiR5WmCCl3JC6w1r0QW7Cydyh1qYSXussiSeBpaKdD0obSxWeur7BJ3p5SO3ePzU7z5BoTzL2rQtP8QelJZYoWVPqscER6sE18rVpnFsjyyx8nbi-wTPI4xV9Z6tJq-OXHvjqf-wnMfmWybrHgxhgCxrzb627KjnS2D23jhHbLMEhXG-dp72jNUqQcm9OrI9XYI2uyJB5Xmoz0XP18UuyxKMTdZKPvQ-sO-MjPUHnMkqZzRW2FoSZ0zP1yyh4dZYBmsmLZXefx2RftQVRM4AS-Wp6Rn2rNkqAa1RfRKRfwTwB_hiY0nLdJyaXrmOJcTKIwEv3YHRMd-Z3SxBdCwOLMNjHClGGpSWPLKWrD3wHQ1jz-fEBOEVeDMZz5hggK4OY8QKnVfiwBa-ep_q3d__wDx30OzhDEoCUoWKJTSnB3OEJabXfGQLBG8m6pU_BT7LyVKj4skJYxnvExwVz4wOLWOFzydxgs_gNzpggmKylrU4YYU_Pv0VEwxI4fXLn9Knz5-k312_SrMsS1f5S0xQ08AfxMO1VXulqYfvJ70ny-yifgQK1_O4sMLVFr5nAXmWl-_Nk-2xws770VXLZT-JE2l5osNCmGE5WiMn4d3SzAlSY_eklUiF8d7oVF7ypU1P4vDtkawi7b9Z7_JyWxSrbbbN1zsMOzjZCPjDYsXp-0-peh-Vz1hZ-9MYIqKkyPoiZPVFyMKrouOB6iPbYPlUUKOOzvFRcEPv6SpP16tXWVZl6yorF2Wx-h0TnDUu7rN8PbmgDHNZ5Tps1uMtOe_vzJuPHUe2cWsvt7vVfdCajpSuTVuLyXkjTyGR6ygvyrrjuwjP1U6KLFtTk7eiXW0263WxkvnVttyxaES53uyuNoWgYrPNcyHadldmJJhb2rS5DIvVkevqqEtYoSBttBLUw4FPqTM2KPnPN9e_hD_EvFHhBwMDDw3byOUw-aj5cKt8B6RP4OJOp85bpfeqPYEK2zWw9hRkIgzYc9-TrT07rzlOULO_NfYQ_k1nI7yajUF4BnPB9sUPL67rZ09unsEXN8-epHlRfhmocVeHTrDCcnOVyatyuxG7q0ZsmkYWRb6jZiPKVSvWsryS7YZ2TU5FmWVN0ZT5ppFUrreclYIlJtiz3Ad5L4t1tt4UCfLd2BvL9iPqz10s-G5k65cXr-Xc1dLfLf93NYEHTu01-cmyw-qPP-__A2-zrNwcCAAA&say=eyJzIjp7InNjaGVtYV92ZXJzaW9uIjoiamVqYWsuc2VsbGVyX3N0YXRlbWVudC52MSIsInJlY29yZF90eXBlIjoic2VsbGVyX3N0YXRlbWVudCIsInJlY2VpcHRfc2hhMjU2IjoiMTc4OWRjMDAzYWIyZmNmMTQ0MzM1MWQyODc2OWVjYmM2MzQ5ODQ1Y2E1NDcyMmNjZmY5NjBhY2VlZmE0ZjJkYSIsInN0YXRlZF93ZWFycyI6Miwibm90ZSI6InNtYWxsIHNjdWZmIG9uIGxlZnQga25lZSIsInN0YXRlZF9hdCI6IjIwMjYtMTItMzFUMDA6MDQ6NDUuMzM0WiIsImRpc2NsYWltZXIiOiJUaGUgc2VsbGVyJ3Mgb3duIHdvcmRzIGFib3V0IHRoZSBpdGVtIG9uIHRoaXMgZGF0ZS4gTm90IGNoZWNrZWQgYnkgYW55b25lLiJ9LCJ0IjoiZWIzY2JjNTQ2ZWIwMGU2NDc4MmYwY2U5ZTRlOTBmODEwZTgxZjAwZDY4ZDM5YzQ5YTBhMWUxNWQ3N2U4YjQ5ZCJ9",
+  "sayTxHash": "eb3cbc546eb00e64782f0ce9e4e90f810e81f00d68d39c49a0a1e15d77e8b49d",
+  "capture": {
+    "site": "https://jejak.base44.app",
+    "viewport": "1600x900",
+    "format": "webm (Playwright chromium, cursor dot/ring rig, Base44 badge hidden)",
+    "capturedAtUtc": "2026-12-31T00:05:22.267Z",
+    "sandbox": "daytona jejak-qa-3 (sbx_EiarfWEGfmDepe8qNgYP16-us-east-iad-2)"
+  },
+  "caveats": [
+    "Same-day repeat Wore-it-today taps are intentionally gated by the product; seg-wear-v9 uses the visible Set-the-number correction after the first real tap rather than a second impossible same-day tap.",
+    "The seller statement locks wears/note only. The \u00a330 price was entered in the sell sheet, but payment terms were not enabled, so the buyer URL has &say= and no &pay= parameter.",
+    "The verify page fits entirely within 1600x900, so the scroll-to-Seller-says beat has little visible movement even though the block is clearly captured.",
+    "The seal and seller-statement transactions are real Stellar testnet transactions created during capture."
+  ]
+}

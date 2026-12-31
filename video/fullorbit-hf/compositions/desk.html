@@ -1,50 +1,26 @@
 <template>
   <style>
-    #root {
-      position: absolute;
-      inset: 0;
-      overflow: hidden;
-      background: #f3ede2;
-    }
-    #cam {
-      position: absolute;
-      inset: 0;
-      will-change: transform;
-    }
-    video {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 1920px;
-      height: 1080px;
-      object-fit: cover;
-    }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f3ede2; }
+    #cam { position: absolute; inset: 0; will-change: transform; }
+    video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
   </style>
   <div id="root" data-composition-id="desk">
     <div id="cam">
-      <video
-        id="desk-footage"
-        class="clip"
-        src="assets/seg-desk.webm"
-        data-start="0"
-        data-duration="12"
-        data-media-start="6.0"
-        data-playback-rate="1.5"
-        muted
-        playsinline
-      ></video>
+      <video id="desk-footage" class="clip" src="assets/seg-desk-v9.webm" data-start="0" data-duration="18.7" data-media-start="2.0" data-playback-rate="1.15" muted playsinline></video>
     </div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
     // enter settling slightly large — match-cut feel off the title card
     tl.fromTo("#cam", { scale: 1.08 }, { scale: 1.05, duration: 0.5, ease: "power2.out" }, 0);
-    // frame the slider row + headline while the assumption drags — album and edges fall away
-    tl.to("#cam", { scale: 1.3, duration: 8.2, ease: "none", transformOrigin: "56% 36%" }, 0.5);
-    // the flip is the marquee: punch hard onto "Break-even 103 wears" as it lands (source 19-20 -> scene 9.33)
-    tl.to("#cam", { scale: 1.58, duration: 1.3, ease: "power2.inOut", transformOrigin: "53% 30%" }, 8.7);
-    // hold on the answer, nothing else in frame
-    tl.to("#cam", { scale: 1.6, duration: 2.0, ease: "none", transformOrigin: "53% 30%" }, 10.0);
+    // the 91p answer holds while L1 speaks — drift gently onto the answer column
+    tl.to("#cam", { scale: 1.24, duration: 7.6, ease: "none", transformOrigin: "62% 30%" }, 0.5);
+    // the monthly tap is the first flip (scene ~8.3): punch onto the answer as £5.33 lands
+    tl.to("#cam", { scale: 1.42, duration: 1.4, ease: "power2.inOut", transformOrigin: "60% 26%" }, 7.9);
+    // the slider drag — "move the slider, the answer moves" (scene 12.2-18.3): follow it down
+    tl.to("#cam", { scale: 1.5, duration: 3.6, ease: "none", transformOrigin: "58% 34%" }, 12.0);
+    // settle onto the final 91p answer at typical life — the last two seconds, nothing else in frame
+    tl.to("#cam", { scale: 1.56, duration: 2.4, ease: "power1.inOut", transformOrigin: "60% 24%" }, 15.6);
     window.__timelines["desk"] = tl;
     tl.seek(0);
   </script>
