@@ -10,6 +10,8 @@ import {
 } from "@/lib/sellerStatement";
 import { buildReceiptUrl } from "@/lib/receiptLink";
 import { photosFromRecord } from "@/lib/evidencePhotos";
+import { trailRef } from "@/lib/trailEvidence";
+import { getTally, trailPhotosOf } from "@/lib/garmentTally";
 import { computeEvidenceGrade } from "@/lib/evidenceGrade";
 import EvidenceGrade from "./EvidenceGrade";
 import { encodePayTerms, payoutKeypair } from "@/lib/escrowPay";
@@ -59,6 +61,15 @@ export default function SellSheet({ open, onOpenChange, decision, wears, deliver
     return wearsInput.trim() !== "" && Number.isSafeInteger(n) && n >= 0 && n <= 10000 ? n : null;
   }, [wearsInput]);
 
+  // The wear-photo trail rides the locked words as compact references. Each
+  // photo's evidence lives in its own anchor — the statement only points.
+  const trail = useMemo(() => {
+    if (!open) return [];
+    return trailPhotosOf(getTally(decision?.hashHex)).map((e) =>
+      trailRef({ photoHash: e.sha256, txHash: e.tx, url: e.url })
+    );
+  }, [open, decision?.hashHex]);
+
   const priceMinor = useMemo(() => {
     const n = Number(price);
     return price.trim() !== "" && Number.isFinite(n) && n > 0 ? Math.round(n * 100) : null;
@@ -88,9 +99,12 @@ export default function SellSheet({ open, onOpenChange, decision, wears, deliver
       photos: photosFromRecord(receipt),
       receiptAnchoredAt: receipt?.sealed_at || null,
       statementLockedAt: null,
-      trailPhotos: [],
+      trailPhotos: trailPhotosOf(getTally(decision?.hashHex)).map((e) => ({
+        sha256: e.sha256,
+        anchoredAt: e.anchoredAt,
+      })),
     });
-  }, [receipt]);
+  }, [receipt, decision?.hashHex]);
   const sellerWords = [
     statedWears != null ? `Worn about ${statedWears} ${statedWears === 1 ? "time" : "times"}.` : "",
     note.trim(),
@@ -108,6 +122,7 @@ export default function SellSheet({ open, onOpenChange, decision, wears, deliver
         wears: statedWears,
         note,
         statedAt: new Date().toISOString(),
+        trail,
       });
       const anchored = await anchorDecision({
         canonicalJson: statementJson(statement),

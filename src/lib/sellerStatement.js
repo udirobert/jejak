@@ -1,4 +1,5 @@
 import { sha256Hex, stableStringify } from "./decisionReceipt.js";
+import { trailRefsFromStatement } from "./trailEvidence.js";
 
 // What the seller says about the garment now, tied to one receipt by its
 // fingerprint and anchored the same way. Anchoring makes it undeniable, not
@@ -13,13 +14,27 @@ const HEX64 = /^[0-9a-f]{64}$/;
 
 const cleanNote = (note) => String(note ?? "").replace(/\s+/g, " ").trim().slice(0, NOTE_MAX);
 
-/** @param {{ receiptHash: string, wears: number | null, note?: string, statedAt: string }} input */
-export function buildStatement({ receiptHash, wears, note = "", statedAt }) {
+// Canonical compact refs — one normalisation shared by buildStatement and
+// the untrusted-input rebuild, so both produce byte-identical canonical
+// JSON. Array order is significant (it is the seller's chosen order) and
+// preserved; each entry is rebuilt to the exact {p,t,u?} shape.
+function canonicalTrailRefs(refs) {
+  return trailRefsFromStatement({ trail: refs }).map((r) => {
+    /** @type {{ p: string, t: string, u?: string }} */
+    const out = { p: r.p, t: r.t };
+    if (r.u) out.u = r.u;
+    return out;
+  });
+}
+
+/** @param {{ receiptHash: string, wears: number | null, note?: string, statedAt: string, trail?: any[] }} input */
+export function buildStatement({ receiptHash, wears, note = "", statedAt, trail = [] }) {
   if (!HEX64.test(receiptHash || "")) throw new Error("A statement needs the receipt it belongs to.");
   if (wears != null && !(Number.isSafeInteger(wears) && wears >= 0 && wears <= 10000)) throw new Error("Wears must be a whole number.");
   if (Number.isNaN(Date.parse(statedAt))) throw new Error("A statement needs a time.");
   const text = cleanNote(note);
   if (wears == null && !text) throw new Error("Say how it is now before you share it.");
+  const refs = canonicalTrailRefs(trail);
   return {
     schema_version: STATEMENT_SCHEMA,
     record_type: "seller_statement",
@@ -27,6 +42,11 @@ export function buildStatement({ receiptHash, wears, note = "", statedAt }) {
     stated_wears: wears ?? null,
     note: text,
     stated_at: new Date(statedAt).toISOString(),
+    // The wear-photo trail the seller is pointing at. Each entry is only a
+    // reference — the evidence lives in the photos' own anchors, which the
+    // buyer checks independently. Embedding the references in these locked
+    // words means the trail can't be swapped for a different one afterwards.
+    ...(refs.length > 0 ? { trail: refs } : {}),
     disclaimer: "The seller's own words about the item on this date. Not checked by anyone.",
   };
 }
@@ -52,13 +72,19 @@ export function encodeStatement(statement, txHash) {
  * @returns {{ statement: any, txHash: string } | null}
  */
 export function statementFromHash(hash) {
-  const m = typeof hash === "string" ? hash.match(/(?:^#?|&)say=([A-Za-z0-9_-]{16,4000})(?:&|$)/) : null;
+  const m = typeof hash === "string" ? hash.match(/(?:^#?|&)say=([A-Za-z0-9_-]{16,8192})(?:&|$)/) : null;
   if (!m) return null;
   try {
     const bin = atob(m[1].replace(/-/g, "+").replace(/_/g, "/"));
     const { s, t } = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
     if (s?.schema_version !== STATEMENT_SCHEMA || !HEX64.test(t || "")) return null;
-    const statement = buildStatement({ receiptHash: s.receipt_sha256, wears: s.stated_wears, note: s.note, statedAt: s.stated_at });
+    const statement = buildStatement({
+      receiptHash: s.receipt_sha256,
+      wears: s.stated_wears,
+      note: s.note,
+      statedAt: s.stated_at,
+      trail: Array.isArray(s.trail) ? s.trail : [],
+    });
     return { statement, txHash: t };
   } catch {
     return null;

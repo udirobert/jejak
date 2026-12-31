@@ -22,6 +22,7 @@ import ScreenShell from "@/components/ScreenShell";
 import EscrowPanel from "@/components/journal/EscrowPanel";
 import { payTermsFromHash } from "@/lib/escrowPay";
 import { statementFromHash, statementHash, judgeStatement } from "@/lib/sellerStatement";
+import { trailRefsFromStatement, verifyTrailRef } from "@/lib/trailEvidence";
 import sampleReceipt from "../../examples/sample-receipt.json";
 
 // /verify — the second-party ceremony. A friend, partner, parent or resale
@@ -236,6 +237,30 @@ export default function VerifyReceipt() {
             : { state: "unavailable" },
         });
         setResult((r) => (r ? { ...r, say: { statement: sayParsed.statement, judge, closedAt: anchor.closedAt } } : r));
+
+        // The wear-photo trail rides inside the locked words as compact
+        // references — but only a locked statement's references mean anything
+        // (an altered statement could point anywhere). Each entry is then
+        // verified against its OWN anchor transaction: the memo must be the
+        // hash of the trail record rebuilt from THIS receipt's fingerprint,
+        // which also proves the photo was committed to this item, not
+        // another one. The pixel check of the copy is gated on that — a copy
+        // of uncommitted pixels is not evidence however well it hashes.
+        if (judge.state === "locked") {
+          const refs = trailRefsFromStatement(sayParsed.statement);
+          if (refs.length > 0) {
+            const entries = await Promise.all(
+              refs.map(async (ref) => {
+                const memo = await verifyTrailRef({ ref, receiptHash: fingerprint, lookupTx });
+                const pixel = memo.state === "verified" && ref.u
+                  ? await pixelCheckPhoto({ sha256: ref.p, url: ref.u })
+                  : { state: "unchecked" };
+                return { ref, memo, pixel };
+              }),
+            );
+            setResult((r) => (r ? { ...r, trail: entries } : r));
+          }
+        }
       }
     }
   };
@@ -314,9 +339,11 @@ export default function VerifyReceipt() {
       photos: result.photos || [],
       receiptAnchoredAt: result.ledger?.state === "pass" ? result.ledger.closedAt : null,
       statementLockedAt: result.say?.judge?.state === "locked" ? result.say?.closedAt ?? null : null,
-      trailPhotos: [],
+      trailPhotos: (result.trail || [])
+        .filter((e) => e.memo.state === "verified")
+        .map((e) => ({ sha256: e.ref.p, anchoredAt: e.memo.anchoredAt })),
     });
-  }, [settled, result?.record, result?.photos, result?.ledger, result?.say]);
+  }, [settled, result?.record, result?.photos, result?.ledger, result?.say, result?.trail]);
 
   const payRefusal = sayState === "altered"
     ? "The seller attached a price, but the description was changed after it was locked — payment isn't offered."
@@ -422,6 +449,37 @@ export default function VerifyReceipt() {
             </div>
           )}
 
+          {result.trail?.some((e) => e.memo.state === "verified" && e.pixel.state === "pass") && (
+            <div className="mt-5">
+              <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft/80">
+                along the way — dates from the ledger
+              </p>
+              <div className="mt-2 flex flex-wrap items-end gap-2.5">
+                {result.trail
+                  .filter((e) => e.memo.state === "verified" && e.pixel.state === "pass")
+                  .sort((a, b) => Date.parse(a.memo.anchoredAt) - Date.parse(b.memo.anchoredAt))
+                  .map((e) => (
+                    <figure key={e.ref.t} className="w-16">
+                      <img
+                        src={e.ref.u}
+                        alt="A photo along the way, as committed"
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        className="h-16 w-16 rounded-[2px] border border-journal-rule object-cover"
+                      />
+                      <figcaption className="mt-0.5 text-center font-plexmono text-[9px] uppercase tracking-[0.06em] text-journal-ink-soft">
+                        {new Date(e.memo.anchoredAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                      </figcaption>
+                    </figure>
+                  ))}
+              </div>
+              <p className="mt-1.5 text-[12px] leading-relaxed text-journal-ink-soft">
+                Each was locked to this record on the day shown — they can&apos;t have been gathered
+                afterwards. Whether they show this item is still the seller&apos;s word.
+              </p>
+            </div>
+          )}
+
           {/* The verdict's place is above the checks; its moment is last.
              Reserved height means nothing under it ever moves. */}
           <div className="mt-6 flex min-h-[72px] items-center" aria-live="polite">
@@ -487,6 +545,34 @@ export default function VerifyReceipt() {
                   "The photo copies couldn't be fetched — unchecked, not failed"}
               </Row>
             )}
+            {result.trail?.length > 0 && (() => {
+              const verified = result.trail.filter((e) => e.memo.state === "verified");
+              const mismatched = result.trail.some((e) => e.memo.state === "mismatch");
+              const allUnavailable = verified.length === 0 && !mismatched;
+              if (mismatched) {
+                return (
+                  <Row index={2.5} ok={false}>
+                    A photo along the way doesn&apos;t belong to this record
+                  </Row>
+                );
+              }
+              if (allUnavailable) {
+                return (
+                  <Row index={2.5} ok={null}>
+                    The photos along the way couldn&apos;t be checked — unchecked, not failed
+                  </Row>
+                );
+              }
+              const days = verified.length > 1
+                ? Math.round((Date.parse(verified[verified.length - 1].memo.anchoredAt) - Date.parse(verified[0].memo.anchoredAt)) / 86400000)
+                : 0;
+              return (
+                <Row index={2.5} ok={true}>
+                  {verified.length} {verified.length === 1 ? "photo" : "photos"} along the way, each locked on its own day
+                  {days >= 1 ? ` — ${days} ${days === 1 ? "day" : "days"} apart` : ""}
+                </Row>
+              );
+            })()}
             {result.sigResults && result.sigResults.length === 0 && result.ledger && (
               <Row index={3} ok={null} mark="–">Not signed with a passkey (optional)</Row>
             )}

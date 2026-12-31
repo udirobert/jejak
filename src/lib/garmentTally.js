@@ -12,9 +12,9 @@ export function localDay(d = new Date()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-/** @returns {{boughtAt: string, wears: number, lastWorn: string | null}} */
+/** @returns {{boughtAt: string, wears: number, lastWorn: string | null, trailPhotos: any[]}} */
 export function blankTally(boughtAt) {
-  return { boughtAt, wears: 0, lastWorn: null };
+  return { boughtAt, wears: 0, lastWorn: null, trailPhotos: [] };
 }
 
 const clampWears = (n) =>
@@ -64,6 +64,37 @@ export function undoSold(tally) {
   if (!tally || tally.soldFor == null) return tally;
   const { soldFor, ...rest } = tally;
   return rest;
+}
+
+// ── the photo trail ────────────────────────────────────────────────────────
+// Each entry records one wear photo's own anchor: the photo's content hash,
+// the convenience copy URL, and the transaction that locked it to this
+// item's receipt. The chain of custody lives in the anchored record, not
+// here — this diary copy is only how the seller's device remembers what to
+// put in the statement at sale time. If this copy is lost the anchors are
+// unharmed; if it is edited the anchors contradict it.
+//
+//   { sha256, url, tx, ledger, anchoredAt }
+//
+// anchoredAt is the ledger close time as seen when the anchor was written —
+// on the verify page every time is re-read from the ledger, never trusted
+// from here.
+
+/** Append one anchored wear photo. Order of addition is the order kept. */
+export function addTrailPhoto(tally, entry) {
+  if (!tally || !entry?.sha256 || !entry?.tx) return tally;
+  const trailPhotos = [...(Array.isArray(tally.trailPhotos) ? tally.trailPhotos : []), {
+    sha256: entry.sha256,
+    url: entry.url ?? null,
+    tx: entry.tx,
+    ledger: entry.ledger ?? null,
+    anchoredAt: entry.anchoredAt ?? null,
+  }];
+  return { ...tally, trailPhotos };
+}
+
+export function trailPhotosOf(tally) {
+  return Array.isArray(tally?.trailPhotos) ? tally.trailPhotos : [];
 }
 
 // ── storage ────────────────────────────────────────────────────────────────

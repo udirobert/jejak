@@ -36,3 +36,58 @@ Deno.test("only words that match the ledger and this receipt are locked", async 
   const softened = buildStatement({ ...base, note: "Perfect condition" });
   assertEquals(judge({ statement: softened, hash: await statementHash(softened) }).state, "altered");
 });
+
+Deno.test("trail refs survive the encode/decode roundtrip byte-for-byte", async () => {
+  const { buildStatement, statementJson, statementHash, encodeStatement, statementFromHash } = await import("./sellerStatement.js");
+  const trail = [
+    { p: "bb".repeat(32), t: "cc".repeat(32), u: "https://files.example/wear1.jpg" },
+    { p: "dd".repeat(32), t: "ee".repeat(32) },
+  ];
+  const statement = buildStatement({
+    receiptHash: "aa".repeat(32),
+    wears: 12,
+    note: "Small scuff on left knee",
+    statedAt: "2026-12-31T04:30:00Z",
+    trail,
+  });
+  assertEquals(statement.trail?.length, 2);
+  assertEquals(statement.trail?.[0]?.u, "https://files.example/wear1.jpg");
+  assertEquals("u" in (statement.trail?.[1] || {}), false);
+
+  // the roundtrip: encode into the link fragment, decode back, rebuild —
+  // the canonical hash must be identical or the anchor would not verify
+  const encoded = encodeStatement(statement, "ff".repeat(32));
+  const decoded = statementFromHash(`#r=xxxx&say=${encoded}`);
+  assertEquals(decoded?.txHash, "ff".repeat(32));
+  assertEquals(statementJson(decoded?.statement), statementJson(statement));
+  assertEquals(await statementHash(decoded?.statement), await statementHash(statement));
+});
+
+Deno.test("trail junk is normalised on rebuild — extras can't ride the anchor", async () => {
+  const { buildStatement, statementJson, statementHash, encodeStatement, statementFromHash } = await import("./sellerStatement.js");
+  const statement = buildStatement({
+    receiptHash: "aa".repeat(32),
+    wears: 3,
+    statedAt: "2026-12-31T04:30:00Z",
+    trail: [
+      { p: "bb".repeat(32), t: "cc".repeat(32), u: "https://files.example/w1.jpg", evil: "extra" },
+      { p: "bad", t: "cc".repeat(32) },
+    ],
+  });
+  // junk entries dropped, extra keys stripped at BUILD time
+  assertEquals(statement.trail?.length, 1);
+  assertEquals("evil" in (statement.trail?.[0] || {}), false);
+  const encoded = encodeStatement(statement, "ff".repeat(32));
+  const decoded = statementFromHash(`#say=${encoded}`);
+  assertEquals(statementJson(decoded?.statement), statementJson(statement));
+});
+
+Deno.test("statements without a trail keep their exact v1 shape", async () => {
+  const { buildStatement } = await import("./sellerStatement.js");
+  const statement = buildStatement({
+    receiptHash: "aa".repeat(32),
+    wears: 3,
+    statedAt: "2026-12-31T04:30:00Z",
+  });
+  assertEquals("trail" in statement, false);
+});

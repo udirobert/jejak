@@ -3,6 +3,7 @@ import { Link2, Loader2, CheckCircle2, ExternalLink } from "lucide-react";
 import AnimatedFigure from "./AnimatedFigure";
 import Tally from "./Tally";
 import SellSheet from "./SellSheet";
+import WearPhotoTrail from "./WearPhotoTrail";
 import {
   getTally,
   updateTally,
@@ -226,6 +227,7 @@ export default function GarmentCard({ decision }) {
               </span>
             )}
           </div>
+          <WearPhotoTrail decision={decision} tally={tally} onTally={save} />
         </>
       )}
 

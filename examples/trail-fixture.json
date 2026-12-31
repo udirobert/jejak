@@ -1,0 +1,41 @@
+{
+  "receiptHash": "7381c21d6feef08917fb86a09db9d1c1c45132927245f91c9686adc35ab5a333",
+  "wears": [
+    {
+      "photoHash": "36ae84165b3f8fadaab07bea0e051708207a22bffa6cb7c0c7f5c2025d6c0197",
+      "tx": "069dd16b0f5dcb278f823cf2a34403e88bed6e0aa055f90eef681fde48b7ee8e",
+      "ledger": 6534382,
+      "url": "https://raw.githubusercontent.com/udirobert/jejak/main/examples/evidence-photos/wear1.jpg"
+    },
+    {
+      "photoHash": "0e3250b3fb5417020f90b5573a397bfcb2601b8052cb3606b53588996786c2ad",
+      "tx": "99cf1f80549e72076c3898558d00fb277eb69aba73a03855a6ad1b236a9839d8",
+      "ledger": 6534384,
+      "url": "https://raw.githubusercontent.com/udirobert/jejak/main/examples/evidence-photos/wear2.jpg"
+    }
+  ],
+  "statement": {
+    "schema_version": "jejak.seller_statement.v1",
+    "record_type": "seller_statement",
+    "receipt_sha256": "7381c21d6feef08917fb86a09db9d1c1c45132927245f91c9686adc35ab5a333",
+    "stated_wears": 14,
+    "note": "Small scuff on left knee, there since the second month.",
+    "stated_at": "2026-12-31T05:39:43.092Z",
+    "trail": [
+      {
+        "p": "36ae84165b3f8fadaab07bea0e051708207a22bffa6cb7c0c7f5c2025d6c0197",
+        "t": "069dd16b0f5dcb278f823cf2a34403e88bed6e0aa055f90eef681fde48b7ee8e",
+        "u": "https://raw.githubusercontent.com/udirobert/jejak/main/examples/evidence-photos/wear1.jpg"
+      },
+      {
+        "p": "0e3250b3fb5417020f90b5573a397bfcb2601b8052cb3606b53588996786c2ad",
+        "t": "99cf1f80549e72076c3898558d00fb277eb69aba73a03855a6ad1b236a9839d8",
+        "u": "https://raw.githubusercontent.com/udirobert/jejak/main/examples/evidence-photos/wear2.jpg"
+      }
+    ],
+    "disclaimer": "The seller's own words about the item on this date. Not checked by anyone."
+  },
+  "statementTx": "5e9c120efe606168a9cd81db17b83b00c4270005969fed5d862686b2f7df88ab",
+  "statementLedger": 6534387,
+  "url": "https://jejak.base44.app/verify#r=H4sIAAAAAAAAE7VWy67bNhD9FWIWfaCyrYdlPbpKkaJB0TQFbjZtEQhDcmTxWiIVkvK9RmCgy66LfmG-pKBs3Uey6KLozuaQM3PmcY4-wC3d4qGxJEiNvmmNHdBDfTleSxLKKaPXpI_Um5HWxwQiuN6G-gNIcodmMJKgBj6dIAKpnOhRDWShhhvCniSzJIyVzLQM2ThZ0aGj1eKcOUEarTI18x0xpcfJuyj8VpbRUUnSghhHpxxDLedLwgzj5EmyI1mphGfomSPsmVcDrdkL56Zh9Mpox9DS_CSYyX7pmLnT7OMffzPfKceUY9p4hvKoBEUhPUvBoTI6YsayAe2BPJPocQ0RLOkE6Jy06ILdQa2nvo9AKE-yMW0bsF-ODkpLqMGSR9VDBKNVghrlGsMd2SNJqFvsHZ0juAAPnrH3ZDV6daTGG499MyhtLNRZHsfRM_MdoXVQJ2kEGECTbDT5xpLDnpZn8aPxer-IIxDG-cZ53BPUaQSSenUke1oebas8AuVpaC45X4_zKqQwY2yUvMA8RzCQ74ycsw-9Qauc0VBDa1Fc-nA5Jsk4tcYSs2bSUun9t3N3nmBic58ZSeWR98T2pMkqwVqj-mju1pOmPOsJcItarsaJ98p1JNmc-Tw0Czpm9BzvMpEkmehIHEgGZzSPBWqmtKSRtCTtGd3jMPZ0CYwseGHvJ-MJIvB2oiaUEWpwXokDWfbNY6iPf_7FrnVnmjy7NCViUoWMJeOnB_Pcljm8piNZhuz9hL3ypzCDcrLI1fzPCWMJzhGMnfHGQf37B-hI7TsPdbINnXkYuMuKRjCoIZRGDbinze1Ie4jAdZjmu1CwLCuwrKptnGEqsRA5iR1vETMs85xjVe5kIrJY8jLBtNrJsqgQY8p4zPmWQvkn20MNnfejqzcbi3frvfLdxCdHVhjtSfu1MMNmksoaTtZvZm7ZDKj05lpdt1mauLoA21zzX9-OId87JX0HdRXH5-gJ4PgJ4FZZ5yWe_g1xVRbbNuVFVbVUpjyOt5gnlFGFVYn5rtyWkpdtlfE0o6pq07wskG_zTOSct5XI_zfEC4DnkJM0js_vIhgVXVknjDjU8NMkTuwL9iseIAIxWUtanKCGH777BSIImwn9JE6rEx5Wxqq90hj4R-NcmzfXE_Zy0nu0RG6m9UBSzXUjoIYsYS9JsDROd4_m5-hDDNTyhIcZ8miNnIR3myXkytg9aiVWcgm04j2KkLQzk5239oEc5xXyn_PNeZYcY2XjT2N4MXO5bBYFaRYFCV5FRwM2R7LB8rmSzQJ2fT8rXUC3StJVlryNszqv6rRYV1n-G0RwFZeZkuXt5AK7X9PaZYEen1Ldc9oeyc5cu9xPqzQCbgkPDR1JLzy8DU46wjEoxiwED0RMshGkeqX3i48w76EWjxeeJfNpyCo5n4N3VLoxbSMm5408hUQvy9B0dA81FFmZiDSRu5aojcsqKVpe7jCuJK9kIhKxzZMsrdIi3eZtlYhqV-5QiixHnmOWZRBBh65rZvmCGgRqo5XAnh3otHLGBpn-8ebNz0H-r9QbVpsNNHCyM-mF7s6Czu6U7xjqE3Mz-a-ct0rvVXtiKqzNQNpj0JPQRE99j7bx5LymuUua_J2xh_DhcTGyt1djUKjBLPPz-vvXb5pXL25esa9uXr1Ypfnu6zB-901AEkgiKzmPY0ltSrKIWyxFVhZpKlosCrGLcbctsrzd8iJteVpVJOISt20Z7m1lG7ShJ7kPTd3lWZaU2wjofuyNJfvJAl1RrOl-DEyx3NpcUW38_eY_ZxPmwKm9Rj9ZCqLx7vwPeWhpvfkJAAA&say=eyJzIjp7InNjaGVtYV92ZXJzaW9uIjoiamVqYWsuc2VsbGVyX3N0YXRlbWVudC52MSIsInJlY29yZF90eXBlIjoic2VsbGVyX3N0YXRlbWVudCIsInJlY2VpcHRfc2hhMjU2IjoiNzM4MWMyMWQ2ZmVlZjA4OTE3ZmI4NmEwOWRiOWQxYzFjNDUxMzI5MjcyNDVmOTFjOTY4NmFkYzM1YWI1YTMzMyIsInN0YXRlZF93ZWFycyI6MTQsIm5vdGUiOiJTbWFsbCBzY3VmZiBvbiBsZWZ0IGtuZWUsIHRoZXJlIHNpbmNlIHRoZSBzZWNvbmQgbW9udGguIiwic3RhdGVkX2F0IjoiMjAyNi0xMi0zMVQwNTozOTo0My4wOTJaIiwidHJhaWwiOlt7InAiOiIzNmFlODQxNjViM2Y4ZmFkYWFiMDdiZWEwZTA1MTcwODIwN2EyMmJmZmE2Y2I3YzBjN2Y1YzIwMjVkNmMwMTk3IiwidCI6IjA2OWRkMTZiMGY1ZGNiMjc4ZjgyM2NmMmEzNDQwM2U4OGJlZDZlMGFhMDU1ZjkwZWVmNjgxZmRlNDhiN2VlOGUiLCJ1IjoiaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3VkaXJvYmVydC9qZWphay9tYWluL2V4YW1wbGVzL2V2aWRlbmNlLXBob3Rvcy93ZWFyMS5qcGcifSx7InAiOiIwZTMyNTBiM2ZiNTQxNzAyMGY5MGI1NTczYTM5N2JmY2IyNjAxYjgwNTJjYjM2MDZiNTM1ODg5OTY3ODZjMmFkIiwidCI6Ijk5Y2YxZjgwNTQ5ZTcyMDc2YzM4OTg1NThkMDBmYjI3N2ViNjlhYmE3M2EwMzg1NWE2YWQxYjIzNmE5ODM5ZDgiLCJ1IjoiaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3VkaXJvYmVydC9qZWphay9tYWluL2V4YW1wbGVzL2V2aWRlbmNlLXBob3Rvcy93ZWFyMi5qcGcifV0sImRpc2NsYWltZXIiOiJUaGUgc2VsbGVyJ3Mgb3duIHdvcmRzIGFib3V0IHRoZSBpdGVtIG9uIHRoaXMgZGF0ZS4gTm90IGNoZWNrZWQgYnkgYW55b25lLiJ9LCJ0IjoiNWU5YzEyMGVmZTYwNjE2OGE5Y2Q4MWRiMTdiODNiMDBjNDI3MDAwNTk2OWZlZDVkODYyNjg2YjJmN2RmODhhYiJ9"
+}
