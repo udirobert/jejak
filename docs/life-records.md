@@ -316,6 +316,22 @@ testnet anchors throughout).
 page renders the full life; a break in the chain (wrong predecessor
 fingerprint) is detected and shown.
 
+**Shipped 31 Dec — as-built notes.** The continuation schema is minimal:
+`predecessor_sha256` plus optional `photo_sha256` — nothing else. Sale-then-
+keeping ordering needs no clock: a hash commitment can only point at what
+already exists. The keeper chain rides forward embedded in later statements
+(prior statements verbatim + anchors); verbatim carriage is
+self-authenticating since the contents are pinned by each continuation's
+commitment — connectivity verification is purely local cryptography, no
+network. The wear trail is keeper-blind by design: photos commit to the
+original receipt fingerprint no matter whose hands the item is in, so
+evidence flows continuously across owners and keeper changes are chain
+events, never evidence breaks. Custody (`jejak:kept:v1`) is device-local
+like everything else; resale chain assembly is trivial recursion — history
+received plus own acquisition. Fixtures: `examples/chain-fixture.json`
+(two-owner chain, plus a genuinely-anchored break fixture). Buyer URLs with
+chains run ~4-5KB — gzip of the say param is the scaling path, noted.
+
 ## Phase 5 — the provenance-premium experiment
 
 *Belief #1, the one everything depends on. Can start before phase 4.*
