@@ -241,6 +241,21 @@ files' own raw locations, so the example is self-verifying forever.
 **Done when:** three fixture records (A/B/C) render distinct, honest grades;
 copy passes the plain-words rules in `docs/one-garment.md`.
 
+**Status (31 Dec): shipped and production-verified**, with one honest
+refinement of the spec. The grade measures what evidence was committed and
+over how much *verified* time — claimed dates never enter the computation,
+because the seller could write anything. A requires both registration photos
+plus a verified trail spanning 30+ days; B is the registration pair or a
+7+ day verified trail; C is mostly their word. The refinement: since no
+verified-trail mechanism exists before phase 3, **no record can yet reach
+A — that is the honest state of the product**, and the evidence table shows
+it ("photos along the way — none yet"). A-grade computation is pinned by
+unit tests against synthetic verified trails; B and C are rendered
+distinctly on production by the two real samples. Notably the original
+*signed* sample grades C — cryptographic strength is not evidence strength,
+and the grade says so. The SellSheet buyer-preview carries the compact
+grade, so the seller sees exactly what the buyer will.
+
 ## Phase 3 — photo-first journal
 
 *Wear evidence attaches to a behaviour people already have.*
