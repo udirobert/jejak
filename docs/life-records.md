@@ -217,6 +217,18 @@ time.
 page displays them; the CLI confirms their hashes; a one-pixel edit to a
 photo breaks the check.
 
+**Status (31 Dec): implemented and verified** — every jejak-owned link in
+the chain. Production verify ceremony passes with the pixel-check row
+("the photos are pixel-for-pixel what was committed"); CLI confirms both
+example photos and fails a one-pixel edit; the capture pipeline (re-encode,
+fingerprint, preview, honest degradation) is confirmed in production. Two
+platform-dependent links await the Base44 credit renewal: the upload call
+itself (currently 402 — platform quota, not code) and whether Base44
+storage serves CORS-enabled bytes for the in-browser pixel check. The
+sample artefact is real: `examples/sample-receipt-with-photos.json`, tx
+`938bb00d…`, anchored at ledger 6533184 — its photo URLs are the example
+files' own raw locations, so the example is self-verifying forever.
+
 ## Phase 2 — evidence grades
 
 1. Grade computation from the evidence array (A: receipt + first-day +
