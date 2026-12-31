@@ -44,6 +44,20 @@ And the timing evidence says the window is now:
 The audience already exists and is already looking for this. The trust
 infrastructure hasn't followed the market. That gap is the opportunity.
 
+**Category position** (researched 31 Dec, full detail in
+[`docs/category-research.md`](./category-research.md)): everyone else in
+provenance is top-down — Arianee, Aura and EON sell brand-issued passports
+for new luxury production; eBay and Vestiaire authenticate with human experts
+that can't scale below ~$200. The £80–800 middle is unserved precisely
+because neither model reaches it. jejak's identity: **the person creates the
+record, not the brand — covering everything already owned, which is 100% of
+what is actually resold.** The EU's textile Digital Product Passport
+(~2027–2029) validates the category whilst structurally covering only new
+production — a tailwind, not a threat. Four permanent constraints, learned
+from the dead (Everledger, Codex, Chronicled): **no token, no hardware, no
+brand permission, no feature that only works when a network exists.** And the
+honest tier: we do not authenticate — *they employ experts; we employ time.*
+
 ## Why the belief is necessary — proof by elimination
 
 Without the life-record chain, jejak is one of two things:
@@ -246,7 +260,9 @@ reordering photos after the fact is detectable.
 2. Verify page gains, for the buyer: **"Is this yours now? Continue the
    record."** Accepting creates a continuation record: new keeper, first
    photo in their hands, anchored, committing to the seller-statement
-   fingerprint as its predecessor.
+   fingerprint as its predecessor. **One tap, never a signup** — Arianee's
+   no-app activation is the industry-validated bar, and jejak already meets
+   it for checking; the transfer must meet it too.
 3. The chain renders on the verify page: first owner's purchase record →
    seller statement → transfer → second owner's life with the item → their
    eventual sale. The life of the object across owners.

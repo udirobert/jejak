@@ -46,6 +46,7 @@ Read before changing behaviour — these are the specs, not suggestions.
 
 | | |
 |---|---|
+| `docs/category-research.md` | Who else builds provenance, why the dead died, the EU DPP tailwind, the identity stamp, and game-jam evidence applied to judging. |
 | `docs/life-records.md` | The vision jejak bets on: transferable life-records for objects, the evidence model, the testable beliefs, and the six-phase implementation plan. Read before any product, copy or film decision. |
 | `docs/progress.md` | Where the project is: what's live, what's verified against production, what isn't |
 | `docs/agentic.md` | The agentic layer — trace steps, first-person voice, confidence shift, delegated letters, observations |
