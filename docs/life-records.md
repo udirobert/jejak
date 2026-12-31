@@ -279,6 +279,22 @@ grade, so the seller sees exactly what the buyer will.
 dates; the seller statement at sale time can reference the trail; editing or
 reordering photos after the fact is detectable.
 
+**Shipped 31 Dec — as-built notes.** The anchored trail record is minimal by
+design: `schema_version`, `record_type`, `receipt_sha256`, `photo_sha256` —
+no dates (the ledger's time is the only time), no URLs (display metadata,
+not evidence). Because the schema is fixed, anyone holding the two hashes
+reproduces the canonical record byte for byte, so the seller statement
+carries only compact references `{p, t, u?}` and the verify page recomputes
+everything else. The chain-of-custody check is inherent: a photo committed
+to a different receipt can never match a memo recomputed with this one.
+Editing/reordering detection is structural — display order is ledger time
+(not user-controlled) and replacing a photo means a visibly-recent new
+anchor. The trail refs ride INSIDE the locked statement, so the trail
+cannot be swapped after locking. Verify-page rule: trail refs only count
+when the statement itself verifies as locked — an altered statement could
+point anywhere. Production fixture: `examples/trail-fixture.json` (real
+testnet anchors throughout).
+
 ## Phase 4 — the transfer flow
 
 *The object becomes the vector. Depends on phases 1–3.*
