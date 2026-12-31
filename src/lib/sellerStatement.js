@@ -1,5 +1,6 @@
 import { sha256Hex, stableStringify } from "./decisionReceipt.js";
 import { trailRefsFromStatement } from "./trailEvidence.js";
+import { chainEntriesFromStatement } from "./continuation.js";
 
 // What the seller says about the garment now, tied to one receipt by its
 // fingerprint and anchored the same way. Anchoring makes it undeniable, not
@@ -27,8 +28,18 @@ function canonicalTrailRefs(refs) {
   });
 }
 
-/** @param {{ receiptHash: string, wears: number | null, note?: string, statedAt: string, trail?: any[] }} input */
-export function buildStatement({ receiptHash, wears, note = "", statedAt, trail = [] }) {
+function canonicalChainEntries(entries) {
+  return chainEntriesFromStatement({ chain: entries }).map((e) => {
+    /** @type {{ statement: any, continuation: any, statementTx?: string, continuationTx?: string }} */
+    const out = { statement: e.statement, continuation: e.continuation };
+    if (e.statementTx) out.statementTx = e.statementTx;
+    if (e.continuationTx) out.continuationTx = e.continuationTx;
+    return out;
+  });
+}
+
+/** @param {{ receiptHash: string, wears: number | null, note?: string, statedAt: string, trail?: any[], chain?: any[] }} input */
+export function buildStatement({ receiptHash, wears, note = "", statedAt, trail = [], chain = [] }) {
   if (!HEX64.test(receiptHash || "")) throw new Error("A statement needs the receipt it belongs to.");
   if (wears != null && !(Number.isSafeInteger(wears) && wears >= 0 && wears <= 10000)) throw new Error("Wears must be a whole number.");
   if (Number.isNaN(Date.parse(statedAt))) throw new Error("A statement needs a time.");
@@ -47,6 +58,11 @@ export function buildStatement({ receiptHash, wears, note = "", statedAt, trail 
     // buyer checks independently. Embedding the references in these locked
     // words means the trail can't be swapped for a different one afterwards.
     ...(refs.length > 0 ? { trail: refs } : {}),
+    // The keeper chain this sale continues. Each entry carries a prior
+    // locked statement verbatim plus the continuation that followed it —
+    // pinned by hash commitments, so the history can't be rewritten without
+    // the links breaking visibly. Empty for a first sale.
+    ...(canonicalChainEntries(chain).length > 0 ? { chain: canonicalChainEntries(chain) } : {}),
     disclaimer: "The seller's own words about the item on this date. Not checked by anyone.",
   };
 }
@@ -84,6 +100,7 @@ export function statementFromHash(hash) {
       note: s.note,
       statedAt: s.stated_at,
       trail: Array.isArray(s.trail) ? s.trail : [],
+      chain: Array.isArray(s.chain) ? s.chain : [],
     });
     return { statement, txHash: t };
   } catch {

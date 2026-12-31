@@ -91,3 +91,38 @@ Deno.test("statements without a trail keep their exact v1 shape", async () => {
   });
   assertEquals("trail" in statement, false);
 });
+
+Deno.test("chain entries survive the roundtrip byte-for-byte — nested statements verbatim", async () => {
+  const { buildStatement, statementJson, statementHash, encodeStatement, statementFromHash } = await import("./sellerStatement.js");
+  const { buildContinuation } = await import("./continuation.js");
+  // the first sale's statement, then the continuation that followed it
+  const s1 = buildStatement({
+    receiptHash: "aa".repeat(32),
+    wears: 12,
+    note: "Small scuff",
+    statedAt: "2026-12-31T05:00:00Z",
+  });
+  const s1Hash = await statementHash(s1);
+  const c1 = buildContinuation({ predecessorHash: s1Hash });
+  // the second keeper's sale statement embeds the chain
+  const s2 = buildStatement({
+    receiptHash: "aa".repeat(32),
+    wears: 20,
+    note: "Still the scuff, nothing new",
+    statedAt: "2027-01-15T10:00:00Z",
+    chain: [{ statement: s1, statementTx: "cc".repeat(32), continuation: c1, continuationTx: "dd".repeat(32) }],
+  });
+  assertEquals(s2.chain?.length, 1);
+  const encoded = encodeStatement(s2, "ff".repeat(32));
+  const decoded = statementFromHash(`#say=${encoded}`);
+  assertEquals(statementJson(decoded?.statement), statementJson(s2));
+  assertEquals(await statementHash(decoded?.statement), await statementHash(s2));
+  // nested statement contents are exactly verbatim — pinned bytes
+  assertEquals(decoded?.statement.chain[0].statement.note, "Small scuff");
+});
+
+Deno.test("statements without a chain keep their exact shape", async () => {
+  const { buildStatement } = await import("./sellerStatement.js");
+  const s = buildStatement({ receiptHash: "aa".repeat(32), wears: 1, statedAt: "2026-12-31T00:00:00Z" });
+  assertEquals("chain" in s, false);
+});

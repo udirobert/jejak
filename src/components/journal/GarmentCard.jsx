@@ -120,6 +120,11 @@ export default function GarmentCard({ decision }) {
   return (
     <li className="border-t border-dotted border-journal-rule pt-3">
       <p className="font-medium text-journal-ink">{name}</p>
+      {decision.kept && (
+        <p className="mt-0.5 font-plexmono text-[10px] uppercase tracking-[0.1em] text-journal-materials">
+          its record came with it — continued into your keeping
+        </p>
+      )}
 
       {!owned && (
         <>

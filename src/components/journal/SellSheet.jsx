@@ -12,6 +12,7 @@ import { buildReceiptUrl } from "@/lib/receiptLink";
 import { photosFromRecord } from "@/lib/evidencePhotos";
 import { trailRef } from "@/lib/trailEvidence";
 import { getTally, trailPhotosOf } from "@/lib/garmentTally";
+import { chainForResale } from "@/lib/keptRecords";
 import { computeEvidenceGrade } from "@/lib/evidenceGrade";
 import EvidenceGrade from "./EvidenceGrade";
 import { encodePayTerms, payoutKeypair } from "@/lib/escrowPay";
@@ -123,6 +124,9 @@ export default function SellSheet({ open, onOpenChange, decision, wears, deliver
         note,
         statedAt: new Date().toISOString(),
         trail,
+        // For a thing whose record came with it, the keeper chain rides
+        // forward: the history received, plus this keeper's own acquisition.
+        chain: decision?.kept ? chainForResale(decision.kept) : [],
       });
       const anchored = await anchorDecision({
         canonicalJson: statementJson(statement),

@@ -23,6 +23,8 @@ import EscrowPanel from "@/components/journal/EscrowPanel";
 import { payTermsFromHash } from "@/lib/escrowPay";
 import { statementFromHash, statementHash, judgeStatement } from "@/lib/sellerStatement";
 import { trailRefsFromStatement, verifyTrailRef } from "@/lib/trailEvidence";
+import { chainEntriesFromStatement, verifyChainEntry } from "@/lib/continuation";
+import ContinueRecord from "@/components/journal/ContinueRecord";
 import sampleReceipt from "../../examples/sample-receipt.json";
 
 // /verify — the second-party ceremony. A friend, partner, parent or resale
@@ -151,7 +153,7 @@ export default function VerifyReceipt() {
     const record = parsed.receipt || parsed;
     const photos = photosFromRecord(record);
     // The artefact renders first — evidence follows in trust order.
-    setResult({ status: "checking", record, photos, fingerprintState: null, ledger: null, sigResults: null, banner: null, photoCheck: null });
+    setResult({ status: "checking", record, envelope: parsed, photos, fingerprintState: null, ledger: null, sigResults: null, banner: null, photoCheck: null });
 
     const fingerprint = await sha256Hex(canonicalJson);
     const custody = parsed.chain_of_custody || {};
@@ -236,7 +238,7 @@ export default function VerifyReceipt() {
             ? { state: "found", memoHex: anchor.memoHex, account: anchor.anchoredBy, closedAt: anchor.closedAt }
             : { state: "unavailable" },
         });
-        setResult((r) => (r ? { ...r, say: { statement: sayParsed.statement, judge, closedAt: anchor.closedAt } } : r));
+        setResult((r) => (r ? { ...r, say: { statement: sayParsed.statement, txHash: sayParsed.txHash, judge, closedAt: anchor.closedAt } } : r));
 
         // The wear-photo trail rides inside the locked words as compact
         // references — but only a locked statement's references mean anything
@@ -260,6 +262,29 @@ export default function VerifyReceipt() {
             );
             setResult((r) => (r ? { ...r, trail: entries } : r));
           }
+        }
+
+        // The keeper chain — the life of the object across hands. Each entry
+        // pairs a prior locked statement with the continuation that followed
+        // it. Connectivity is cryptographic and needs no network: the pinned
+        // statement either hashes to the continuation's predecessor or the
+        // link is broken, self-evidently. Anchors are then checked on the
+        // ledger for existence and time. Statement times are display
+        // enrichment only — connectivity never depends on them.
+        const chainEntries = chainEntriesFromStatement(sayParsed.statement);
+        if (chainEntries.length > 0) {
+          const chainVerdicts = await Promise.all(
+            chainEntries.map(async (entry) => {
+              const verdict = await verifyChainEntry({ entry, lookupTx });
+              let statementClosedAt = null;
+              if (entry.statementTx) {
+                const stx = await lookupTx(entry.statementTx);
+                if (stx.state === "found") statementClosedAt = stx.closedAt;
+              }
+              return { ...verdict, statementClosedAt };
+            }),
+          );
+          setResult((r) => (r ? { ...r, chain: chainVerdicts } : r));
         }
       }
     }
@@ -480,6 +505,71 @@ export default function VerifyReceipt() {
             </div>
           )}
 
+          {result.chain?.length > 0 && (
+            <div className="mt-5 border border-journal-rule bg-journal-card/40 p-3">
+              <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft/80">
+                the life of this thing — dates from the ledger
+              </p>
+              {result.chain.some((v) => v.link === "broken") ? (
+                <p className="mt-2 text-[13px] leading-relaxed text-journal-stamp">
+                  One of the links in this history doesn&apos;t connect — the record&apos;s chain of
+                  keepers can&apos;t be relied on. The purchase record itself still checks out on its own.
+                </p>
+              ) : (
+                <ul className="mt-2 space-y-1.5">
+                  {result.ledger?.state === "pass" && (
+                    <li className="flex items-baseline gap-2 text-[13px] leading-relaxed text-journal-ink">
+                      <span className="font-plexmono text-[10px] uppercase tracking-[0.08em] text-journal-ink-soft/70">·</span>
+                      <span>
+                        Recorded {new Date(result.ledger.closedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} — the first purchase
+                      </span>
+                    </li>
+                  )}
+                  {result.chain.map((v, i) => (
+                    <React.Fragment key={v.entry.continuationTx || i}>
+                      <li className="flex items-baseline gap-2 text-[13px] leading-relaxed text-journal-ink">
+                        <span className="font-plexmono text-[10px] uppercase tracking-[0.08em] text-journal-ink-soft/70">·</span>
+                        <span>
+                          Sold {v.statementClosedAt
+                            ? new Date(v.statementClosedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+                            : "— date unchecked"}
+                          {v.entry.statement.stated_wears != null && ` — “worn about ${v.entry.statement.stated_wears} times”`}
+                        </span>
+                      </li>
+                      <li className="flex items-baseline gap-2 text-[13px] leading-relaxed text-journal-ink">
+                        <span className="font-plexmono text-[10px] uppercase tracking-[0.08em] text-journal-materials">·</span>
+                        <span>
+                          {v.anchor === "verified" ? (
+                            <>
+                              Continued {new Date(v.anchoredAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} — the record changed hands
+                              {v.entry.continuation.photo_sha256 ? ", a first photo in new keeping" : ""}
+                            </>
+                          ) : v.anchor === "mismatch" ? (
+                            <span className="text-journal-stamp">A continuation record doesn&apos;t match its anchor</span>
+                          ) : (
+                            "A continuation couldn't be checked — unchecked, not failed"
+                          )}
+                        </span>
+                      </li>
+                    </React.Fragment>
+                  ))}
+                  <li className="flex items-baseline gap-2 text-[13px] leading-relaxed text-journal-ink">
+                    <span className="font-plexmono text-[10px] uppercase tracking-[0.08em] text-journal-ink-soft/70">·</span>
+                    <span>
+                      Now for sale{result.say?.closedAt
+                        ? ` — words locked ${new Date(result.say.closedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`
+                        : ""}
+                    </span>
+                  </li>
+                </ul>
+              )}
+              <p className="mt-2 text-[12px] leading-relaxed text-journal-ink-soft">
+                The chain shows the record passing between keepers — continuity of the record,
+                never who anyone is.
+              </p>
+            </div>
+          )}
+
           {/* The verdict's place is above the checks; its moment is last.
              Reserved height means nothing under it ever moves. */}
           <div className="mt-6 flex min-h-[72px] items-center" aria-live="polite">
@@ -663,6 +753,17 @@ export default function VerifyReceipt() {
                     </>
                   )}
                 </div>
+              )}
+
+              {sayState === "locked" && result.banner === "checks-out" && (
+                <ContinueRecord
+                  receiptHash={result.fingerprint}
+                  pieceId={record?.piece?.id}
+                  statement={say.statement}
+                  statementTx={say.txHash}
+                  chainHistory={chainEntriesFromStatement(say.statement)}
+                  envelope={result.envelope}
+                />
               )}
 
               {summary && (

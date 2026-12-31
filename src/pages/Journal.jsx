@@ -28,6 +28,7 @@ import { deriveObservations, openThreadSummary } from "@/lib/observations";
 import { minor, receiptPieces } from "@/lib/priceDesk";
 import { delegationState } from "@/lib/delegation";
 import { listLocalDecisions } from "@/lib/decisionReceipt";
+import { allKept } from "@/lib/keptRecords";
 import GarmentCard from "@/components/journal/GarmentCard";
 import PaymentsSection from "@/components/journal/PaymentsSection";
 import { toast } from "sonner";
@@ -85,7 +86,25 @@ function WatchingSection({ items }) {
 }
 
 function LocalDecisionsSection({ localDecisions, poolCalls }) {
-  if (localDecisions.length === 0 && poolCalls.length === 0) return null;
+  // Things whose records were continued into this device's keeping — the
+  // transfer flow's other half. They wear the same garment-card shape as
+  // sealed decisions, with the custody riding along so the sell sheet can
+  // carry the keeper chain forward at the next sale.
+  const kept = allKept();
+  const localHashes = new Set(localDecisions.map((d) => d.hashHex));
+  const keptDecisions = Object.entries(kept)
+    .filter(([hash, k]) => k?.envelope?.receipt && !localHashes.has(hash))
+    .map(([hash, k]) => ({
+      mode: "buy",
+      hashHex: hash,
+      envelope: k.envelope,
+      pieceName: k.envelope?.receipt?.piece?.name || "Unnamed piece",
+      currency: k.envelope?.receipt?.piece?.currency || "GBP",
+      sealedAt: k.envelope?.receipt?.sealed_at || k.keptAt,
+      kept: k,
+    }));
+  const allDecisions = [...keptDecisions, ...localDecisions];
+  if (allDecisions.length === 0 && poolCalls.length === 0) return null;
   // Buy-mode records with an envelope are the garment cards; anything older or
   // trader-side keeps a plain row.
   const isGarment = (d) => d.mode === "buy" && d.envelope;
@@ -96,9 +115,9 @@ function LocalDecisionsSection({ localDecisions, poolCalls }) {
       <p className="mt-1 font-grotesk text-[12px] text-journal-ink-soft">
         Kept on this device only — the records you made and the things you bought.
       </p>
-      {localDecisions.length > 0 && (
+      {allDecisions.length > 0 && (
         <ul className="mt-3 space-y-3">
-          {localDecisions.slice(0, 6).map((d) => (
+          {allDecisions.slice(0, 6).map((d) => (
             isGarment(d) ? (
               <GarmentCard key={d.hashHex} decision={d} />
             ) : (
