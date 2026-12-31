@@ -2,6 +2,8 @@
 
 > The product story and build plan, agreed 30 Dec 2026. Where another doc
 > describes the buy or sell experience differently, this one wins.
+> The larger bet this story serves — transferable life-records for objects —
+> is in [`docs/life-records.md`](./life-records.md), agreed 31 Dec 2026.
 
 **One line:** a second opinion before you buy, and a record you can't backdate
 when you sell.
@@ -89,8 +91,11 @@ told to press), passport, scenario, contribution, margin.
 1. The buying answer. **Done 30 Dec.**
 2. The "Sell it" sheet, with the locked description. **Done 30 Dec.**
 3. The "wore it" tally. **Done 30 Dec.**
-4. README, page titles and DoraHacks. README and titles done 30 Dec;
-   **DoraHacks and the film still tell the older story.**
+4. README, page titles and DoraHacks. **All done 30–31 Dec, including the v9 film.**
 
-Later: proof of purchase attached when the record is made; renting out your own
-clothes (needs deposits, damage cover and returns).
+Next is the life-records build, in the phased order in
+[`docs/life-records.md`](./life-records.md): the registration moment (photos
+anchored with the record), evidence grades, photo-first journal, the transfer
+flow, and the provenance-premium experiment that everything depends on.
+
+Later: renting out your own clothes (needs deposits, damage cover and returns).

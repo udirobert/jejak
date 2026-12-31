@@ -3,6 +3,8 @@
 > A second opinion before you buy, and a record you can't backdate when you sell.
 > *jejak* /jə·dʒak/ (n.) Malay & Indonesian — a trace; a footprint left behind.
 
+**The bet:** objects will carry transferable life-records the way cars carry service histories — and the record becomes part of what the object is worth. Box-and-papers adds 10–25% to a watch; StockX exists because provenance uncertainty suppressed the sneaker market. Nobody has built this for the £80–800 middle of material life — clothes, bags, boots — where secondhand is exploding (a projected $367bn globally by 2029) but the trust infrastructure hasn't followed. The vision, the evidence model and the testable beliefs: [`docs/life-records.md`](./docs/life-records.md).
+
 One garment, one number: **what each wear costs you**. It starts high, falls every time you wear the thing, and settles when you sell it on.
 
 | | The question | What Jejak does |
