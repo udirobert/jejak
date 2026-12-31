@@ -9,6 +9,9 @@ import {
   encodeStatement,
 } from "@/lib/sellerStatement";
 import { buildReceiptUrl } from "@/lib/receiptLink";
+import { photosFromRecord } from "@/lib/evidencePhotos";
+import { computeEvidenceGrade } from "@/lib/evidenceGrade";
+import EvidenceGrade from "./EvidenceGrade";
 import { encodePayTerms, payoutKeypair } from "@/lib/escrowPay";
 import { anchorDecision } from "@/lib/stellarDirect";
 import { formatMoney, currencySymbolOf } from "@/lib/money";
@@ -79,6 +82,15 @@ export default function SellSheet({ open, onOpenChange, decision, wears, deliver
   }, [priceMinor, statedWears, deliveredMinor]);
 
   const sealedDate = receipt?.sealed_at ? dateText(receipt.sealed_at) : null;
+  const previewGrade = useMemo(() => {
+    if (!receipt) return null;
+    return computeEvidenceGrade({
+      photos: photosFromRecord(receipt),
+      receiptAnchoredAt: receipt?.sealed_at || null,
+      statementLockedAt: null,
+      trailPhotos: [],
+    });
+  }, [receipt]);
   const sellerWords = [
     statedWears != null ? `Worn about ${statedWears} ${statedWears === 1 ? "time" : "times"}.` : "",
     note.trim(),
@@ -234,6 +246,17 @@ export default function SellSheet({ open, onOpenChange, decision, wears, deliver
               <span className="font-medium text-journal-ink">Seller says:</span>{" "}
               {sellerWords || "Worn about — times."}
             </p>
+            {previewGrade && (
+              <div className="border-t border-dashed border-journal-rule pt-2">
+                <EvidenceGrade
+                  compact
+                  grade={previewGrade.grade}
+                  facts={previewGrade.facts}
+                  copy={previewGrade.copy}
+                  neverMeans={previewGrade.neverMeans}
+                />
+              </div>
+            )}
           </div>
 
           <button

@@ -13,6 +13,8 @@ import {
 } from "@/lib/verifyReceiptPage";
 import { payloadFromHash, decodeReceiptPayload } from "@/lib/receiptLink";
 import { photosFromRecord, pixelCheckPhoto } from "@/lib/evidencePhotos";
+import { computeEvidenceGrade } from "@/lib/evidenceGrade";
+import EvidenceGrade from "@/components/journal/EvidenceGrade";
 import { formatMoney } from "@/lib/money";
 import { checkPasskeyOnchain } from "@/lib/stellarDirect";
 import { vibrate, HAPTIC, coinClink } from "@/lib/haptics";
@@ -306,6 +308,16 @@ export default function VerifyReceipt() {
     if (days < 0) return `${when}.`;
     return `${when}, ${days === 0 ? "the same day as the record" : `${days} ${days === 1 ? "day" : "days"} after the record`}.`;
   })();
+  const evidenceGrade = useMemo(() => {
+    if (!settled || !result?.record) return null;
+    return computeEvidenceGrade({
+      photos: result.photos || [],
+      receiptAnchoredAt: result.ledger?.state === "pass" ? result.ledger.closedAt : null,
+      statementLockedAt: result.say?.judge?.state === "locked" ? result.say?.closedAt ?? null : null,
+      trailPhotos: [],
+    });
+  }, [settled, result?.record, result?.photos, result?.ledger, result?.say]);
+
   const payRefusal = sayState === "altered"
     ? "The seller attached a price, but the description was changed after it was locked — payment isn't offered."
     : sayState === "unchecked"
@@ -518,6 +530,17 @@ export default function VerifyReceipt() {
                   It doesn&apos;t prove who made it, whether the guesses came true, or what condition
                   the item is in. The checks asked the public ledger, not jejak.
                 </p>
+              )}
+
+              {evidenceGrade && result.banner !== "fails" && (
+                <div className="mt-4">
+                  <EvidenceGrade
+                    grade={evidenceGrade.grade}
+                    facts={evidenceGrade.facts}
+                    copy={evidenceGrade.copy}
+                    neverMeans={evidenceGrade.neverMeans}
+                  />
+                </div>
               )}
 
               {say && (
