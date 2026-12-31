@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Camera, Loader2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
 import { processPhotoFile, evidencePhotoEntry } from "@/lib/evidencePhotos";
+import { uploadEvidencePhoto } from "@/lib/evidenceUpload";
 
 // The registration moment — "photograph the receipt, photograph the thing."
 //
@@ -122,14 +122,7 @@ export default function EvidenceCapture({ busy, onSeal, onCancel }) {
     const previewUrl = URL.createObjectURL(processed.blob);
     setSlots((s) => ({ ...s, [kind]: { status: "uploading", previewUrl } }));
     try {
-      const uploadFile = new File([processed.blob], `jejak-${kind}-${processed.sha256.slice(0, 12)}.jpg`, {
-        type: "image/jpeg",
-      });
-      const res = await base44.integrations.Core.UploadFile({ file: uploadFile });
-      const url = res?.file_url;
-      if (typeof url !== "string" || !url.startsWith("https://")) {
-        throw new Error("upload returned no public URL");
-      }
+      const url = await uploadEvidencePhoto({ blob: processed.blob, sha256: processed.sha256, prefix: `jejak-${kind}` });
       const entry = evidencePhotoEntry({
         kind,
         sha256: processed.sha256,

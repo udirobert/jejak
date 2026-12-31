@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 import { Camera, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
-import { base44 } from "@/api/base44Client";
 import { processPhotoFile } from "@/lib/evidencePhotos";
+import { uploadEvidencePhoto } from "@/lib/evidenceUpload";
 import { buildContinuation, continuationJson } from "@/lib/continuation";
 import { anchorDecision } from "@/lib/stellarDirect";
 import { keepRecord, getKept } from "@/lib/keptRecords";
@@ -53,12 +53,7 @@ export default function ContinueRecord({ receiptHash, pieceId, statement, statem
     const previewUrl = URL.createObjectURL(processed.blob);
     setPhotoState("uploading");
     try {
-      const uploadFile = new File([processed.blob], `jejak-hands-${processed.sha256.slice(0, 12)}.jpg`, {
-        type: "image/jpeg",
-      });
-      const res = await base44.integrations.Core.UploadFile({ file: uploadFile });
-      const url = res?.file_url;
-      if (typeof url !== "string" || !url.startsWith("https://")) throw new Error("no public URL");
+      const url = await uploadEvidencePhoto({ blob: processed.blob, sha256: processed.sha256, prefix: "jejak-hands" });
       setPhoto({ sha256: processed.sha256, url, previewUrl });
       setPhotoState("ready");
     } catch {

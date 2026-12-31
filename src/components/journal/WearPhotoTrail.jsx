@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 import { Camera, Loader2, AlertCircle } from "lucide-react";
-import { base44 } from "@/api/base44Client";
 import { processPhotoFile } from "@/lib/evidencePhotos";
+import { uploadEvidencePhoto } from "@/lib/evidenceUpload";
 import { buildTrailRecord, trailRecordJson } from "@/lib/trailEvidence";
 import { anchorDecision } from "@/lib/stellarDirect";
 import { updateTally, addTrailPhoto, markWorn, localDay, trailPhotosOf } from "@/lib/garmentTally";
@@ -52,12 +52,7 @@ export default function WearPhotoTrail({ decision, tally, onTally }) {
     setState("uploading");
     let url;
     try {
-      const uploadFile = new File([processed.blob], `jejak-wear-${processed.sha256.slice(0, 12)}.jpg`, {
-        type: "image/jpeg",
-      });
-      const res = await base44.integrations.Core.UploadFile({ file: uploadFile });
-      url = res?.file_url;
-      if (typeof url !== "string" || !url.startsWith("https://")) throw new Error("no public URL");
+      url = await uploadEvidencePhoto({ blob: processed.blob, sha256: processed.sha256, prefix: "jejak-wear" });
     } catch {
       setState("error");
       setErrorNote("The copy didn't land — nothing was locked. Try again in a moment.");

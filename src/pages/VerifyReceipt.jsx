@@ -12,7 +12,7 @@ import {
   receiptStory,
 } from "@/lib/verifyReceiptPage";
 import { payloadFromHash, decodeReceiptPayload } from "@/lib/receiptLink";
-import { photosFromRecord, pixelCheckPhoto } from "@/lib/evidencePhotos";
+import { photosFromRecord, pixelCheckPhoto, sha256HexBytes } from "@/lib/evidencePhotos";
 import { computeEvidenceGrade } from "@/lib/evidenceGrade";
 import EvidenceGrade from "@/components/journal/EvidenceGrade";
 import { formatMoney } from "@/lib/money";
@@ -141,6 +141,47 @@ export default function VerifyReceipt() {
   // Payment terms ride the same hash as the receipt (`&pay=`) — per-listing,
   // deliberately outside the sealed record.
   const payTerms = useMemo(() => payTermsFromHash(window.location.hash), []);
+
+  // The file-drop floor: photos supplied beside the link, hashed on arrival.
+  // Maps committed hash → object URL for display, so a copy that could not be
+  // fetched still renders and still verifies — the evidence layer cannot die
+  // with any byte shelf.
+  const [dropped, setDropped] = useState({}); // sha256 -> objectURL
+  const dropInputRef = useRef(null);
+  const acceptDrops = async (files) => {
+    const out = {};
+    for (const file of files || []) {
+      if (!file || !/^image\//.test(file.type || "")) continue;
+      try {
+        const bytes = await file.arrayBuffer();
+        if (bytes.byteLength > 8 * 1024 * 1024) continue;
+        const hash = await sha256HexBytes(bytes);
+        out[hash] = URL.createObjectURL(file);
+      } catch { /* a file that can't be read is simply not evidence */ }
+    }
+    if (Object.keys(out).length > 0) setDropped((d) => ({ ...d, ...out }));
+  };
+  const srcFor = (url, sha256) => dropped[sha256] || url;
+  const droppedHas = (sha256) => Boolean(dropped[sha256]);
+
+  // Aggregate pixel state including the floor: an entry passes if either the
+  // fetched copy matched or a matching file was supplied directly.
+  const photoCheckWithFloor = useMemo(() => {
+    const base = result?.photoCheck;
+    if (!base) return null;
+    const entries = result.photos || [];
+    const anyFail = base.state === "fail";
+    if (anyFail) return base; // a real mismatch is never papered over
+    const covered = entries.every((p) => droppedHas(p.sha256));
+    if (base.state === "pass") return { ...base, files: entries.filter((p) => droppedHas(p.sha256)).length };
+    if (base.state === "unverifiable" && (covered || entries.some((p) => droppedHas(p.sha256)))) {
+      const fileCount = entries.filter((p) => droppedHas(p.sha256)).length;
+      return covered
+        ? { state: "pass", count: base.count, files: fileCount }
+        : { state: "partial", count: base.count, files: fileCount };
+    }
+    return base;
+  }, [result?.photoCheck, result?.photos, dropped]);
 
   const analyse = async (parsed, opts = {}) => {
     let canonicalJson;
@@ -455,7 +496,7 @@ export default function VerifyReceipt() {
                 {result.photos.map((photo) => (
                   <figure key={photo.sha256} className="min-w-0">
                     <img
-                      src={photo.url}
+                      src={srcFor(photo.url, photo.sha256)}
                       alt={photo.kind === "receipt" ? "The receipt, as committed" : "The item on day one, as committed"}
                       loading="lazy"
                       referrerPolicy="no-referrer"
@@ -474,19 +515,19 @@ export default function VerifyReceipt() {
             </div>
           )}
 
-          {result.trail?.some((e) => e.memo.state === "verified" && e.pixel.state === "pass") && (
+          {result.trail?.some((e) => e.memo.state === "verified" && (e.pixel.state === "pass" || droppedHas(e.ref.p))) && (
             <div className="mt-5">
               <p className="font-plexmono text-[10px] uppercase tracking-[0.14em] text-journal-ink-soft/80">
                 along the way — dates from the ledger
               </p>
               <div className="mt-2 flex flex-wrap items-end gap-2.5">
                 {result.trail
-                  .filter((e) => e.memo.state === "verified" && e.pixel.state === "pass")
+                  .filter((e) => e.memo.state === "verified" && (e.pixel.state === "pass" || droppedHas(e.ref.p)))
                   .sort((a, b) => Date.parse(a.memo.anchoredAt) - Date.parse(b.memo.anchoredAt))
                   .map((e) => (
                     <figure key={e.ref.t} className="w-16">
                       <img
-                        src={e.ref.u}
+                        src={srcFor(e.ref.u, e.ref.p)}
                         alt="A photo along the way, as committed"
                         loading="lazy"
                         referrerPolicy="no-referrer"
@@ -570,6 +611,53 @@ export default function VerifyReceipt() {
             </div>
           )}
 
+          {(result.photos?.length > 0 || result.trail?.length > 0) && (
+            <div
+              className="mt-4"
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                acceptDrops(e.dataTransfer?.files);
+              }}
+            >
+              <input
+                ref={dropInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                className="hidden"
+                onChange={(e) => {
+                  acceptDrops(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+              {photoCheckWithFloor?.state === "unverifiable" ? (
+                <button
+                  type="button"
+                  onClick={() => dropInputRef.current?.click()}
+                  className="w-full border border-dashed border-journal-stamp/50 bg-journal-stamp/5 px-3 py-2.5 text-left transition hover:border-journal-stamp/70"
+                >
+                  <span className="font-grotesk text-[13px] font-medium text-journal-ink">
+                    Did the seller send the photo files themselves?
+                  </span>
+                  <span className="mt-0.5 block font-grotesk text-[12px] leading-relaxed text-journal-ink-soft">
+                    Drop them here or tap to choose — I&apos;ll check them exactly the same way. The
+                    bytes either are the committed pixels or they aren&apos;t; where they arrive from
+                    never matters.
+                  </span>
+                </button>
+              ) : Object.keys(dropped).length === 0 ? (
+                <button
+                  type="button"
+                  onClick={() => dropInputRef.current?.click()}
+                  className="font-grotesk text-[12px] text-journal-ink-soft/80 underline decoration-journal-ink/20 underline-offset-4 hover:text-journal-ink"
+                >
+                  Have the photo files? You can check them directly
+                </button>
+              ) : null}
+            </div>
+          )}
+
           {/* The verdict's place is above the checks; its moment is last.
              Reserved height means nothing under it ever moves. */}
           <div className="mt-6 flex min-h-[72px] items-center" aria-live="polite">
@@ -625,13 +713,19 @@ export default function VerifyReceipt() {
                 {result.ledger.state === "unavailable" && "Couldn't check the ledger"}
               </Row>
             )}
-            {result.photoCheck && (
-              <Row index={2} ok={result.photoCheck.state === "pass" ? true : result.photoCheck.state === "fail" ? false : null}>
-                {result.photoCheck.state === "pass" &&
-                  "The photos are pixel-for-pixel what was committed"}
-                {result.photoCheck.state === "fail" &&
+            {photoCheckWithFloor && (
+              <Row index={2} ok={photoCheckWithFloor.state === "pass" ? true : photoCheckWithFloor.state === "fail" ? false : null}>
+                {photoCheckWithFloor.state === "pass" && (
+                  <>
+                    The photos are pixel-for-pixel what was committed
+                    {photoCheckWithFloor.files > 0 && ` — ${photoCheckWithFloor.files} checked against ${photoCheckWithFloor.files === 1 ? "a file" : "files"} you supplied`}
+                  </>
+                )}
+                {photoCheckWithFloor.state === "fail" &&
                   "A photo copy doesn't match the committed pixels"}
-                {result.photoCheck.state === "unverifiable" &&
+                {photoCheckWithFloor.state === "partial" &&
+                  `${photoCheckWithFloor.files} of ${photoCheckWithFloor.count} photos checked against files you supplied — the rest couldn't be fetched`}
+                {photoCheckWithFloor.state === "unverifiable" &&
                   "The photo copies couldn't be fetched — unchecked, not failed"}
               </Row>
             )}
